@@ -1,66 +1,152 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Tefa SMKN 3 Pamekasan — Backend REST API
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Backend REST API berbasis Laravel untuk Sistem Informasi Akademik dan Absensi RFID SMKN 3 Pamekasan. API ini mengelola data master sekolah (jurusan, tingkat kelas, agama, tahun ajaran, mata pelajaran), manajemen siswa dan guru/karyawan (termasuk import Excel), penjadwalan pelajaran, pencatatan absensi berbasis kartu RFID dan mastercard, pengajuan serta validasi izin siswa oleh BK, cross-check absensi kelas oleh guru pengajar, hingga monitoring dan ekspor rekap kehadiran oleh wali kelas.
 
-## About Laravel
+---
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Tech Stack
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- **PHP:** `^8.2`
+- **Framework:** Laravel `^11.0`
+- **Autentikasi:** Laravel Sanctum `^4.2` (Personal Access Token / Bearer)
+- **Role & Permission:** Spatie Laravel Permission `^6.21`
+- **Import / Export Excel:** Maatwebsite Excel `^3.1`
+- **Dokumentasi API (dev):** Knuckles Scribe `^5.11` (`require-dev`)
+- **Testing & Linting (dev):** PHPUnit `^10.5`, Laravel Pint `^1.13`
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+---
 
-## Learning Laravel
+## Prasyarat & Instalasi
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+### Prasyarat
+- PHP `>= 8.2` dengan ekstensi standar Laravel (`pdo`, `mbstring`, `openssl`, `fileinfo`, `gd`/`zip` untuk Maatwebsite Excel)
+- Composer
+- Database SQLite / MySQL / MariaDB (sesuai konfigurasi `.env`)
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+### Langkah Instalasi
+1. **Install dependency PHP:**
+   ```bash
+   composer install
+   ```
+   *(Di server produksi tanpa tool dev/docs, gunakan `composer install --no-dev --optimize-autoloader`.)*
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+2. **Salin file environment dan buat application key:**
+   ```bash
+   cp .env.example .env
+   php artisan key:generate
+   ```
 
-## Laravel Sponsors
+3. **Sesuaikan konfigurasi database pada `.env`** (mis. `DB_CONNECTION`, `DB_DATABASE`, dll.). Jika menggunakan SQLite bawaan `.env.example`, pastikan file `database/database.sqlite` tersedia.
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+4. **Jalankan migrasi dan seeder data master:**
+   ```bash
+   php artisan migrate
+   php artisan db:seed
+   ```
+   > Catatan: `DatabaseSeeder` menjalankan seeder sistem dan data master (`RoleSeeder`, `PermissionSeeder`, `UserSeeder`, `SchoolSeeder`, `ReligionSeeder`, `MajorSeeder`, `LevelClassSeeder`, `SubjectSeeder`). Seeder dummy berada di `database/seeders/` dalam kondisi dikomentari.
 
-### Premium Partners
+5. **Buat symbolic link storage** (untuk akses foto profil, logo sekolah, dan bukti izin):
+   ```bash
+   php artisan storage:link
+   ```
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
+6. **Jalankan server lokal:**
+   ```bash
+   php artisan serve
+   ```
 
-## Contributing
+---
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Variabel `.env` Penting
 
-## Code of Conduct
+Mengacu pada [`.env.example`](.env.example):
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+| Variabel | Keterangan | Contoh Dummy |
+|---|---|---|
+| `APP_NAME` | Nama aplikasi | `SMKN3-Attendance-API` |
+| `APP_ENV` | Lingkungan eksekusi (`local`, `production`, `testing`) | `local` |
+| `APP_KEY` | Kunci enkripsi aplikasi (diisi lewat `php artisan key:generate`) | `base64:dummykey...` |
+| `APP_DEBUG` | Mode debug (`true` saat lokal, `false` di produksi) | `true` |
+| `APP_URL` | URL dasar aplikasi (juga dipakai untuk URL gambar `storage/` & Scribe) | `http://localhost:8000` |
+| `DB_CONNECTION` | Driver database (`sqlite`, `mysql`, dll.) | `mysql` |
+| `DB_HOST` | Host database (jika bukan `sqlite`) | `127.0.0.1` |
+| `DB_PORT` | Port database | `3306` |
+| `DB_DATABASE` | Nama database atau path file SQLite | `smkn3_attendance` |
+| `DB_USERNAME` | Username database | `db_user` |
+| `DB_PASSWORD` | Password database | `db_password` |
+| `FILESYSTEM_DISK` | Disk default filesystem (`local` / `public`) | `local` |
+| `QUEUE_CONNECTION` | Driver queue (`database` / `sync`) | `database` |
+| `CACHE_STORE` | Driver cache (`database` / `array`) | `database` |
+| `SANCTUM_STATEFUL_DOMAINS` | Domain SPA stateful Sanctum (opsional jika menggunakan cookie SPA) | `localhost:3000` |
 
-## Security Vulnerabilities
+---
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## Menjalankan Test
 
-## License
+Jalankan seluruh unit dan feature test dengan perintah:
+```bash
+php artisan test
+```
+*(Saat ini folder `tests/` hanya berisi test bawaan Laravel di `tests/Unit/ExampleTest.php` dan `tests/Feature/ExampleTest.php`.)*
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+---
+
+## Dokumentasi API
+
+- **Referensi Manual Lengkap:** [docs/API.md](docs/API.md)
+- **Dokumentasi Interaktif HTML (hasil Scribe):** `public/docs/index.html` (dapat dibuka langsung di browser atau melalui `/docs/index.html` saat `php artisan serve` berjalan)
+- **OpenAPI 3.0.3 Spec:** `public/docs/openapi.yaml`
+- **Postman Collection v2.1.0:** `public/docs/collection.json`
+
+### Generate Ulang Dokumentasi (Scribe)
+Jika ada perubahan endpoint atau docblock controller, generate ulang HTML, OpenAPI, dan Postman collection tanpa memerlukan koneksi database produksi dengan perintah:
+```bash
+php artisan scribe:generate
+```
+
+---
+
+## Struktur Folder & Arsitektur
+
+```text
+app/
+├── Console/          # Kernel scheduler (00:00 Asia/Jakarta) & Artisan commands
+├── Contracts/
+│   ├── Interfaces/   # Kontrak interface repository (Eloquent base & per domain)
+│   └── Repositories/ # Implementasi query Eloquent (di-bind di AppServiceProvider)
+├── Enums/            # 16 PHP Backed Enum (RoleEnum, DayEnum, AttendanceStatusEnum, dll.)
+├── Exports/          # Ekspor Excel rekap absensi kelas (AttendanceRecapExport)
+├── Helpers/          # Helper autoload (ResponseHelper, ImageCompressing, SemesterHelper, TapHelper)
+├── Http/
+│   ├── Controllers/Api/
+│   │   ├── Auth/             # Login, logout, profil, ubah email/password/foto, reset password
+│   │   ├── Counselor/        # Dashboard BK, monitoring global, validasi izin
+│   │   ├── Homeroom_teacher/ # Dashboard wali kelas, daftar hadir harian, ekspor rekap Excel
+│   │   ├── Operator/         # Master data, karyawan, siswa, kelas, jadwal, aturan & tap RFID
+│   │   ├── Student/          # Dashboard siswa, info kelas, riwayat absen, jadwal, pengajuan izin
+│   │   └── Teacher/          # Jadwal mengajar & cross-check absensi siswa
+│   ├── Requests/     # FormRequest validasi (meng-extend ApiRequest untuk response 422 terstruktur)
+│   └── Resources/    # API JsonResource per domain untuk serialisasi response
+├── Imports/          # Import Excel karyawan (EmployeeImport) & siswa kelas (ClassroomStudentImport)
+├── Models/           # 20 model Eloquent berbasis UUID & SoftDeletes
+├── Providers/        # AppServiceProvider (binding Interface -> Repository & locale 'id')
+├── Rules/            # Custom validation rule (ValidRfidNumber -> API eksternal)
+├── Services/         # Layer logika bisnis per domain
+└── Traits/           # Trait relasi model, trait resource, PaginationTrait, UploadTrait
+bootstrap/
+└── app.php           # Registrasi route, middleware grup 'api', alias Spatie role, & rate limiter (60/mnt)
+config/
+└── scribe.php        # Konfigurasi generator dokumentasi API (static HTML, OpenAPI, Postman)
+database/
+├── migrations/       # Skema 23 file migrasi tabel aplikasi & sistem
+└── seeders/          # Seeder role, permission, user awal, dan data master
+docs/
+└── API.md            # Dokumentasi API manual ringkas (Bahasa Indonesia)
+public/
+└── docs/             # Hasil generate Scribe (index.html, openapi.yaml, collection.json)
+routes/
+└── api.php           # Definisi seluruh 106 endpoint REST API (/api/*)
+```
+
+### Arsitektur Singkat
+Alur request API mengikuti pola **Route (`auth:sanctum` + `role:...`) → FormRequest (`ApiRequest`) → Controller → Service → Repository (via Interface) → Resource / `ResponseHelper`**. Validasi bisnis dan transaksi database (`DB::transaction`) dipusatkan di layer Service, sementara akses data Eloquent dienkapsulasi di layer Repository.
