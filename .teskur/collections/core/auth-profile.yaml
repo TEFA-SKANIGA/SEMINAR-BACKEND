@@ -1,0 +1,23 @@
+id: auth-profile
+name: "AUTH: Get Profile"
+collection: core
+protocol: http
+method: GET
+url: "{{BASE_URL}}/api/auth/profile"
+params: []
+headers: []
+auth:
+  type: bearer
+  token: "{{API_TOKEN}}"
+body:
+  type: none
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+meta:
+  status: ready
+  owners: []
+  tags:
+    - auth
+order: 3

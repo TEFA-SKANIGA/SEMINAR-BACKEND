@@ -1,0 +1,21 @@
+id: op-rfids-show
+name: "RFIDS: Detail (WIP - show() missing)"
+collection: operator-rfid
+protocol: http
+method: GET
+url: "{{BASE_URL}}/api/rfids/{{RFID_ID}}"
+params: []
+headers: []
+body:
+  type: none
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+meta:
+  status: wip
+  owners: []
+  tags:
+    - operator-rfid
+  notes: Route registered by apiResource, but RfidController::show() is not implemented yet.
+order: 7

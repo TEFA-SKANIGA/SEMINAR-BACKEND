@@ -1,0 +1,24 @@
+id: op-subjects-store
+name: "SUBJECTS: Create"
+collection: operator-academic
+protocol: http
+method: POST
+url: "{{BASE_URL}}/api/subjects"
+params: []
+headers: []
+body:
+  type: json
+  raw: |-
+    {
+      "name": "Matematika"
+    }
+assertions:
+  - type: status
+    op: eq
+    expected: 201
+meta:
+  status: ready
+  owners: []
+  tags:
+    - operator-academic
+order: 16

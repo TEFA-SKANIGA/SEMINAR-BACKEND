@@ -1,0 +1,24 @@
+id: op-rfids-update
+name: "RFIDS: Assign Student to Unowned Card"
+collection: operator-rfid
+protocol: http
+method: PUT
+url: "{{BASE_URL}}/api/rfids/{{RFID_ID}}"
+params: []
+headers: []
+body:
+  type: json
+  raw: |-
+    {
+      "student_id": "{{STUDENT_ID}}"
+    }
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+meta:
+  status: ready
+  owners: []
+  tags:
+    - operator-rfid
+order: 8

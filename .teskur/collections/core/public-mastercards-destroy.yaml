@@ -1,0 +1,21 @@
+id: public-mastercards-destroy
+name: "PUBLIC: Delete Mastercard"
+collection: core
+protocol: http
+method: DELETE
+url: "{{BASE_URL}}/api/attendance/mastercards/{{MASTERCARD_ID}}"
+params: []
+headers: []
+body:
+  type: none
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+meta:
+  status: ready
+  owners: []
+  tags:
+    - public
+    - mastercard
+order: 18

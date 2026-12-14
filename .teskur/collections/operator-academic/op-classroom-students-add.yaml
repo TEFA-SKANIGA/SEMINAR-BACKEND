@@ -1,0 +1,26 @@
+id: op-classroom-students-add
+name: "CLASSROOM STUDENTS: Add Students"
+collection: operator-academic
+protocol: http
+method: POST
+url: "{{BASE_URL}}/api/classrooms/{{CLASSROOM_ID}}/students-add"
+params: []
+headers: []
+body:
+  type: json
+  raw: |-
+    {
+      "student_ids": [
+        "{{STUDENT_ID}}"
+      ]
+    }
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+meta:
+  status: ready
+  owners: []
+  tags:
+    - operator-academic
+order: 11

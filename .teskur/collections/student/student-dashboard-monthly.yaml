@@ -1,0 +1,23 @@
+id: student-dashboard-monthly
+name: "DASHBOARD: Attendance Monthly"
+collection: student
+protocol: http
+method: GET
+url: "{{BASE_URL}}/api/student/dashboard/attendance-monthly"
+params:
+  - key: year
+    value: "2026"
+    enabled: false
+headers: []
+body:
+  type: none
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+meta:
+  status: ready
+  owners: []
+  tags:
+    - student
+order: 2

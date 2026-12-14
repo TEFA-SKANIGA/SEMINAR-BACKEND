@@ -1,0 +1,9 @@
+id: core
+name: 01. Auth & Public
+description: Public endpoints (school logo, RFID device sync, mastercard) and Sanctum authentication.
+auth:
+  type: none
+headers:
+  - key: Accept
+    value: application/json
+    enabled: true

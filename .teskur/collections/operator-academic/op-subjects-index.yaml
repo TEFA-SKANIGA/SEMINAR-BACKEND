@@ -1,0 +1,23 @@
+id: op-subjects-index
+name: "SUBJECTS: List"
+collection: operator-academic
+protocol: http
+method: GET
+url: "{{BASE_URL}}/api/subjects"
+params:
+  - key: search
+    value: ""
+    enabled: false
+headers: []
+body:
+  type: none
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+meta:
+  status: ready
+  owners: []
+  tags:
+    - operator-academic
+order: 15

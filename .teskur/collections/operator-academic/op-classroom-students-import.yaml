@@ -1,0 +1,26 @@
+id: op-classroom-students-import
+name: "CLASSROOM STUDENTS: Import Excel"
+collection: operator-academic
+protocol: http
+method: POST
+url: "{{BASE_URL}}/api/classrooms/{{CLASSROOM_ID}}/students-import"
+params: []
+headers: []
+body:
+  type: formdata
+  items:
+    - key: file
+      value: ""
+      enabled: true
+      type: file
+      filePath: ""
+assertions:
+  - type: status
+    op: eq
+    expected: 201
+meta:
+  status: ready
+  owners: []
+  tags:
+    - operator-academic
+order: 12

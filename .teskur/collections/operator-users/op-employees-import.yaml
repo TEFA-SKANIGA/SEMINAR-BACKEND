@@ -1,0 +1,26 @@
+id: op-employees-import
+name: "EMPLOYEES: Import Excel"
+collection: operator-users
+protocol: http
+method: POST
+url: "{{BASE_URL}}/api/employees-import"
+params: []
+headers: []
+body:
+  type: formdata
+  items:
+    - key: file
+      value: ""
+      enabled: true
+      type: file
+      filePath: ""
+assertions:
+  - type: status
+    op: eq
+    expected: 201
+meta:
+  status: ready
+  owners: []
+  tags:
+    - operator-users
+order: 6

@@ -1,0 +1,10 @@
+id: operator-users
+name: 03. Operator - Employees & Students
+description: Operator CRUD and Excel import for employees and students.
+auth:
+  type: bearer
+  token: "{{API_TOKEN}}"
+headers:
+  - key: Accept
+    value: application/json
+    enabled: true

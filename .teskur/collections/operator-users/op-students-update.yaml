@@ -1,0 +1,36 @@
+id: op-students-update
+name: "STUDENTS: Update Student"
+collection: operator-users
+protocol: http
+method: PUT
+url: "{{BASE_URL}}/api/students/{{STUDENT_ID}}"
+params: []
+headers: []
+body:
+  type: json
+  raw: |-
+    {
+      "name": "Ahmad Fauzi Updated",
+      "email": "ahmadfauzi@skaniga.com",
+      "nisn": "0097755305",
+      "religion_id": "{{RELIGION_ID}}",
+      "gender": "male",
+      "birth_date": "2008-05-15",
+      "birth_place": "Malang",
+      "address": "Jl. Veteran No. 99",
+      "number_kk": "3507011505080001",
+      "number_akta": "350712345678",
+      "order_child": 1,
+      "count_siblings": 2
+    }
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+meta:
+  status: ready
+  owners: []
+  tags:
+    - operator-users
+  notes: For uploading an image on update, switch method to POST and add _method=PUT in formdata.
+order: 10

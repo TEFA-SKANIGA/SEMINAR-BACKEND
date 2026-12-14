@@ -1,0 +1,23 @@
+id: op-rfids-index
+name: "RFIDS: List"
+collection: operator-rfid
+protocol: http
+method: GET
+url: "{{BASE_URL}}/api/rfids"
+params:
+  - key: search
+    value: ""
+    enabled: false
+headers: []
+body:
+  type: none
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+meta:
+  status: ready
+  owners: []
+  tags:
+    - operator-rfid
+order: 4

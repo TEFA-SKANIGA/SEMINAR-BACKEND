@@ -1,0 +1,20 @@
+id: op-classroom-students-remove
+name: "CLASSROOM STUDENTS: Remove Student"
+collection: operator-academic
+protocol: http
+method: DELETE
+url: "{{BASE_URL}}/api/classrooms/{{CLASSROOM_ID}}/student-remove/{{STUDENT_ID}}"
+params: []
+headers: []
+body:
+  type: none
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+meta:
+  status: ready
+  owners: []
+  tags:
+    - operator-academic
+order: 13

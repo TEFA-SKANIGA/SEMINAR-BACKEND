@@ -1,0 +1,25 @@
+id: op-lesson-hours-update
+name: "LESSON HOURS: Update"
+collection: operator-academic
+protocol: http
+method: PUT
+url: "{{BASE_URL}}/api/lesson-hours/{{LESSON_HOUR_ID}}"
+params: []
+headers: []
+body:
+  type: json
+  raw: |-
+    {
+      "start": "07:00",
+      "end": "07:45"
+    }
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+meta:
+  status: ready
+  owners: []
+  tags:
+    - operator-academic
+order: 22

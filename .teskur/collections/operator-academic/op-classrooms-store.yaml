@@ -1,0 +1,28 @@
+id: op-classrooms-store
+name: "CLASSROOMS: Create"
+collection: operator-academic
+protocol: http
+method: POST
+url: "{{BASE_URL}}/api/classrooms"
+params: []
+headers: []
+body:
+  type: json
+  raw: |-
+    {
+      "name": "1",
+      "major_id": "{{MAJOR_ID}}",
+      "level_class_id": "{{LEVEL_CLASS_ID}}",
+      "school_year_id": "{{SCHOOL_YEAR_ID}}",
+      "homeroom_teacher_id": "{{EMPLOYEE_ID}}"
+    }
+assertions:
+  - type: status
+    op: eq
+    expected: 201
+meta:
+  status: ready
+  owners: []
+  tags:
+    - operator-academic
+order: 7

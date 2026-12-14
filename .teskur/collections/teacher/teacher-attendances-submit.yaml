@@ -1,0 +1,34 @@
+id: teacher-attendances-submit
+name: "ATTENDANCE: Submit Cross-Check"
+collection: teacher
+protocol: http
+method: POST
+url: "{{BASE_URL}}/api/teacher/attendances/submit"
+params: []
+headers: []
+body:
+  type: json
+  raw: |-
+    {
+      "classroom_id": "{{CLASSROOM_ID}}",
+      "lesson_schedule_id": "{{LESSON_SCHEDULE_ID}}",
+      "subject_id": "{{SUBJECT_ID}}",
+      "date": "2026-12-07",
+      "lesson_order": 2,
+      "attendances": [
+        {
+          "student_id": "{{STUDENT_ID}}",
+          "status": "present"
+        }
+      ]
+    }
+assertions:
+  - type: status
+    op: eq
+    expected: 201
+meta:
+  status: ready
+  owners: []
+  tags:
+    - teacher
+order: 6

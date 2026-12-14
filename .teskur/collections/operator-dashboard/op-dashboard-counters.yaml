@@ -1,0 +1,20 @@
+id: op-dashboard-counters
+name: "DASHBOARD: Counters"
+collection: operator-dashboard
+protocol: http
+method: GET
+url: "{{BASE_URL}}/api/dashboard/counters"
+params: []
+headers: []
+body:
+  type: none
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+meta:
+  status: ready
+  owners: []
+  tags:
+    - operator-dashboard
+order: 1

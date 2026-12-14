@@ -1,0 +1,24 @@
+id: op-classroom-promote
+name: "CLASSROOM STUDENTS: Promote Class"
+collection: operator-academic
+protocol: http
+method: POST
+url: "{{BASE_URL}}/api/classrooms/{{CLASSROOM_ID}}/promote"
+params: []
+headers: []
+body:
+  type: json
+  raw: |-
+    {
+      "homeroom_teacher_id": "{{EMPLOYEE_ID}}"
+    }
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+meta:
+  status: ready
+  owners: []
+  tags:
+    - operator-academic
+order: 14

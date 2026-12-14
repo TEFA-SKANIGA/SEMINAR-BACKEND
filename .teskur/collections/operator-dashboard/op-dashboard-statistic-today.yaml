@@ -1,0 +1,20 @@
+id: op-dashboard-statistic-today
+name: "DASHBOARD: Statistic Today Cross-Check"
+collection: operator-dashboard
+protocol: http
+method: GET
+url: "{{BASE_URL}}/api/dashboard/statistic-today"
+params: []
+headers: []
+body:
+  type: none
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+meta:
+  status: ready
+  owners: []
+  tags:
+    - operator-dashboard
+order: 3

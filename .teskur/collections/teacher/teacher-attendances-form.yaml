@@ -1,0 +1,35 @@
+id: teacher-attendances-form
+name: "ATTENDANCE: Get Cross-Check Form"
+collection: teacher
+protocol: http
+method: GET
+url: "{{BASE_URL}}/api/teacher/attendances/form"
+params:
+  - key: classroom_id
+    value: "{{CLASSROOM_ID}}"
+    enabled: true
+  - key: date
+    value: 2026-12-07
+    enabled: true
+  - key: lesson_order
+    value: "2"
+    enabled: true
+  - key: search
+    value: ""
+    enabled: false
+  - key: limit
+    value: "50"
+    enabled: false
+headers: []
+body:
+  type: none
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+meta:
+  status: ready
+  owners: []
+  tags:
+    - teacher
+order: 5

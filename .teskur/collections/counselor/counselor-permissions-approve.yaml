@@ -1,0 +1,20 @@
+id: counselor-permissions-approve
+name: "PERMISSIONS: Approve"
+collection: counselor
+protocol: http
+method: POST
+url: "{{BASE_URL}}/api/counselor/attendance-permissions/{{PERMISSION_ID}}/approve"
+params: []
+headers: []
+body:
+  type: none
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+meta:
+  status: ready
+  owners: []
+  tags:
+    - counselor
+order: 9

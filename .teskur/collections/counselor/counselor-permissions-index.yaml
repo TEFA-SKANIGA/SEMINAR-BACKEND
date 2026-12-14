@@ -1,0 +1,32 @@
+id: counselor-permissions-index
+name: "PERMISSIONS: List All"
+collection: counselor
+protocol: http
+method: GET
+url: "{{BASE_URL}}/api/counselor/attendance-permissions"
+params:
+  - key: search
+    value: ""
+    enabled: false
+  - key: classroom
+    value: ""
+    enabled: false
+  - key: type
+    value: ""
+    enabled: false
+  - key: status
+    value: ""
+    enabled: false
+headers: []
+body:
+  type: none
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+meta:
+  status: ready
+  owners: []
+  tags:
+    - counselor
+order: 6

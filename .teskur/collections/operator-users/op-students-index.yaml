@@ -1,0 +1,32 @@
+id: op-students-index
+name: "STUDENTS: List Students"
+collection: operator-users
+protocol: http
+method: GET
+url: "{{BASE_URL}}/api/students"
+params:
+  - key: search
+    value: ""
+    enabled: false
+  - key: classroom
+    value: ""
+    enabled: false
+  - key: major
+    value: ""
+    enabled: false
+  - key: school_year
+    value: ""
+    enabled: false
+headers: []
+body:
+  type: none
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+meta:
+  status: ready
+  owners: []
+  tags:
+    - operator-users
+order: 7

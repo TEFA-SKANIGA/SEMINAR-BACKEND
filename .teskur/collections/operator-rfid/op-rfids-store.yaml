@@ -1,0 +1,26 @@
+id: op-rfids-store
+name: "RFIDS: Create / Assign Card"
+collection: operator-rfid
+protocol: http
+method: POST
+url: "{{BASE_URL}}/api/rfids"
+params: []
+headers: []
+body:
+  type: json
+  raw: |-
+    {
+      "rfid": "1234567890",
+      "student_id": "{{STUDENT_ID}}",
+      "status": "active"
+    }
+assertions:
+  - type: status
+    op: eq
+    expected: 201
+meta:
+  status: ready
+  owners: []
+  tags:
+    - operator-rfid
+order: 6

@@ -1,0 +1,21 @@
+id: public-attendance-hours
+name: "PUBLIC: Attendance Hours"
+collection: core
+protocol: http
+method: GET
+url: "{{BASE_URL}}/api/attendance/hours"
+params: []
+headers: []
+body:
+  type: none
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+meta:
+  status: ready
+  owners: []
+  tags:
+    - public
+    - attendance
+order: 11

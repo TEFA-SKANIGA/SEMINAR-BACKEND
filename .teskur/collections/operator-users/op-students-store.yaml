@@ -1,0 +1,74 @@
+id: op-students-store
+name: "STUDENTS: Create Student"
+collection: operator-users
+protocol: http
+method: POST
+url: "{{BASE_URL}}/api/students"
+params: []
+headers: []
+body:
+  type: formdata
+  items:
+    - key: name
+      value: Ahmad Fauzi
+      enabled: true
+      type: text
+    - key: email
+      value: ahmadfauzi@skaniga.com
+      enabled: true
+      type: text
+    - key: nisn
+      value: "0097755305"
+      enabled: true
+      type: text
+    - key: religion_id
+      value: "{{RELIGION_ID}}"
+      enabled: true
+      type: text
+    - key: gender
+      value: male
+      enabled: true
+      type: text
+    - key: birth_date
+      value: 2008-05-15
+      enabled: true
+      type: text
+    - key: birth_place
+      value: Malang
+      enabled: true
+      type: text
+    - key: address
+      value: Jl. Veteran No. 5
+      enabled: true
+      type: text
+    - key: number_kk
+      value: "3507011505080001"
+      enabled: true
+      type: text
+    - key: number_akta
+      value: "350712345678"
+      enabled: true
+      type: text
+    - key: order_child
+      value: "1"
+      enabled: true
+      type: text
+    - key: count_siblings
+      value: "2"
+      enabled: true
+      type: text
+    - key: image
+      value: ""
+      enabled: false
+      type: file
+      filePath: ""
+assertions:
+  - type: status
+    op: eq
+    expected: 201
+meta:
+  status: ready
+  owners: []
+  tags:
+    - operator-users
+order: 8

@@ -1,0 +1,23 @@
+id: counselor-dashboard-high-alpha
+name: "DASHBOARD: High Alpha Students"
+collection: counselor
+protocol: http
+method: GET
+url: "{{BASE_URL}}/api/counselor/dashboard/high-alpha-students"
+params:
+  - key: limit
+    value: "10"
+    enabled: false
+headers: []
+body:
+  type: none
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+meta:
+  status: ready
+  owners: []
+  tags:
+    - counselor
+order: 2

@@ -1,0 +1,25 @@
+id: public-mastercards-update
+name: "PUBLIC: Update Mastercard"
+collection: core
+protocol: http
+method: PUT
+url: "{{BASE_URL}}/api/attendance/mastercards/{{MASTERCARD_ID}}"
+params: []
+headers: []
+body:
+  type: json
+  raw: |-
+    {
+      "rfid": "0987654321"
+    }
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+meta:
+  status: ready
+  owners: []
+  tags:
+    - public
+    - mastercard
+order: 17

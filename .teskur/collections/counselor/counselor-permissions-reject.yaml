@@ -1,0 +1,20 @@
+id: counselor-permissions-reject
+name: "PERMISSIONS: Reject"
+collection: counselor
+protocol: http
+method: POST
+url: "{{BASE_URL}}/api/counselor/attendance-permissions/{{PERMISSION_ID}}/reject"
+params: []
+headers: []
+body:
+  type: none
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+meta:
+  status: ready
+  owners: []
+  tags:
+    - counselor
+order: 10

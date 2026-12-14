@@ -1,0 +1,20 @@
+id: op-lesson-schedules-destroy
+name: "LESSON SCHEDULES: Delete"
+collection: operator-academic
+protocol: http
+method: DELETE
+url: "{{BASE_URL}}/api/lesson-schedules/{{LESSON_SCHEDULE_ID}}"
+params: []
+headers: []
+body:
+  type: none
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+meta:
+  status: ready
+  owners: []
+  tags:
+    - operator-academic
+order: 27

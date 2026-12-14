@@ -1,0 +1,20 @@
+id: teacher-dashboard-classrooms-today
+name: "DASHBOARD: Today Classrooms"
+collection: teacher
+protocol: http
+method: GET
+url: "{{BASE_URL}}/api/teacher/dashboard/classrooms-today"
+params: []
+headers: []
+body:
+  type: none
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+meta:
+  status: ready
+  owners: []
+  tags:
+    - teacher
+order: 2

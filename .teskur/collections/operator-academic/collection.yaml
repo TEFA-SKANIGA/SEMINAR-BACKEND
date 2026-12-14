@@ -1,0 +1,10 @@
+id: operator-academic
+name: 04. Operator - Academic & Schedule
+description: School years, classrooms, classroom students (add/remove/import/promote), subjects, lesson hours, and lesson schedules.
+auth:
+  type: bearer
+  token: "{{API_TOKEN}}"
+headers:
+  - key: Accept
+    value: application/json
+    enabled: true

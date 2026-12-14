@@ -1,0 +1,10 @@
+id: counselor
+name: 08. Counselor (BK)
+description: Counselor dashboard, global attendance monitoring & statistics, and permission approval/rejection.
+auth:
+  type: bearer
+  token: "{{API_TOKEN}}"
+headers:
+  - key: Accept
+    value: application/json
+    enabled: true

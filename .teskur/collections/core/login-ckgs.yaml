@@ -1,0 +1,35 @@
+id: login-ckgs
+name: "AUTH: Login"
+collection: core
+protocol: http
+method: POST
+url: "{{BASE_URL}}/api/auth/login"
+params: []
+headers:
+  - key: Accept
+    value: application/json
+    enabled: true
+body:
+  type: json
+  raw: |-
+    {
+      "email": "operator1@skaniga.com",
+      "password": "operator1"
+    }
+extract:
+  - var: API_TOKEN
+    from: body
+    path: data.token
+    persistToLocal: true
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+meta:
+  status: ready
+  owners: []
+  tags:
+    - auth
+    - public
+  notes: Login and auto-extract data.token into local API_TOKEN variable.
+order: 1

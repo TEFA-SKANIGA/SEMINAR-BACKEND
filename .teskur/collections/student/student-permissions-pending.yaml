@@ -1,0 +1,26 @@
+id: student-permissions-pending
+name: "PERMISSIONS: List Pending"
+collection: student
+protocol: http
+method: GET
+url: "{{BASE_URL}}/api/student/attendance-permissions/pending"
+params:
+  - key: start_date
+    value: ""
+    enabled: false
+  - key: end_date
+    value: ""
+    enabled: false
+headers: []
+body:
+  type: none
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+meta:
+  status: ready
+  owners: []
+  tags:
+    - student
+order: 7

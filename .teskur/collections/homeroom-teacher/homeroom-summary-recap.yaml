@@ -1,0 +1,26 @@
+id: homeroom-summary-recap
+name: "SUMMARY CLASS: Export Recap Excel"
+collection: homeroom-teacher
+protocol: http
+method: GET
+url: "{{BASE_URL}}/api/homeroom-teacher/summary-class/recap"
+params:
+  - key: date
+    value: 2026-12-07
+    enabled: false
+  - key: status
+    value: ""
+    enabled: false
+headers: []
+body:
+  type: none
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+meta:
+  status: ready
+  owners: []
+  tags:
+    - homeroom-teacher
+order: 5

@@ -1,0 +1,20 @@
+id: op-rfids-destroy
+name: "RFIDS: Unassign Student from Card"
+collection: operator-rfid
+protocol: http
+method: DELETE
+url: "{{BASE_URL}}/api/rfids/{{RFID_ID}}"
+params: []
+headers: []
+body:
+  type: none
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+meta:
+  status: ready
+  owners: []
+  tags:
+    - operator-rfid
+order: 9

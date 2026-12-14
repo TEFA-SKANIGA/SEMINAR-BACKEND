@@ -1,0 +1,29 @@
+id: op-rfid-tap-history
+name: "RFIDS: Tap History"
+collection: operator-rfid
+protocol: http
+method: GET
+url: "{{BASE_URL}}/api/rfid-tap-history"
+params:
+  - key: per_page
+    value: "10"
+    enabled: false
+  - key: search
+    value: ""
+    enabled: false
+  - key: status
+    value: ""
+    enabled: false
+headers: []
+body:
+  type: none
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+meta:
+  status: ready
+  owners: []
+  tags:
+    - operator-rfid
+order: 10

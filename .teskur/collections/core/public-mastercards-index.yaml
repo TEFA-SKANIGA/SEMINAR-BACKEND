@@ -1,0 +1,24 @@
+id: public-mastercards-index
+name: "PUBLIC: List Mastercards"
+collection: core
+protocol: http
+method: GET
+url: "{{BASE_URL}}/api/attendance/mastercards"
+params:
+  - key: search
+    value: ""
+    enabled: false
+headers: []
+body:
+  type: none
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+meta:
+  status: ready
+  owners: []
+  tags:
+    - public
+    - mastercard
+order: 14

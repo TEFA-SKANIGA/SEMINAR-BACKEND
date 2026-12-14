@@ -1,0 +1,32 @@
+id: public-attendance-add
+name: "PUBLIC: Bulk RFID Tap Add"
+collection: core
+protocol: http
+method: POST
+url: "{{BASE_URL}}/api/attendance/add"
+params: []
+headers: []
+body:
+  type: json
+  raw: |-
+    {
+      "date": "2026-12-07",
+      "attendances": [
+        {
+          "rfid": "1234567890",
+          "type": "student",
+          "time": "07:05:00"
+        }
+      ]
+    }
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+meta:
+  status: ready
+  owners: []
+  tags:
+    - public
+    - rfid
+order: 12

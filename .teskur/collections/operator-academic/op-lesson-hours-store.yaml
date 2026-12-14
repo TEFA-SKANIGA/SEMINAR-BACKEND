@@ -1,0 +1,27 @@
+id: op-lesson-hours-store
+name: "LESSON HOURS: Create"
+collection: operator-academic
+protocol: http
+method: POST
+url: "{{BASE_URL}}/api/lesson-hours"
+params: []
+headers: []
+body:
+  type: json
+  raw: |-
+    {
+      "day": "monday",
+      "start": "07:00",
+      "end": "07:45",
+      "is_lesson": true
+    }
+assertions:
+  - type: status
+    op: eq
+    expected: 201
+meta:
+  status: ready
+  owners: []
+  tags:
+    - operator-academic
+order: 21

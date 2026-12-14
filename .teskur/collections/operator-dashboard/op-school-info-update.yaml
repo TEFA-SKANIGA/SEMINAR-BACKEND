@@ -1,0 +1,58 @@
+id: op-school-info-update
+name: "SCHOOL: Update School Information"
+collection: operator-dashboard
+protocol: http
+method: POST
+url: "{{BASE_URL}}/api/school-information/update"
+params: []
+headers: []
+body:
+  type: formdata
+  items:
+    - key: name
+      value: SMKN 3 Contoh
+      enabled: true
+      type: text
+    - key: principal_name
+      value: Budi Santoso, S.Pd
+      enabled: true
+      type: text
+    - key: npsn
+      value: "12345678"
+      enabled: true
+      type: text
+    - key: phone
+      value: "0341123456"
+      enabled: true
+      type: text
+    - key: email
+      value: info@smkn3.sch.id
+      enabled: true
+      type: text
+    - key: school_type
+      value: smk
+      enabled: true
+      type: text
+    - key: accreditation
+      value: a
+      enabled: true
+      type: text
+    - key: address
+      value: Jl. Pendidikan No. 1
+      enabled: true
+      type: text
+    - key: logo
+      value: ""
+      enabled: false
+      type: file
+      filePath: ""
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+meta:
+  status: ready
+  owners: []
+  tags:
+    - operator-dashboard
+order: 6

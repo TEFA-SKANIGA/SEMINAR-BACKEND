@@ -1,0 +1,29 @@
+id: op-attendance-rules-store
+name: "ATTENDANCE RULES: Create"
+collection: operator-rfid
+protocol: http
+method: POST
+url: "{{BASE_URL}}/api/attendance-rules"
+params: []
+headers: []
+body:
+  type: json
+  raw: |-
+    {
+      "day": "monday",
+      "checkin_start": "06:00",
+      "checkin_end": "07:15",
+      "checkout_start": "14:00",
+      "checkout_end": "17:00",
+      "is_holiday": false
+    }
+assertions:
+  - type: status
+    op: eq
+    expected: 201
+meta:
+  status: ready
+  owners: []
+  tags:
+    - operator-rfid
+order: 1

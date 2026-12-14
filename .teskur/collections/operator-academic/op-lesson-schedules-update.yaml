@@ -1,0 +1,28 @@
+id: op-lesson-schedules-update
+name: "LESSON SCHEDULES: Update"
+collection: operator-academic
+protocol: http
+method: PUT
+url: "{{BASE_URL}}/api/lesson-schedules/{{LESSON_SCHEDULE_ID}}"
+params: []
+headers: []
+body:
+  type: json
+  raw: |-
+    {
+      "classroom_id": "{{CLASSROOM_ID}}",
+      "day": "monday",
+      "subject_id": "{{SUBJECT_ID}}",
+      "teacher_id": "{{EMPLOYEE_ID}}",
+      "lesson_hour_id": "{{LESSON_HOUR_ID}}"
+    }
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+meta:
+  status: ready
+  owners: []
+  tags:
+    - operator-academic
+order: 26

@@ -1,0 +1,10 @@
+id: student
+name: 06. Student
+description: Student dashboard, classroom info, attendance history, lesson schedule, and attendance permissions.
+auth:
+  type: bearer
+  token: "{{API_TOKEN}}"
+headers:
+  - key: Accept
+    value: application/json
+    enabled: true

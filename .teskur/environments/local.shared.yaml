@@ -1,0 +1,16 @@
+name: local
+variables:
+  BASE_URL: http://localhost:8000
+  MASTERCARD_ID: ""
+  RELIGION_ID: ""
+  MAJOR_ID: ""
+  LEVEL_CLASS_ID: ""
+  SCHOOL_YEAR_ID: ""
+  EMPLOYEE_ID: ""
+  STUDENT_ID: ""
+  CLASSROOM_ID: ""
+  SUBJECT_ID: ""
+  LESSON_HOUR_ID: ""
+  LESSON_SCHEDULE_ID: ""
+  RFID_ID: ""
+  PERMISSION_ID: ""

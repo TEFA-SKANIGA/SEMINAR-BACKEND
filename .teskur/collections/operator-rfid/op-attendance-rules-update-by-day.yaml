@@ -1,0 +1,28 @@
+id: op-attendance-rules-update-by-day
+name: "ATTENDANCE RULES: Update by Day"
+collection: operator-rfid
+protocol: http
+method: PUT
+url: "{{BASE_URL}}/api/attendance-rules/monday"
+params: []
+headers: []
+body:
+  type: json
+  raw: |-
+    {
+      "checkin_start": "06:00",
+      "checkin_end": "07:30",
+      "checkout_start": "14:30",
+      "checkout_end": "17:00",
+      "is_holiday": false
+    }
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+meta:
+  status: ready
+  owners: []
+  tags:
+    - operator-rfid
+order: 3

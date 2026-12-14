@@ -1,0 +1,29 @@
+id: auth-change-photo
+name: "AUTH: Change Photo"
+collection: core
+protocol: http
+method: POST
+url: "{{BASE_URL}}/api/auth/change-photo"
+params: []
+headers: []
+auth:
+  type: bearer
+  token: "{{API_TOKEN}}"
+body:
+  type: formdata
+  items:
+    - key: photo
+      value: ""
+      enabled: true
+      type: file
+      filePath: ""
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+meta:
+  status: ready
+  owners: []
+  tags:
+    - auth
+order: 6

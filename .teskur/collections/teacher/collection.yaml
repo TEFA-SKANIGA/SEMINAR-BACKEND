@@ -1,0 +1,10 @@
+id: teacher
+name: 07. Teacher
+description: Teacher teaching schedules, classrooms, and cross-check attendance form & submission.
+auth:
+  type: bearer
+  token: "{{API_TOKEN}}"
+headers:
+  - key: Accept
+    value: application/json
+    enabled: true

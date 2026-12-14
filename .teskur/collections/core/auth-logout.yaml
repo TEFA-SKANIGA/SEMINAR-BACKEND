@@ -1,0 +1,23 @@
+id: auth-logout
+name: "AUTH: Logout"
+collection: core
+protocol: http
+method: POST
+url: "{{BASE_URL}}/api/auth/logout"
+params: []
+headers: []
+auth:
+  type: bearer
+  token: "{{API_TOKEN}}"
+body:
+  type: none
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+meta:
+  status: ready
+  owners: []
+  tags:
+    - auth
+order: 2

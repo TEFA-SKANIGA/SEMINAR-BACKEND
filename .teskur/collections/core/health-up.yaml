@@ -1,0 +1,20 @@
+id: health-up
+name: "PUBLIC: Health Check"
+collection: core
+protocol: http
+method: GET
+url: "{{BASE_URL}}/up"
+params: []
+headers: []
+body:
+  type: none
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+meta:
+  status: ready
+  owners: []
+  tags:
+    - public
+order: 8

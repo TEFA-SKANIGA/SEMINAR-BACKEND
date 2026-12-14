@@ -1,0 +1,10 @@
+id: homeroom-teacher
+name: 09. Homeroom Teacher (Wali Kelas)
+description: Homeroom teacher dashboard, RFID logs, class summary, student attendance list, and Excel recap export.
+auth:
+  type: bearer
+  token: "{{API_TOKEN}}"
+headers:
+  - key: Accept
+    value: application/json
+    enabled: true

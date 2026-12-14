@@ -1,0 +1,74 @@
+id: op-employees-store
+name: "EMPLOYEES: Create Employee"
+collection: operator-users
+protocol: http
+method: POST
+url: "{{BASE_URL}}/api/employees"
+params: []
+headers: []
+body:
+  type: formdata
+  items:
+    - key: name
+      value: Siti Aminah
+      enabled: true
+      type: text
+    - key: email
+      value: sitiaminah@skaniga.com
+      enabled: true
+      type: text
+    - key: nip
+      value: "198501012010012001"
+      enabled: true
+      type: text
+    - key: nik
+      value: "3507010101850001"
+      enabled: true
+      type: text
+    - key: religion_id
+      value: "{{RELIGION_ID}}"
+      enabled: true
+      type: text
+    - key: gender
+      value: female
+      enabled: true
+      type: text
+    - key: birth_date
+      value: 1985-01-01
+      enabled: true
+      type: text
+    - key: birth_place
+      value: Malang
+      enabled: true
+      type: text
+    - key: address
+      value: Jl. Merdeka No. 10
+      enabled: true
+      type: text
+    - key: phone_number
+      value: "081234567890"
+      enabled: true
+      type: text
+    - key: roles[]
+      value: teacher
+      enabled: true
+      type: text
+    - key: roles[]
+      value: homeroom_teacher
+      enabled: true
+      type: text
+    - key: image
+      value: ""
+      enabled: false
+      type: file
+      filePath: ""
+assertions:
+  - type: status
+    op: eq
+    expected: 201
+meta:
+  status: ready
+  owners: []
+  tags:
+    - operator-users
+order: 2

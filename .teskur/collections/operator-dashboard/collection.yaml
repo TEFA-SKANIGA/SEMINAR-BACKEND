@@ -1,0 +1,10 @@
+id: operator-dashboard
+name: 02. Operator - Dashboard & Master
+description: Operator dashboard metrics, school info, roles, religions, majors, level classes, and active semester.
+auth:
+  type: bearer
+  token: "{{API_TOKEN}}"
+headers:
+  - key: Accept
+    value: application/json
+    enabled: true

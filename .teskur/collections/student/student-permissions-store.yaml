@@ -1,0 +1,42 @@
+id: student-permissions-store
+name: "PERMISSIONS: Submit Permission"
+collection: student
+protocol: http
+method: POST
+url: "{{BASE_URL}}/api/student/attendance-permissions"
+params: []
+headers: []
+body:
+  type: formdata
+  items:
+    - key: type
+      value: sick
+      enabled: true
+      type: text
+    - key: start_date
+      value: 2026-12-08
+      enabled: true
+      type: text
+    - key: end_date
+      value: 2026-12-09
+      enabled: true
+      type: text
+    - key: reason
+      value: Sakit demam dan butuh istirahat sesuai saran dokter
+      enabled: true
+      type: text
+    - key: proof
+      value: ""
+      enabled: false
+      type: file
+      filePath: ""
+assertions:
+  - type: status
+    op: eq
+    expected: 201
+meta:
+  status: ready
+  owners: []
+  tags:
+    - student
+order: 8
