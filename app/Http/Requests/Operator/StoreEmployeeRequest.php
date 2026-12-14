@@ -23,7 +23,7 @@ class StoreEmployeeRequest extends ApiRequest
             'email' => [
                 'required',
                 'email',
-                'regex:/^[a-zA-Z0-9._%+-]+@skaniga\.com$/',
+                'regex:/^[a-zA-Z0-9._%+-]+@skaniga\.com$/', //ini hapus nantinya
                 Rule::unique(User::class, 'email'),
             ],
             'image' => 'nullable|mimes:png,jpg,jpeg|max:1024',
@@ -53,7 +53,7 @@ class StoreEmployeeRequest extends ApiRequest
             'name.required' => 'Nama tidak boleh kosong',
             'email.required' => 'Email tidak boleh kosong',
             'email.email' => 'Email tidak valid',
-            'email.regex' => 'Email harus menggunakan domain @skaniga.com',
+            'email.regex' => 'Email harus menggunakan domain @skaniga.com', // ini hapus nantinya
             'email.unique' => 'Email sudah digunakan',
             'image.mimes' => 'Foto harus berekstensi png, jpg, atau jpeg',
             'image.max' => 'Ukuran foto maksimal 1MB',
