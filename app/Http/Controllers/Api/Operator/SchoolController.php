@@ -9,6 +9,11 @@ use App\Http\Resources\Operator\SchoolResource;
 use App\Http\Resources\Operator\SchoolLogoResource;
 use App\Helpers\ResponseHelper;
 
+/**
+ * @group Operator - Sekolah & Master Data
+ *
+ * Pengelolaan profil sekolah (role `school_operator`) serta endpoint publik logo sekolah.
+ */
 class SchoolController extends Controller
 {
     private SchoolService $schoolService;
@@ -18,6 +23,14 @@ class SchoolController extends Controller
         $this->schoolService = $schoolService;
     }
 
+    /**
+     * Ambil informasi sekolah
+     *
+     * Menampilkan profil lengkap data sekolah. Hanya dapat diakses oleh role `school_operator`.
+     *
+     * @authenticated
+     * @response 200 {"status":true,"message":"Data sekolah berhasil diambil","data":[{"id":"01j00000000000000000000001","logo":"http://localhost/storage/logo/school.png","name":"SMKN 3 Pamekasan","principal_name":"Kepala Sekolah","npsn":"20527173","phone":"0324322222","email":"info@smkn3pamekasan.sch.id","school_type":{"value":"smk","label":"SMK"},"accreditation":{"value":"a","label":"A"},"address":"Jl. Kabupaten No. 103 Pamekasan"}],"errors":null}
+     */
     public function index()
     {
         try {
@@ -32,6 +45,23 @@ class SchoolController extends Controller
         }
     }
 
+    /**
+     * Perbarui informasi sekolah
+     *
+     * Memperbarui profil sekolah termasuk upload logo (gunakan `POST` dengan `multipart/form-data`). Hanya dapat diakses oleh role `school_operator`.
+     *
+     * @authenticated
+     * @bodyParam logo file nullable File gambar logo (jpeg, png, jpg, gif, svg; maks. 4MB).
+     * @bodyParam name string sometimes Nama sekolah (maks. 255 karakter). Example: SMKN 3 Pamekasan
+     * @bodyParam principal_name string sometimes Nama kepala sekolah (maks. 255 karakter). Example: Drs. Ahmad
+     * @bodyParam npsn string sometimes NPSN 8 digit angka unik. Example: 20527173
+     * @bodyParam phone string nullable Nomor telepon (maks. 15 karakter). Example: 0324322222
+     * @bodyParam email string nullable Email sekolah (maks. 100 karakter). Example: info@smkn3pamekasan.sch.id
+     * @bodyParam school_type string nullable Jenis sekolah (`sd`, `smp`, `sma`, `smk`, `ma`). Example: smk
+     * @bodyParam accreditation string nullable Akreditasi (`a`, `b`, `c`, `not_accredited`). Example: a
+     * @bodyParam address string nullable Alamat sekolah (maks. 500 karakter). Example: Jl. Kabupaten No. 103
+     * @response 200 {"status":true,"message":"Data sekolah berhasil diperbarui","data":{"id":"01j00000000000000000000001","logo":"http://localhost/storage/logo/school.png","name":"SMKN 3 Pamekasan","principal_name":"Drs. Ahmad","npsn":"20527173","phone":"0324322222","email":"info@smkn3pamekasan.sch.id","school_type":{"value":"smk","label":"SMK"},"accreditation":{"value":"a","label":"A"},"address":"Jl. Kabupaten No. 103"},"errors":null}
+     */
     public function update(UpdateSchoolRequest $request)
     {
         try {
@@ -49,8 +79,13 @@ class SchoolController extends Controller
     }
 
     /**
-     * Public endpoint untuk mengakses logo sekolah (tanpa auth)
-     * Bisa diakses oleh siapa saja untuk mendapatkan logo sekolah
+     * Ambil logo sekolah (Publik)
+     *
+     * Mengembalikan logo dan nama sekolah tanpa autentikasi.
+     *
+     * @group Publik & Mesin RFID
+     * @unauthenticated
+     * @response 200 {"status":true,"message":"Logo sekolah berhasil diambil","data":[{"logo":"http://localhost/storage/logo/school.png","name":"SMKN 3 Pamekasan"}],"errors":null}
      */
     public function publicLogo()
     {

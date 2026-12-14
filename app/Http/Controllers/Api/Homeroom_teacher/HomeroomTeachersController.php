@@ -10,6 +10,11 @@ use App\Http\Requests\Homeroom_teacher\StudentAttendanceListRequest;
 use App\Helpers\ResponseHelper;
 use Illuminate\Http\Request;
 
+/**
+ * @group Wali Kelas (Homeroom Teacher)
+ *
+ * Informasi header kelas, daftar kehadiran siswa harian, dan ekspor Excel rekap kehadiran kelas (`homeroom_teacher`).
+ */
 class HomeroomTeachersController extends Controller
 {
     private HomeroomTeacherService $service;
@@ -19,6 +24,14 @@ class HomeroomTeachersController extends Controller
         $this->service = $service;
     }
 
+    /**
+     * Header informasi kelas binaan
+     *
+     * Mengembalikan informasi kelas yang diampu oleh wali kelas yang login. Hanya dapat diakses oleh role `homeroom_teacher`.
+     *
+     * @authenticated
+     * @response 200 {"status":true,"message":"Header kelas berhasil diambil","data":{"classroom":{"id":"9d6f4b12-0000-4000-8000-000000000120","name":"X RPL 1"},"tahun_ajaran":"2025/2026","total_students":32},"errors":null}
+     */
     public function getHeaderClass()
     {
         try {
@@ -34,6 +47,19 @@ class HomeroomTeachersController extends Controller
         }
     }
 
+    /**
+     * Daftar kehadiran harian siswa kelas
+     *
+     * Menampilkan daftar siswa di kelas binaan beserta status kehadiran pada tanggal tertentu dengan filter pencarian, status, dan paginasi. Hanya dapat diakses oleh role `homeroom_teacher`.
+     *
+     * @authenticated
+     * @queryParam date string optional Tanggal kehadiran (format `Y-m-d`, <= hari ini, default: hari ini). Example: 2026-01-15
+     * @queryParam search string optional Filter nama atau NISN siswa (maks. 255 karakter). Example: Ahmad
+     * @queryParam status string optional Filter status (`hadir`, `terlambat`, `alpha`, `izin`, `sakit`). Example: hadir
+     * @queryParam per_page integer optional Jumlah item per halaman (1–100, default: 10). Example: 10
+     * @queryParam page integer optional Nomor halaman. Example: 1
+     * @response 200 {"status":true,"message":"Daftar kehadiran siswa berhasil diambil","data":{"students":[{"student_image":"http://localhost/storage/default_image/student-boy.png","student_name":"Ahmad Fauzi","nisn":"0081234567","status":"hadir","date":"2026-01-15"}],"pagination":{"current_page":1,"per_page":10,"total":32,"last_page":4}},"errors":null}
+     */
     public function getStudentAttendanceList(StudentAttendanceListRequest $request)
     {
         try {
@@ -48,6 +74,16 @@ class HomeroomTeachersController extends Controller
         }
     }
 
+    /**
+     * Unduh rekap absensi kelas (Excel)
+     *
+     * Menghasilkan dan mengunduh file Excel `.xlsx` (`rekap-absensi-{kelas}-{tanggal}.xlsx`) untuk kelas binaan pada tanggal tertentu. Hanya dapat diakses oleh role `homeroom_teacher`.
+     *
+     * @authenticated
+     * @queryParam date string optional Tanggal rekap (format `Y-m-d`, default: hari ini). Example: 2026-01-15
+     * @queryParam status string optional Filter status kehadiran (`hadir`, `terlambat`, `alpha`, `izin`, `sakit`). Example: hadir
+     * @response 200 scenario="File Excel (.xlsx)" Binary Excel download (application/vnd.openxmlformats-officedocument.spreadsheetml.sheet)
+     */
     public function generateAttendanceRecap(Request $request)
     {
         try {
