@@ -2,6 +2,8 @@
 
 namespace App\Helpers;
 
+use Illuminate\Support\Facades\Log;
+
 class ResponseHelper
 {
     public static function success($data = null, $message = 'Success', $code = 200, $statusValue = true)
@@ -16,8 +18,24 @@ class ResponseHelper
 
     public static function error(string $message = 'Error', $code = 400, $errors = null)
     {
-        $validErrorCodes = [400, 401, 403, 404, 422, 500];
-        $code = in_array($code, $validErrorCodes) ? $code : 400;
+        $validErrorCodes = [400, 401, 403, 404, 409, 422, 500];
+
+        if (config('app.debug')) {
+            $code = in_array($code, $validErrorCodes) ? $code : 400;
+        } else {
+            $originalCode = $code;
+            $isHttpErrorCode = (is_int($code) || (is_string($code) && ctype_digit($code)))
+                && (int) $code >= 400
+                && (int) $code <= 599;
+
+            if (! $isHttpErrorCode || (int) $code === 500) {
+                Log::error($message, ['code' => $originalCode]);
+                $message = 'Terjadi kesalahan pada server.';
+                $code = 500;
+            } else {
+                $code = in_array((int) $code, $validErrorCodes, true) ? (int) $code : 400;
+            }
+        }
 
         return response()->json([
             'status' => false,
