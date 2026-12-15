@@ -92,25 +92,25 @@ class AttendancePermissionService
     {
         $counselorId = $user->employee->id;
         
-        return DB::transaction(function () use ($id, $counselorId) {    
-            $permission = $this->attendancePermissionRepository->approve($id, $counselorId);
+        return DB::transaction(function () use ($id, $counselorId) {
+            $permission = $this->attendancePermissionRepository->findForUpdate($id);
             $this->ensurePending($permission);
 
-            $this->attendancePermissionRepository->markAsVerified(
+            $permission = $this->attendancePermissionRepository->markAsVerified(
                 $permission,
                 PermissionStatusEnum::APPROVED,
                 $counselorId
             );
-            
+
             $this->counselorService->verifyPermission(
                 $permission->id,
-                $permission->status->value, 
-                $permission->student_id, 
-                $permission->start_date, 
-                $permission->end_date, 
+                $permission->status->value,
+                $permission->student_id,
+                $permission->start_date,
+                $permission->end_date,
                 $permission->type->value
             );
-            
+
             return $permission;
         });
     }
