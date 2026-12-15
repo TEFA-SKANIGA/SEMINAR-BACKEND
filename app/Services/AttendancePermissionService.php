@@ -60,19 +60,17 @@ class AttendancePermissionService
 
     public function delete(string $id, User $user): bool
     {
-        $studentId = $user->student->id;
-        $permission = $this->attendancePermissionRepository
-            ->findByIdAndStudent($id, $studentId);
-
-        if (! $permission) {
-            throw new \Exception('Data izin tidak ditemukan');
-        }
-
-        if ($permission->status !== PermissionStatusEnum::PENDING->value) {
-            throw new \Exception('Izin yang sudah diproses tidak dapat dihapus');
-        }
-
-        return $this->attendancePermissionRepository->delete($permission->id);
+        return DB::transaction(function () use ($id, $user) {
+            $permission = $this->attendancePermissionRepository->findForUpdate($id);
+    
+            if ($permission->student_id !== $user->student->id) {
+                throw new \Exception('Data izin tidak ditemukan');
+            }
+    
+            $this->ensurePending($permission, 'Izin yang sudah diproses tidak dapat dihapus');
+    
+            return $permission->delete();
+        });
     }
 
     public function show(string $id)
