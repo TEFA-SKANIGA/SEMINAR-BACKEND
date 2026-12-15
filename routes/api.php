@@ -47,7 +47,6 @@ Route::prefix('attendance')->group(function () {
 // Mastercard Management
 Route::prefix('attendance')->group(function () {
     Route::post('mastercards-check', [MastercardController::class, 'check']);
-    Route::apiResource('mastercards', MastercardController::class);
 });
 
 /*
@@ -148,7 +147,11 @@ Route::middleware(['auth:sanctum', 'role:school_operator'])->group(function () {
     });
     Route::get('rfid-tap-history', [RfidTapController::class, 'history']); // history rfid tap
     Route::apiResource('rfids', RfidController::class)->except(['show']);
+    // Mastercard Management
+    Route::prefix('attendance')->group(function () {
+        Route::apiResource('mastercards', MastercardController::class);
     });
+});
 
 /*
 |--------------------------------------------------------------------------

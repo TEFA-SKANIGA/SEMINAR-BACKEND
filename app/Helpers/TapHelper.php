@@ -7,13 +7,13 @@ use Carbon\Carbon;
 
 class TapHelper
 {
-    public static function parseRuleTimeToCarbon(?string $time): ?Carbon
+    public static function parseRuleTimeToCarbon(?string $time, $date = null): ?Carbon
     {
         if (!$time) return null;
         $time = strlen($time) === 5 ? $time . ':00' : $time;
         try {
-            $today = Carbon::now('Asia/Jakarta')->toDateString();
-            return Carbon::createFromFormat('Y-m-d H:i:s', $today . ' ' . $time, 'Asia/Jakarta');
+            $date = $date ?: Carbon::now('Asia/Jakarta')->toDateString();
+            return Carbon::createFromFormat('Y-m-d H:i:s', $date . ' ' . $time, 'Asia/Jakarta');
         } catch (\Throwable $e) {
             return null;
         }

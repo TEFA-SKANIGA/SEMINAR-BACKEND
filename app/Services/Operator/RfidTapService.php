@@ -37,65 +37,115 @@ class RfidTapService
         $saved = 0;
         $skipped = 0;
         $details = [];
-
-        $day = strtolower(Carbon::parse($date)->englishDayOfWeek);
+    
+        $day = strtolower(Carbon::parse($date, 'Asia/Jakarta')->englishDayOfWeek);
         $rule = $this->attendanceRuleRepository->getByDay($day);
-
+    
+        if (!$rule || $rule->is_holiday) {
+            foreach ($attendances as $item) {
+                $skipped++;
+                $details[] = [
+                    'rfid' => $item['rfid'] ?? null,
+                    'status' => 'skipped',
+                    'reason' => 'Tidak ada aturan absensi atau hari libur',
+                    'result' => 'rule_holiday_or_missing',
+                ];
+            }
+    
+            return [
+                'total' => count($attendances),
+                'saved' => $saved,
+                'skipped' => $skipped,
+                'details' => $details,
+            ];
+        }
+    
+        $checkinEnd    = TapHelper::parseRuleTimeToCarbon($rule->checkin_end, $date);
+        $checkoutStart = TapHelper::parseRuleTimeToCarbon($rule->checkout_start, $date);
+    
         foreach ($attendances as $item) {
             $rfidNumber = $item['rfid'] ?? null;
             $timeRaw    = $item['time'] ?? null;
-
+    
             if (!$rfidNumber || !$timeRaw) {
                 $skipped++;
-                $details[] = ['rfid' => $rfidNumber, 'status' => 'skipped', 'reason' => 'Data tidak lengkap'];
+                $details[] = [
+                    'rfid' => $rfidNumber,
+                    'status' => 'skipped',
+                    'reason' => 'Data tidak lengkap',
+                    'result' => 'invalid_payload',
+                ];
                 continue;
             }
-
+    
             $rfid = $this->rfidRepository->getActiveByRfidNumber($rfidNumber);
             if (!$rfid) {
                 $skipped++;
-                $details[] = ['rfid' => $rfidNumber, 'status' => 'skipped', 'reason' => 'RFID tidak ditemukan atau tidak aktif'];
+                $details[] = [
+                    'rfid' => $rfidNumber,
+                    'status' => 'skipped',
+                    'reason' => 'RFID tidak ditemukan atau tidak aktif',
+                    'result' => 'rfid_not_found',
+                ];
                 continue;
             }
-
+    
             $student = $rfid->student;
             if (!$student) {
                 $skipped++;
-                $details[] = ['rfid' => $rfidNumber, 'status' => 'skipped', 'reason' => 'RFID belum terhubung ke siswa'];
+                $details[] = [
+                    'rfid' => $rfidNumber,
+                    'status' => 'skipped',
+                    'reason' => 'RFID belum terhubung ke siswa',
+                    'result' => 'student_not_linked',
+                ];
                 continue;
             }
-
-            $tapTime = Carbon::createFromFormat('Y-m-d H:i:s', $date . ' ' . $timeRaw, 'Asia/Jakarta');
-
-            if (!$rule || $rule->is_holiday) {
+    
+            try {
+                $tapTime = Carbon::createFromFormat('Y-m-d H:i:s', $date . ' ' . $timeRaw, 'Asia/Jakarta');
+            } catch (\Throwable) {
                 $skipped++;
-                $details[] = ['rfid' => $rfidNumber, 'status' => 'skipped', 'reason' => 'Tidak ada aturan absensi atau hari libur'];
+                $details[] = [
+                    'rfid' => $rfidNumber,
+                    'status' => 'skipped',
+                    'reason' => 'Format tanggal/waktu tidak valid',
+                    'result' => 'invalid_datetime',
+                ];
                 continue;
             }
-
-            $checkinEnd    = TapHelper::parseRuleTimeToCarbon($rule->checkin_end);
-            $checkoutStart = TapHelper::parseRuleTimeToCarbon($rule->checkout_start);
-
-            $isCheckout    = $checkoutStart && $tapTime->greaterThanOrEqualTo($checkoutStart);
-
-            $student->loadMissing('classroomStudents');
+    
+            $isCheckout = $checkoutStart && $tapTime->greaterThanOrEqualTo($checkoutStart);
+    
+            $student->loadMissing(['user', 'classroomStudents']);
             $activeClassroom = $student->classroomStudents
                 ->where('status', StudentStatusEnum::ACTIVE->value)
                 ->first();
-
+    
             try {
                 $record = $this->attendanceRepository->getRFIDAttendanceByStudentAndDate($student->id, $date);
-
+    
+                $isSaved    = true;
+                $skipReason = null;
+                $result     = null;
+                $status     = null;
+    
                 if ($isCheckout) {
                     if ($record) {
-                        $this->attendanceRepository->update($record->id, [
-                            'checkout_time' => $tapTime->toTimeString(),
-                        ]);
-                        $result = 'checkout_updated';
-                        $status = $record->status ?? null;
+                        if ($record->is_locked) {
+                            $isSaved    = false;
+                            $skipReason = 'Absensi terkunci, checkout tidak dapat diubah';
+                            $result     = 'checkout_skipped_locked';
+                        } else {
+                            $this->attendanceRepository->update($record->id, [
+                                'checkout_time' => $tapTime->toTimeString(),
+                            ]);
+                            $result = 'checkout_updated';
+                            $status = $record->status ?? null;
+                        }
                     } else {
                         $status = AttendanceStatusEnum::ALPHA->value;
-                        $attendanceData = [
+                        $this->attendanceRepository->store([
                             'student_id' => $student->id,
                             'rfid_id' => $rfid->id,
                             'classroom_student_id' => $activeClassroom?->id,
@@ -108,43 +158,51 @@ class RfidTapService
                             'proof' => AttendanceProofEnum::RFID->value,
                             'is_final' => true,
                             'is_locked' => false,
-                        ];
-                        $this->attendanceRepository->store($attendanceData);
+                        ]);
                         $result = 'checkout_created_alpha_no_checkin';
                     }
                 } else {
-                    $status = AttendanceStatusEnum::PRESENT->value;
-                    if ($checkinEnd) {
-                        $status = TapHelper::calculateAttendanceStatus($tapTime, $checkinEnd);
-                    }
-
-                    $attendanceData = [
-                        'student_id' => $student->id,
-                        'rfid_id' => $rfid->id,
-                        'classroom_student_id' => $activeClassroom?->id,
-                        'date' => $date,
-                        'checkin_time' => $tapTime->toTimeString(),
-                        'lesson_order' => 1,
-                        'attendance_type' => 'rfid',
-                        'status' => $status,
-                        'proof' => AttendanceProofEnum::RFID->value,
-                        'is_final' => true,
-                        'is_locked' => false,
-                    ];
-
                     if ($record) {
-                        $result = 'checkin_skipped_already_exists';
-                        $status = $record->status ?? null;
+                        $isSaved    = false;
+                        $skipReason = 'Check-in sudah tercatat';
+                        $result     = 'checkin_skipped_already_exists';
                     } else {
-                        $this->attendanceRepository->store($attendanceData);
+                        $status = $checkinEnd
+                            ? TapHelper::calculateAttendanceStatus($tapTime, $checkinEnd)
+                            : AttendanceStatusEnum::PRESENT->value;
+    
+                        $this->attendanceRepository->store([
+                            'student_id' => $student->id,
+                            'rfid_id' => $rfid->id,
+                            'classroom_student_id' => $activeClassroom?->id,
+                            'date' => $date,
+                            'checkin_time' => $tapTime->toTimeString(),
+                            'lesson_order' => 1,
+                            'attendance_type' => 'rfid',
+                            'status' => $status,
+                            'proof' => AttendanceProofEnum::RFID->value,
+                            'is_final' => true,
+                            'is_locked' => false,
+                        ]);
                         $result = 'upload_created';
                     }
                 }
-
+    
+                if (!$isSaved) {
+                    $skipped++;
+                    $details[] = [
+                        'rfid' => $rfidNumber,
+                        'status' => 'skipped',
+                        'reason' => $skipReason,
+                        'result' => $result,
+                    ];
+                    continue;
+                }
+    
                 $saved++;
                 $details[] = [
                     'rfid' => $rfidNumber,
-                    'student_name' => $student->user->name ?? null,
+                    'student_name' => $student->user?->name,
                     'date' => $date,
                     'time' => $tapTime->format('H:i:s'),
                     'type' => $isCheckout ? 'checkout' : 'checkin',
@@ -154,10 +212,15 @@ class RfidTapService
                 ];
             } catch (\Throwable $e) {
                 $skipped++;
-                $details[] = ['rfid' => $rfidNumber, 'status' => 'skipped', 'reason' => $e->getMessage()];
+                $details[] = [
+                    'rfid' => $rfidNumber,
+                    'status' => 'skipped',
+                    'reason' => $e->getMessage(),
+                    'result' => 'exception',
+                ];
             }
         }
-
+    
         return [
             'total' => count($attendances),
             'saved' => $saved,
@@ -165,7 +228,7 @@ class RfidTapService
             'details' => $details,
         ];
     }
-
+    
     public function getHistory(int $perPage = 10, ?string $search = null, ?string $status = null)
     {
         return $this->attendanceRepository->getPaginatedRfidHistory($perPage, $search, $status);

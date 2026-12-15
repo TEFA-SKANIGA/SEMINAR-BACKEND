@@ -10,6 +10,9 @@ use App\Traits\PaginationTrait;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 
+/**
+ * @use BaseRepository<AttendancePermission>
+ */
 class AttendancePermissionRepository extends BaseRepository implements AttendanceInterface
 {
     use PaginationTrait;
@@ -137,29 +140,22 @@ class AttendancePermissionRepository extends BaseRepository implements Attendanc
             ->paginate(10);
     }
 
-    public function approve(string $id, string $counselorId): AttendancePermission
+    public function findForUpdate(string $id): AttendancePermission
     {
-        $permission = $this->model->findOrFail($id);
-
-        $permission->update([
-            'status' => 'approved',
-            'counselor_id' => $counselorId,
-            'verified_at' => now(),
-        ]);
-
-        return $permission->fresh();
+        return $this->model->newQuery()->lockForUpdate()->findOrFail($id);
     }
 
-    public function reject(string $id, string $counselorId): AttendancePermission
-    {
-        $permission = $this->model->findOrFail($id);
-
+    public function markAsVerified(
+        AttendancePermission $permission,
+        PermissionStatusEnum $status,
+        string $counselorId
+    ): AttendancePermission {
         $permission->update([
-            'status' => 'rejected',
+            'status' => $status,
             'counselor_id' => $counselorId,
             'verified_at' => now(),
         ]);
-
+    
         return $permission->fresh();
     }
 

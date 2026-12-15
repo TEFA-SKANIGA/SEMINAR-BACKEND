@@ -5,19 +5,25 @@ namespace App\Services;
 use App\Contracts\Repositories\AttendancePermissionRepository;
 use App\Enums\PermissionStatusEnum;
 use App\Enums\UploadDiskEnum;
+use App\Models\AttendancePermission;
 use Illuminate\Http\Request;
 use App\Models\User;
 use App\Traits\UploadTrait;
+use App\Services\Counselor\CounselorService;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class AttendancePermissionService
 {
     use UploadTrait;
 
     private AttendancePermissionRepository $attendancePermissionRepository;
+    private CounselorService $counselorService;
 
-    public function __construct(AttendancePermissionRepository $attendancePermissionRepository)
+    public function __construct(AttendancePermissionRepository $attendancePermissionRepository, CounselorService $counselorService)
     {
         $this->attendancePermissionRepository = $attendancePermissionRepository;
+        $this->counselorService = $counselorService;
     }
 
     public function studentIndex(User $user, Request $request)
@@ -54,19 +60,17 @@ class AttendancePermissionService
 
     public function delete(string $id, User $user): bool
     {
-        $studentId = $user->student->id;
-        $permission = $this->attendancePermissionRepository
-            ->findByIdAndStudent($id, $studentId);
-
-        if (! $permission) {
-            throw new \Exception('Data izin tidak ditemukan');
-        }
-
-        if ($permission->status !== PermissionStatusEnum::PENDING->value) {
-            throw new \Exception('Izin yang sudah diproses tidak dapat dihapus');
-        }
-
-        return $this->attendancePermissionRepository->delete($permission->id);
+        return DB::transaction(function () use ($id, $user) {
+            $permission = $this->attendancePermissionRepository->findForUpdate($id);
+    
+            if ($permission->student_id !== $user->student->id) {
+                throw new \Exception('Data izin tidak ditemukan');
+            }
+    
+            $this->ensurePending($permission, 'Izin yang sudah diproses tidak dapat dihapus');
+    
+            return $permission->delete();
+        });
     }
 
     public function show(string $id)
@@ -87,12 +91,53 @@ class AttendancePermissionService
     public function approve(string $id, User $user)
     {
         $counselorId = $user->employee->id;
-        return $this->attendancePermissionRepository->approve($id, $counselorId);
+        
+        return DB::transaction(function () use ($id, $counselorId) {
+            $permission = $this->attendancePermissionRepository->findForUpdate($id);
+            $this->ensurePending($permission);
+
+            $permission = $this->attendancePermissionRepository->markAsVerified(
+                $permission,
+                PermissionStatusEnum::APPROVED,
+                $counselorId
+            );
+
+            $this->counselorService->verifyPermission(
+                $permission->id,
+                $permission->status->value,
+                $permission->student_id,
+                $permission->start_date,
+                $permission->end_date,
+                $permission->type->value
+            );
+
+            return $permission;
+        });
     }
 
     public function reject(string $id, User $user)
     {
         $counselorId = $user->employee->id;
-        return $this->attendancePermissionRepository->reject($id, $counselorId);
+
+        return DB::transaction(function () use ($id, $counselorId) {
+            $permission = $this->attendancePermissionRepository->findForUpdate($id);
+            $this->ensurePending($permission);
+
+            return $this->attendancePermissionRepository->markAsVerified(
+                $permission, 
+                PermissionStatusEnum::REJECTED, 
+                $counselorId
+            );
+        });
+    }
+
+    // Private Helper
+    private function ensurePending(
+        AttendancePermission $permission, 
+        string $message = 'Izin ini sudah sdiproses sebelumnya'
+    ) {
+        if ($permission->status !== PermissionStatusEnum::PENDING) {
+            throw ValidationException::withMessages(['student' => $message]);
+        }
     }
 }
