@@ -22,6 +22,7 @@ class DatabaseSeeder extends Seeder
             MajorSeeder::class,
             LevelClassSeeder::class,
             SubjectSeeder::class,
+            RoleAccountSeeder::class,
             //Data Dummy
             // EmployeeSeeder::class, //Data dummy
             // StudentSeeder::class, //Data dummy

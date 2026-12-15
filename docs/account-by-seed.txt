@@ -1,0 +1,12 @@
+ Email                              │ Role                              │ Profil Terkait
+  ────────────────────────────────────┼───────────────────────────────────┼───────────────────────────────────
+   guru@skaniga.com                   │ teacher                           │ Employee (199001010000000001)
+   walikelas@skaniga.com              │ homeroom_teacher		  │ Employee (199001010000000002)
+   guru.walikelas@skaniga.com         │ teacher, homeroom_teacher         │ Employee (199001010000000003)
+   bk@skaniga.com                     │ counselor                         │ Employee (199001010000000004)
+   guru.bk@skaniga.com                │ teacher, counselor		  │ Employee (199001010000000005)
+   walikelas.bk@skaniga.com           │ homeroom_teacher, counselor       │ Employee (199001010000000006)
+   tu@skaniga.com                     │ staff_tu                          │ Employee (199001010000000007)
+   kurikulum@skaniga.com              │ curriculum_coordinator            │ Employee (199001010000000008)
+   siswa@skaniga.com                  │ student                           │ Student (0081000001)
+  	siswa2@skaniga.com                 │ student                           │ Student (0081000002)
