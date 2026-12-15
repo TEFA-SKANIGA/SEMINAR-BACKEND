@@ -2,6 +2,7 @@
 
 namespace App\Services\Profile;
 
+use App\Traits\UploadTrait;
 use App\Contracts\Repositories\Operator\StudentRepository;
 use App\Contracts\Repositories\Operator\EmployeeRepository;
 use App\Http\Requests\Profile\UpdatePhotoRequest;
@@ -9,11 +10,15 @@ use Illuminate\Support\Facades\Auth;
 
 class UpdatePhotoService
 {
+    use UploadTrait;
+    
     private StudentRepository $studentRepository;
     private EmployeeRepository $employeeRepository;
 
-    public function __construct(StudentRepository $studentRepository, EmployeeRepository $employeeRepository)
-    {
+    public function __construct(
+        StudentRepository $studentRepository,
+        EmployeeRepository $employeeRepository,
+    ) {
         $this->studentRepository = $studentRepository;
         $this->employeeRepository = $employeeRepository;
     }
@@ -23,18 +28,26 @@ class UpdatePhotoService
         $user = Auth::user();
 
         if (!$user) {
-            throw new \Exception('User tidak terautentikasi', 401);
+            throw new \Exception("User tidak terautentikasi", 401);
         }
 
         $student = $user->student;
         $employee = $user->employee;
 
         if (!$student && !$employee) {
-            throw new \Exception('Profil tidak ditemukan', 404);
+            throw new \Exception("Profil tidak ditemukan", 404);
         }
 
-        $photo = $request->file('photo');
-        $photoPath = $photo->store('photos', 'public');
+        $photo = $request->file("photo");
+        $photoPath = $photo->store("photos", "public");
+
+        $oldImages = array_unique(
+            array_filter([$student?->image, $employee?->image]),
+        );
+
+        foreach ($oldImages as $oldImage) {
+            $this->remove($oldImage);
+        }
 
         if ($student) {
             $this->studentRepository->updateImage($student->id, $photoPath);

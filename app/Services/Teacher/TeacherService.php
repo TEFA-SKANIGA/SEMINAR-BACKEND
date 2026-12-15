@@ -137,7 +137,7 @@ class TeacherService
     {
         $teacherId = $user->employee->id;
         $today = now()->locale('id');
-        $dayName = strtolower($today->dayName);
+        $dayName = DayEnum::translate(strtolower($today->dayName));
 
         return $this->getTeacherClassroomsByDay($teacherId, $dayName);
     }

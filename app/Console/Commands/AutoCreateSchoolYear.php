@@ -4,32 +4,54 @@ namespace App\Console\Commands;
 
 use Illuminate\Console\Command;
 use App\Models\SchoolYear;
-use Carbon\Carbon;
 use Illuminate\Support\Facades\Log;
+use App\Helpers\SemesterHelper;
+use Illuminate\Support\Facades\DB;
 
 class AutoCreateSchoolYear extends Command
 {
-    protected $signature = 'auto:create-schoolyear';
-    protected $description = 'Membuat tahun ajaran baru otomatis setiap menit (untuk testing)';
+    protected $signature = "auto:create-schoolyear";
+    protected $description = "Membuat tahun ajaran baru otomatis setiap menit (untuk testing)";
 
     public function handle()
     {
-        $now = Carbon::now();
-        $currentYear = $now->year;
-        $nextYear = $currentYear + 1;
-        $schoolYearName = "{$currentYear}/{$nextYear}";
+        $schoolYearName = SemesterHelper::getSchoolYear();
 
-        SchoolYear::where('active', true)->update(['active' => false]);
+        $existing = SchoolYear::withTrashed()
+            ->where("name", $schoolYearName)
+            ->first();
 
-        if (!SchoolYear::where('name', $schoolYearName)->exists()) {
-            SchoolYear::create([
-                'name' => $schoolYearName,
-                'active' => true,
-            ]);
-            Log::info("Tahun ajaran baru dibuat otomatis: {$schoolYearName}");
-            $this->info("✅ Tahun ajaran {$schoolYearName} berhasil dibuat otomatis.");
-        } else {
-            $this->info("ℹ️ Tahun ajaran {$schoolYearName} sudah ada, tidak dibuat ulang.");
+        if ($existing) {
+            if ($existing->trashed()) {
+                $existing->restore();
+            }
+            if (!$existing->active) {
+                DB::transaction(function () use (
+                    $existing,
+                ) {
+                    SchoolYear::where("active", true)->update([
+                        "active" => false,
+                    ]);
+                    $existing->update(["active" => true]);
+                });
+            }
+            $this->info("ℹ️ Tahun ajaran {$schoolYearName} sudah ada.");
+            return;
         }
+
+        DB::transaction(function () use (
+            $schoolYearName,
+        ) {
+            SchoolYear::where("active", true)->update(["active" => false]);
+            SchoolYear::create([
+                "name" => $schoolYearName,
+                "active" => true,
+            ]);
+        });
+
+        Log::info("Tahun ajaran baru dibuat otomatis: {$schoolYearName}");
+        $this->info(
+            "✅ Tahun ajaran {$schoolYearName} berhasil dibuat otomatis.",
+        );
     }
 }

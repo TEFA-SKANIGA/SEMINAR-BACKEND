@@ -2,6 +2,7 @@
 
 namespace App\Exports;
 
+use App\Enums\AttendanceStatusEnum;
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\WithTitle;
 use Maatwebsite\Excel\Concerns\WithStyles;
@@ -73,14 +74,7 @@ class AttendanceRecapExport implements FromCollection, WithTitle, WithStyles, Wi
 
     protected function translateStatus(string $status): string
     {
-        return match ($status) {
-            'present' => 'Hadir',
-            'late' => 'Terlambat',
-            'sick' => 'Sakit',
-            'permission' => 'Izin',
-            'alpha' => 'Alpha',
-            default => 'Alpha'
-        };
+        return AttendanceStatusEnum::tryFrom($status)?->label() ?? 'Alpha';
     }
 
     public function title(): string
