@@ -10,6 +10,7 @@ use App\Enums\PermissionTypeEnum;
 use Illuminate\Http\Request;
 use App\Models\User;
 use Carbon\Carbon;
+use Illuminate\Validation\ValidationException;
 
 class CounselorService
 {
@@ -36,7 +37,9 @@ class CounselorService
 
         $classroomStudent = $this->classroomStudentsRepository->getActiveStudentClassroom($studentId);
         if (!$classroomStudent) {
-            return;
+            throw ValidationException::withMessages([
+                    'student' => 'Siswa tidak memiliki kelas aktif, izin tidak dapat disetujui',
+                ]);
         }
 
         $classroomId = $classroomStudent->classroom_id;
