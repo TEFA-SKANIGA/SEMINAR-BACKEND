@@ -1,0 +1,20 @@
+id: school-logo-public
+name: Ambil Logo Sekolah (Publik)
+collection: 02-public-rfid
+protocol: http
+method: GET
+url: "{{BASE_URL}}{{API_PREFIX}}/school-logo"
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+  - type: json
+    path: status
+    op: eq
+    expected: true
+meta:
+  status: ready
+  owners: []
+  tags:
+    - public
+order: 201

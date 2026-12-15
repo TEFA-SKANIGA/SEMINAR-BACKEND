@@ -1,0 +1,28 @@
+id: majors-index
+name: Daftar Jurusan (Extract MAJOR_ID)
+collection: 03-operator-master
+protocol: http
+method: GET
+url: "{{BASE_URL}}{{API_PREFIX}}/majors"
+auth:
+  type: inherit
+extract:
+  - var: MAJOR_ID
+    from: body
+    path: data[0].id
+    persistToLocal: true
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+  - type: json
+    path: data[0].id
+    op: exists
+meta:
+  status: ready
+  owners: []
+  tags:
+    - operator
+    - master
+    - setup
+order: 309

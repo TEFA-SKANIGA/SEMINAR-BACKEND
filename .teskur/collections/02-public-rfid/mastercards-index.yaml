@@ -1,0 +1,22 @@
+id: mastercards-index
+name: Daftar Mastercard
+collection: 02-public-rfid
+protocol: http
+method: GET
+url: "{{BASE_URL}}{{API_PREFIX}}/attendance/mastercards"
+params:
+  - key: page
+    value: "1"
+    enabled: true
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+meta:
+  status: ready
+  owners: []
+  tags:
+    - mastercard
+    - bug-B01
+  notes: "BUG B-01: Saat ini endpoint ini tidak dilindungi auth:sanctum + role:school_operator."
+order: 204

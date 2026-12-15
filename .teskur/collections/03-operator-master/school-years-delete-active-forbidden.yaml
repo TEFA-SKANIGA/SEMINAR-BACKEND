@@ -1,0 +1,23 @@
+id: school-years-delete-active-forbidden
+name: Hapus Tahun Ajaran Aktif (Harus Gagal 422)
+collection: 03-operator-master
+protocol: http
+method: DELETE
+url: "{{BASE_URL}}{{API_PREFIX}}/school-years/{{SCHOOL_YEAR_ID}}"
+auth:
+  type: inherit
+assertions:
+  - type: status
+    op: eq
+    expected: 422
+  - type: json
+    path: status
+    op: eq
+    expected: false
+meta:
+  status: ready
+  owners: []
+  tags:
+    - operator
+    - school-year
+order: 321

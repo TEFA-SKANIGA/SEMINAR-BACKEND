@@ -1,0 +1,19 @@
+id: student-attendance-history
+name: Riwayat Absensi RFID Siswa
+collection: 06-student
+protocol: http
+method: GET
+url: "{{BASE_URL}}{{API_PREFIX}}/student/attendance-history"
+auth:
+  type: inherit
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+meta:
+  status: ready
+  owners: []
+  tags:
+    - student
+    - bug-M09
+order: 606

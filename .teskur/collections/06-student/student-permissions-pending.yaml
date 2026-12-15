@@ -1,0 +1,23 @@
+id: student-permissions-pending
+name: Daftar Izin Pending Siswa
+collection: 06-student
+protocol: http
+method: GET
+url: "{{BASE_URL}}{{API_PREFIX}}/student/attendance-permissions/pending"
+auth:
+  type: inherit
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+  - type: json
+    path: status
+    op: eq
+    expected: true
+meta:
+  status: ready
+  owners: []
+  tags:
+    - student
+    - permission
+order: 612

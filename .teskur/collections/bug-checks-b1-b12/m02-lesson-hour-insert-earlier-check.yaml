@@ -1,0 +1,35 @@
+id: m02-lesson-hour-insert-earlier-check
+name: "[M-02b] Cek Tidak Ada Duplikat Order Setelah Insert Lebih Pagi"
+collection: bug-checks-b1-b12
+protocol: http
+method: POST
+url: "{{BASE_URL}}{{API_PREFIX}}/lesson-hours"
+auth:
+  type: bearer
+  token: "{{OPERATOR_TOKEN}}"
+body:
+  type: json
+  raw: |-
+    {
+      "day": "sunday",
+      "start": "07:00",
+      "end": "07:45",
+      "is_lesson": true
+    }
+assertions:
+  - type: status
+    op: eq
+    expected: 201
+  - type: json
+    path: data.order
+    op: eq
+    expected: 1
+meta:
+  status: ready
+  owners: []
+  tags:
+    - bug-M02
+    - logic
+  notes: Setelah request ini, jalankan GET /api/lesson-hours/sunday — sebelum M-02 diperbaiki akan ada dua jam dengan
+    order=1 ("Jam ke - 1").
+order: 9015

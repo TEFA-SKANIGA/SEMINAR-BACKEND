@@ -1,0 +1,53 @@
+id: employees-store-teacher
+name: Tambah Guru Pengajar (Extract TEACHER_ID)
+collection: 04-operator-users-classrooms
+protocol: http
+method: POST
+url: "{{BASE_URL}}{{API_PREFIX}}/employees"
+auth:
+  type: inherit
+body:
+  type: json
+  raw: |-
+    {
+      "name": "Guru Uji {{$randomInt}}",
+      "email": "teacher.{{$timestamp}}.{{$randomInt}}@skaniga.com",
+      "nip": "11{{$timestamp}}{{$randomInt}}",
+      "religion_id": "{{RELIGION_ID}}",
+      "gender": "male",
+      "birth_date": "1985-01-01",
+      "birth_place": "Pamekasan",
+      "address": "Jl. Jokotole No. 10",
+      "phone_number": "081234567890",
+      "roles": [
+        "teacher"
+      ]
+    }
+extract:
+  - var: TEACHER_ID
+    from: body
+    path: data.id
+    persistToLocal: true
+  - var: TEACHER_EMAIL
+    from: body
+    path: data.email
+    persistToLocal: true
+  - var: TEACHER_NIP
+    from: body
+    path: data.nip
+    persistToLocal: true
+assertions:
+  - type: status
+    op: eq
+    expected: 201
+  - type: json
+    path: data.id
+    op: exists
+meta:
+  status: ready
+  owners: []
+  tags:
+    - operator
+    - employee
+    - setup
+order: 401

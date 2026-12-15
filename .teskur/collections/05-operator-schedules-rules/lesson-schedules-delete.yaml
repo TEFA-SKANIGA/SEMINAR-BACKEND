@@ -1,0 +1,22 @@
+id: lesson-schedules-delete
+name: Hapus Jadwal Pelajaran (Setelah Uji Selesai)
+collection: 05-operator-schedules-rules
+protocol: http
+method: DELETE
+url: "{{BASE_URL}}{{API_PREFIX}}/lesson-schedules/{{TEMP_LESSON_SCHEDULE_ID}}"
+auth:
+  type: inherit
+assertions:
+  - type: status
+    op: in
+    expected:
+      - 200
+      - 404
+meta:
+  status: wip
+  owners: []
+  tags:
+    - operator
+    - lesson-schedule
+  notes: Set TEMP_LESSON_SCHEDULE_ID agar tidak menghapus LESSON_SCHEDULE_ID utama yang dipakai di 07-teacher.
+order: 508.5

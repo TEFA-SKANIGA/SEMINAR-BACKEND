@@ -1,0 +1,22 @@
+id: counselor-statistic-global
+name: Statistik Kehadiran Global (BK)
+collection: 08-counselor
+protocol: http
+method: GET
+url: "{{BASE_URL}}{{API_PREFIX}}/counselor/attendance/statistic-global"
+auth:
+  type: inherit
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+  - type: json
+    path: data.counts
+    op: exists
+meta:
+  status: ready
+  owners: []
+  tags:
+    - counselor
+    - statistics
+order: 805

@@ -1,0 +1,10 @@
+id: 09-homeroom-teacher
+name: 09. Wali Kelas (Homeroom Teacher)
+description: Dashboard wali kelas, log RFID harian kelas, ringkasan absensi kelas, dan ekspor rekap Excel.
+auth:
+  type: bearer
+  token: "{{HOMEROOM_TOKEN}}"
+headers:
+  - key: Accept
+    value: application/json
+    enabled: true

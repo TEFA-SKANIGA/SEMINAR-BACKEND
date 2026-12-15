@@ -1,0 +1,30 @@
+id: m02-lesson-hour-insert-earlier-sunday
+name: "[M-02] Sisipkan Jam Lebih Pagi Hari Minggu (Expect order=1)"
+collection: bug-checks-b1-b12
+protocol: http
+method: POST
+url: "{{BASE_URL}}{{API_PREFIX}}/lesson-hours"
+auth:
+  type: bearer
+  token: "{{OPERATOR_TOKEN}}"
+body:
+  type: json
+  raw: |-
+    {
+      "day": "sunday",
+      "start": "09:00",
+      "end": "09:45",
+      "is_lesson": true
+    }
+assertions:
+  - type: status
+    op: eq
+    expected: 201
+meta:
+  status: ready
+  owners: []
+  tags:
+    - bug-M02
+    - setup
+  notes: Menyiapkan jam 09:00 di hari Minggu sebelum menyisipkan jam 07:00.
+order: 9014

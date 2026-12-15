@@ -1,0 +1,24 @@
+id: b05-student-idor-other-permission
+name: "[B-05] Siswa 2 Tidak Boleh Lihat Detail Izin Siswa 1 (Expect 403/404)"
+collection: bug-checks-b1-b12
+protocol: http
+method: GET
+url: "{{BASE_URL}}{{API_PREFIX}}/student/attendance-permissions/{{PERMISSION_ID}}"
+auth:
+  type: bearer
+  token: "{{STUDENT2_TOKEN}}"
+assertions:
+  - type: status
+    op: in
+    expected:
+      - 403
+      - 404
+meta:
+  status: ready
+  owners: []
+  tags:
+    - bug-B05
+    - security
+    - idor
+  notes: Saat ini GAGAL (return 200 membocorkan izin siswa lain). Akan LULUS (403/404) setelah B-05 diperbaiki.
+order: 9006

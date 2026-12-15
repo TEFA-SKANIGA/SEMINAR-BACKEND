@@ -1,0 +1,36 @@
+id: b03-verify-attendance-locked
+name: "[B-03] Cek Absensi Terkunci Setelah Izin Di-approve (Expect is_locked=true)"
+collection: bug-checks-b1-b12
+protocol: http
+method: GET
+url: "{{BASE_URL}}{{API_PREFIX}}/teacher/attendances/form"
+params:
+  - key: classroom_id
+    value: "{{CLASSROOM_ID}}"
+    enabled: true
+  - key: date
+    value: 2026-12-21
+    enabled: true
+  - key: lesson_order
+    value: "1"
+    enabled: true
+auth:
+  type: bearer
+  token: "{{TEACHER_TOKEN}}"
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+  - type: json
+    path: data.students[0].is_locked
+    op: eq
+    expected: true
+meta:
+  status: ready
+  owners: []
+  tags:
+    - bug-B03
+    - business-logic
+  notes: Saat ini GAGAL (is_locked=false) karena approve izin BK tidak memanggil lockAttendance. Akan LULUS setelah B-03
+    diperbaiki.
+order: 9003

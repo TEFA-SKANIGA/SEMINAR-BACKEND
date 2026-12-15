@@ -1,0 +1,23 @@
+id: teacher-schedule-today
+name: Jadwal Mengajar Hari Ini
+collection: 07-teacher
+protocol: http
+method: GET
+url: "{{BASE_URL}}{{API_PREFIX}}/teacher/dashboard/schedule-today"
+auth:
+  type: inherit
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+  - type: json
+    path: status
+    op: eq
+    expected: true
+meta:
+  status: ready
+  owners: []
+  tags:
+    - teacher
+    - dashboard
+order: 702

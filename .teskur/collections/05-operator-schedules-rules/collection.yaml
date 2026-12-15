@@ -1,0 +1,10 @@
+id: 05-operator-schedules-rules
+name: 05. Operator - Jam, Jadwal, Aturan & RFID
+description: Pengelolaan jam pelajaran, jadwal pelajaran, aturan absensi harian, kartu RFID, dan riwayat tap.
+auth:
+  type: bearer
+  token: "{{OPERATOR_TOKEN}}"
+headers:
+  - key: Accept
+    value: application/json
+    enabled: true

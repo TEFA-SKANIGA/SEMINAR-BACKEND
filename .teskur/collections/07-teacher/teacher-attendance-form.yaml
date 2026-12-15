@@ -1,0 +1,32 @@
+id: teacher-attendance-form
+name: Form Cross-Check Absensi Kelas (Senin 2026-12-14)
+collection: 07-teacher
+protocol: http
+method: GET
+url: "{{BASE_URL}}{{API_PREFIX}}/teacher/attendances/form"
+params:
+  - key: classroom_id
+    value: "{{CLASSROOM_ID}}"
+    enabled: true
+  - key: date
+    value: 2026-12-14
+    enabled: true
+  - key: lesson_order
+    value: "1"
+    enabled: true
+auth:
+  type: inherit
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+  - type: json
+    path: data.classroom.id
+    op: exists
+meta:
+  status: ready
+  owners: []
+  tags:
+    - teacher
+    - attendance
+order: 706

@@ -1,0 +1,22 @@
+id: teacher-classrooms-by-day
+name: Kelas Mengajar Per Hari (Senin)
+collection: 07-teacher
+protocol: http
+method: GET
+url: "{{BASE_URL}}{{API_PREFIX}}/teacher/schedules/classrooms/monday"
+auth:
+  type: inherit
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+  - type: json
+    path: status
+    op: eq
+    expected: true
+meta:
+  status: ready
+  owners: []
+  tags:
+    - teacher
+order: 705

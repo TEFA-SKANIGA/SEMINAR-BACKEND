@@ -1,0 +1,31 @@
+id: subjects-update
+name: Perbarui Mata Pelajaran (Cek Bug M-01)
+collection: 03-operator-master
+protocol: http
+method: PUT
+url: "{{BASE_URL}}{{API_PREFIX}}/subjects/{{TEMP_SUBJECT_ID}}"
+auth:
+  type: inherit
+body:
+  type: json
+  raw: |-
+    {
+      "name": "{{TEMP_SUBJECT_NAME}}"
+    }
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+  - type: json
+    path: status
+    op: eq
+    expected: true
+meta:
+  status: ready
+  owners: []
+  tags:
+    - operator
+    - subject
+    - bug-M01
+  notes: 'BUG M-01: Update dengan nama sama akan gagal 422 sebelum UpdateSubjectRequest memakai $this->route("subject").'
+order: 314

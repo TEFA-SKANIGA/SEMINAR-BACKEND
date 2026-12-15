@@ -1,0 +1,37 @@
+id: subjects-store
+name: Tambah Mata Pelajaran Baru
+collection: 03-operator-master
+protocol: http
+method: POST
+url: "{{BASE_URL}}{{API_PREFIX}}/subjects"
+auth:
+  type: inherit
+body:
+  type: json
+  raw: |-
+    {
+      "name": "Mapel {{$randomInt}}"
+    }
+extract:
+  - var: TEMP_SUBJECT_ID
+    from: body
+    path: data.id
+    persistToLocal: true
+  - var: TEMP_SUBJECT_NAME
+    from: body
+    path: data.name
+    persistToLocal: true
+assertions:
+  - type: status
+    op: eq
+    expected: 201
+  - type: json
+    path: data.id
+    op: exists
+meta:
+  status: ready
+  owners: []
+  tags:
+    - operator
+    - subject
+order: 312

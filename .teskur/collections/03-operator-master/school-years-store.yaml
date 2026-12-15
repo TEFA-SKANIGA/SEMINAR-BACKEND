@@ -1,0 +1,32 @@
+id: school-years-store
+name: Buat Tahun Ajaran Berikutnya (Auto)
+collection: 03-operator-master
+protocol: http
+method: POST
+url: "{{BASE_URL}}{{API_PREFIX}}/school-years"
+auth:
+  type: inherit
+extract:
+  - var: SCHOOL_YEAR_ID
+    from: body
+    path: data.id
+    persistToLocal: true
+assertions:
+  - type: status
+    op: eq
+    expected: 201
+  - type: json
+    path: data.id
+    op: exists
+  - type: json
+    path: data.active
+    op: eq
+    expected: true
+meta:
+  status: ready
+  owners: []
+  tags:
+    - operator
+    - school-year
+    - setup
+order: 316

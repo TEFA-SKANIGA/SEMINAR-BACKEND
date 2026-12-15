@@ -1,0 +1,22 @@
+id: semesters-active
+name: Ambil Semester Aktif
+collection: 03-operator-master
+protocol: http
+method: GET
+url: "{{BASE_URL}}{{API_PREFIX}}/semesters/active"
+auth:
+  type: inherit
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+  - type: json
+    path: data.semester
+    op: exists
+meta:
+  status: ready
+  owners: []
+  tags:
+    - operator
+    - semester
+order: 322

@@ -1,0 +1,9 @@
+id: bug-checks-b1-b12
+name: Verifikasi Bug B1-B12 (Audit)
+description: Kumpulan test khusus untuk memverifikasi perbaikan bug B-01 s/d M-12 dari docs/AUDIT_TEMUAN_DAN_REKOMENDASI.md.
+auth:
+  type: none
+headers:
+  - key: Accept
+    value: application/json
+    enabled: true

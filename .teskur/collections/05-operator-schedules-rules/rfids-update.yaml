@@ -1,0 +1,25 @@
+id: rfids-update
+name: Tetapkan Kembali Siswa ke Kartu RFID
+collection: 05-operator-schedules-rules
+protocol: http
+method: PUT
+url: "{{BASE_URL}}{{API_PREFIX}}/rfids/{{RFID_ID}}"
+auth:
+  type: inherit
+body:
+  type: json
+  raw: |-
+    {
+      "student_id": "{{STUDENT_ID}}"
+    }
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+meta:
+  status: wip
+  owners: []
+  tags:
+    - operator
+    - rfid
+order: 516

@@ -1,0 +1,54 @@
+id: students-store-1
+name: Tambah Siswa 1 (Extract STUDENT_ID)
+collection: 04-operator-users-classrooms
+protocol: http
+method: POST
+url: "{{BASE_URL}}{{API_PREFIX}}/students"
+auth:
+  type: inherit
+body:
+  type: json
+  raw: |-
+    {
+      "name": "Siswa Satu {{$randomInt}}",
+      "email": "student1.{{$timestamp}}.{{$randomInt}}@skaniga.com",
+      "nisn": "{{$timestamp}}",
+      "religion_id": "{{RELIGION_ID}}",
+      "gender": "male",
+      "birth_date": "2009-05-12",
+      "birth_place": "Pamekasan",
+      "address": "Jl. Trunojoyo No. 5",
+      "number_kk": "3528010101000001",
+      "number_akta": "123456789012",
+      "order_child": 1,
+      "count_siblings": 2
+    }
+extract:
+  - var: STUDENT_ID
+    from: body
+    path: data.id
+    persistToLocal: true
+  - var: STUDENT_EMAIL
+    from: body
+    path: data.email
+    persistToLocal: true
+  - var: STUDENT_NISN
+    from: body
+    path: data.nisn
+    persistToLocal: true
+assertions:
+  - type: status
+    op: eq
+    expected: 201
+  - type: json
+    path: data.id
+    op: exists
+meta:
+  status: ready
+  owners: []
+  tags:
+    - operator
+    - student
+    - setup
+  notes: Memakai $timestamp (10 digit) sebagai NISN unik.
+order: 410

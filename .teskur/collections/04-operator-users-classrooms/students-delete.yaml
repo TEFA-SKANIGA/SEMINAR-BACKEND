@@ -1,0 +1,22 @@
+id: students-delete
+name: Hapus Siswa Temp (Waspada Bug B-10 Avatar Default)
+collection: 04-operator-users-classrooms
+protocol: http
+method: DELETE
+url: "{{BASE_URL}}{{API_PREFIX}}/students/{{TEMP_STUDENT_ID}}"
+auth:
+  type: inherit
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+meta:
+  status: ready
+  owners: []
+  tags:
+    - operator
+    - student
+    - bug-B10
+  notes: "PERINGATAN BUG B-10: Sebelum diperbaiki, menghapus student ber-avatar default akan menghapus file
+    default_image/student-boy.png dari storage."
+order: 414.6

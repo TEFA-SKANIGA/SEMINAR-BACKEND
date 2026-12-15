@@ -1,0 +1,26 @@
+id: dashboard-counters
+name: Dashboard Counters Operator
+collection: 03-operator-master
+protocol: http
+method: GET
+url: "{{BASE_URL}}{{API_PREFIX}}/dashboard/counters"
+auth:
+  type: inherit
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+  - type: json
+    path: status
+    op: eq
+    expected: true
+  - type: json
+    path: data.total_students
+    op: exists
+meta:
+  status: ready
+  owners: []
+  tags:
+    - operator
+    - dashboard
+order: 301

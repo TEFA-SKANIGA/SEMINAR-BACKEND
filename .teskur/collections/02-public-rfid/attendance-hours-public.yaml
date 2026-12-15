@@ -1,0 +1,21 @@
+id: attendance-hours-public
+name: Daftar Aturan Jam Absensi (Publik)
+collection: 02-public-rfid
+protocol: http
+method: GET
+url: "{{BASE_URL}}{{API_PREFIX}}/attendance/hours"
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+  - type: json
+    path: status
+    op: eq
+    expected: true
+meta:
+  status: ready
+  owners: []
+  tags:
+    - public
+    - rfid
+order: 203

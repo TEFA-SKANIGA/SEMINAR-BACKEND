@@ -1,0 +1,22 @@
+id: student-permissions-show
+name: Detail Izin Siswa
+collection: 06-student
+protocol: http
+method: GET
+url: "{{BASE_URL}}{{API_PREFIX}}/student/attendance-permissions/{{PERMISSION_ID}}"
+auth:
+  type: inherit
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+  - type: json
+    path: data.id
+    op: exists
+meta:
+  status: ready
+  owners: []
+  tags:
+    - student
+    - permission
+order: 613

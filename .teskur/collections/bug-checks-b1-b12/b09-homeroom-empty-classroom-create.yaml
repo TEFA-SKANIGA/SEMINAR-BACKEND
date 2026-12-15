@@ -1,0 +1,30 @@
+id: b09-homeroom-empty-classroom-create
+name: "[B-09 Setup] Buat Kelas Kosong Nomor 99"
+collection: bug-checks-b1-b12
+protocol: http
+method: POST
+url: "{{BASE_URL}}{{API_PREFIX}}/classrooms"
+auth:
+  type: bearer
+  token: "{{OPERATOR_TOKEN}}"
+body:
+  type: json
+  raw: |-
+    {
+      "name": "99",
+      "major_id": "{{MAJOR_ID}}",
+      "level_class_id": "{{LEVEL_CLASS_ID}}",
+      "school_year_id": "{{SCHOOL_YEAR_ID}}",
+      "homeroom_teacher_id": "{{EMPTY_HOMEROOM_ID}}"
+    }
+assertions:
+  - type: status
+    op: eq
+    expected: 201
+meta:
+  status: ready
+  owners: []
+  tags:
+    - bug-B09
+    - setup
+order: 9010

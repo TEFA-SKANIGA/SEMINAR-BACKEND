@@ -1,0 +1,24 @@
+id: dashboard-statistic-monthly
+name: Dashboard Statistik Bulanan
+collection: 03-operator-master
+protocol: http
+method: GET
+url: "{{BASE_URL}}{{API_PREFIX}}/dashboard/statistic-monthly"
+auth:
+  type: inherit
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+  - type: json
+    path: status
+    op: eq
+    expected: true
+meta:
+  status: ready
+  owners: []
+  tags:
+    - operator
+    - dashboard
+    - bug-M12
+order: 304

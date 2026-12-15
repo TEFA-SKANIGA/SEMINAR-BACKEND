@@ -1,0 +1,10 @@
+id: 06-student
+name: 06. Siswa (Student)
+description: Dashboard siswa, info kelas, riwayat absensi, jadwal pelajaran, dan pengajuan izin siswa.
+auth:
+  type: bearer
+  token: "{{STUDENT_TOKEN}}"
+headers:
+  - key: Accept
+    value: application/json
+    enabled: true

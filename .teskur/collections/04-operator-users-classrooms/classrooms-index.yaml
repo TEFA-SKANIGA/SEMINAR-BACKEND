@@ -1,0 +1,23 @@
+id: classrooms-index
+name: Daftar Kelas
+collection: 04-operator-users-classrooms
+protocol: http
+method: GET
+url: "{{BASE_URL}}{{API_PREFIX}}/classrooms"
+auth:
+  type: inherit
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+  - type: json
+    path: status
+    op: eq
+    expected: true
+meta:
+  status: ready
+  owners: []
+  tags:
+    - operator
+    - classroom
+order: 416

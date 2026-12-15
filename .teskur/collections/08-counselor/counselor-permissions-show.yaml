@@ -1,0 +1,22 @@
+id: counselor-permissions-show
+name: Detail Pengajuan Izin (BK)
+collection: 08-counselor
+protocol: http
+method: GET
+url: "{{BASE_URL}}{{API_PREFIX}}/counselor/attendance-permissions/{{PERMISSION_ID}}"
+auth:
+  type: inherit
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+  - type: json
+    path: data.id
+    op: exists
+meta:
+  status: ready
+  owners: []
+  tags:
+    - counselor
+    - permission
+order: 809

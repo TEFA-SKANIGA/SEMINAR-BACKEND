@@ -1,0 +1,22 @@
+id: student-classroom-info
+name: Info Kelas & Teman Sekelas Siswa
+collection: 06-student
+protocol: http
+method: GET
+url: "{{BASE_URL}}{{API_PREFIX}}/student/classroom-info"
+auth:
+  type: inherit
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+  - type: json
+    path: data.classroom.id
+    op: exists
+meta:
+  status: ready
+  owners: []
+  tags:
+    - student
+    - bug-M12
+order: 605

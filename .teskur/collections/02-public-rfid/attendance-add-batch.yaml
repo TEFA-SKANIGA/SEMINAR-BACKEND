@@ -1,0 +1,35 @@
+id: attendance-add-batch
+name: Upload Batch Tap RFID Siswa
+collection: 02-public-rfid
+protocol: http
+method: POST
+url: "{{BASE_URL}}{{API_PREFIX}}/attendance/add"
+body:
+  type: json
+  raw: |-
+    {
+      "date": "2026-12-14",
+      "attendances": [
+        {
+          "rfid": "{{STUDENT_RFID}}",
+          "type": "student",
+          "time": "06:55:10"
+        }
+      ]
+    }
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+  - type: json
+    path: data.status
+    op: eq
+    expected: success
+meta:
+  status: ready
+  owners: []
+  tags:
+    - rfid
+    - bug-B06
+  notes: Isi STUDENT_RFID terlebih dahulu (dari endpoint rfids-store). Perhatikan Bug B-06 untuk upload tanggal non-hari-ini.
+order: 210

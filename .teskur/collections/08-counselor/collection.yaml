@@ -1,0 +1,10 @@
+id: 08-counselor
+name: 08. Guru BK (Counselor)
+description: Dashboard BK, monitoring global, statistik kehadiran, dan validasi (approve/reject) izin siswa.
+auth:
+  type: bearer
+  token: "{{COUNSELOR_TOKEN}}"
+headers:
+  - key: Accept
+    value: application/json
+    enabled: true

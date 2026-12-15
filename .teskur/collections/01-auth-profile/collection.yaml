@@ -1,0 +1,10 @@
+id: 01-auth-profile
+name: 01. Auth & Profil
+description: Autentikasi Sanctum, profil pengguna, ubah email/password/foto, reset password, dan logout.
+auth:
+  type: bearer
+  token: "{{OPERATOR_TOKEN}}"
+headers:
+  - key: Accept
+    value: application/json
+    enabled: true

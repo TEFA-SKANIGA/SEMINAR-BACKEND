@@ -1,0 +1,38 @@
+id: lesson-schedules-store
+name: Buat Jadwal Pelajaran Senin (Extract LESSON_SCHEDULE_ID)
+collection: 05-operator-schedules-rules
+protocol: http
+method: POST
+url: "{{BASE_URL}}{{API_PREFIX}}/lesson-schedules"
+auth:
+  type: inherit
+body:
+  type: json
+  raw: |-
+    {
+      "classroom_id": "{{CLASSROOM_ID}}",
+      "day": "monday",
+      "subject_id": "{{SUBJECT_ID}}",
+      "teacher_id": "{{TEACHER_ID}}",
+      "lesson_hour_id": "{{LESSON_HOUR_ID}}"
+    }
+extract:
+  - var: LESSON_SCHEDULE_ID
+    from: body
+    path: data.id
+    persistToLocal: true
+assertions:
+  - type: status
+    op: eq
+    expected: 201
+  - type: json
+    path: data.id
+    op: exists
+meta:
+  status: ready
+  owners: []
+  tags:
+    - operator
+    - lesson-schedule
+    - setup
+order: 506

@@ -1,0 +1,25 @@
+id: student-permissions-delete
+name: Batalkan Izin Pending Siswa (Bug B-04)
+collection: 06-student
+protocol: http
+method: DELETE
+url: "{{BASE_URL}}{{API_PREFIX}}/student/attendance-permissions/{{PERMISSION_DELETE_ID}}"
+auth:
+  type: inherit
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+  - type: json
+    path: status
+    op: eq
+    expected: true
+meta:
+  status: ready
+  owners: []
+  tags:
+    - student
+    - permission
+    - bug-B04
+  notes: 'BUG B-04: Sebelum diperbaiki, selalu gagal 400 karena membandingkan PermissionStatusEnum !== "pending".'
+order: 614

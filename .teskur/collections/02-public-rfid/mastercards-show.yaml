@@ -1,0 +1,19 @@
+id: mastercards-show
+name: Detail Mastercard
+collection: 02-public-rfid
+protocol: http
+method: GET
+url: "{{BASE_URL}}{{API_PREFIX}}/attendance/mastercards/{{MASTERCARD_ID}}"
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+  - type: json
+    path: data.id
+    op: exists
+meta:
+  status: ready
+  owners: []
+  tags:
+    - mastercard
+order: 206

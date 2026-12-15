@@ -1,0 +1,36 @@
+id: counselor-login
+name: Login Guru BK (Extract COUNSELOR_TOKEN)
+collection: 08-counselor
+protocol: http
+method: POST
+url: "{{BASE_URL}}{{API_PREFIX}}/auth/login"
+auth:
+  type: none
+body:
+  type: json
+  raw: |-
+    {
+      "email": "{{COUNSELOR_EMAIL}}",
+      "password": "{{COUNSELOR_NIP}}"
+    }
+extract:
+  - var: COUNSELOR_TOKEN
+    from: body
+    path: data.token
+    persistToLocal: true
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+  - type: json
+    path: data.role
+    op: eq
+    expected: counselor
+meta:
+  status: ready
+  owners: []
+  tags:
+    - counselor
+    - auth
+    - setup
+order: 801

@@ -1,0 +1,37 @@
+id: mastercards-store
+name: Tambah Mastercard Baru
+collection: 02-public-rfid
+protocol: http
+method: POST
+url: "{{BASE_URL}}{{API_PREFIX}}/attendance/mastercards"
+body:
+  type: json
+  raw: |-
+    {
+      "rfid": "{{$timestamp}}"
+    }
+extract:
+  - var: MASTERCARD_ID
+    from: body
+    path: data.id
+    persistToLocal: true
+  - var: MASTERCARD_RFID
+    from: body
+    path: data.rfid
+    persistToLocal: true
+assertions:
+  - type: status
+    op: eq
+    expected: 201
+  - type: json
+    path: data.id
+    op: exists
+meta:
+  status: wip
+  owners: []
+  tags:
+    - mastercard
+    - external-api
+  notes: Memanggil ValidRfidNumber ke https://mischool.mijurnal.com/api/rfid-check (butuh internet & nomor RFID terdaftar
+    di API eksternal).
+order: 205

@@ -1,0 +1,23 @@
+id: dashboard-tap-history
+name: Dashboard Tap History Hari Ini
+collection: 03-operator-master
+protocol: http
+method: GET
+url: "{{BASE_URL}}{{API_PREFIX}}/dashboard/tap-history"
+auth:
+  type: inherit
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+  - type: json
+    path: status
+    op: eq
+    expected: true
+meta:
+  status: ready
+  owners: []
+  tags:
+    - operator
+    - dashboard
+order: 302

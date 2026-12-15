@@ -1,0 +1,25 @@
+id: student-permissions-index
+name: Daftar Izin Siswa (Bug M-10 Conditional Pagination)
+collection: 06-student
+protocol: http
+method: GET
+url: "{{BASE_URL}}{{API_PREFIX}}/student/attendance-permissions"
+auth:
+  type: inherit
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+  - type: json
+    path: meta.per_page
+    op: eq
+    expected: 10
+meta:
+  status: ready
+  owners: []
+  tags:
+    - student
+    - permission
+    - bug-M10
+  notes: "BUG M-10: Saat ini per_page berubah jadi 5 dan izin pending disembunyikan ketika siswa punya izin pending."
+order: 611

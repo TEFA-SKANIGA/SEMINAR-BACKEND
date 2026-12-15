@@ -1,0 +1,21 @@
+id: student-lesson-schedule
+name: Jadwal Pelajaran Siswa (Senin)
+collection: 06-student
+protocol: http
+method: GET
+url: "{{BASE_URL}}{{API_PREFIX}}/student/lesson-schedule/monday"
+auth:
+  type: inherit
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+  - type: json
+    path: data.classroom.id
+    op: exists
+meta:
+  status: ready
+  owners: []
+  tags:
+    - student
+order: 607

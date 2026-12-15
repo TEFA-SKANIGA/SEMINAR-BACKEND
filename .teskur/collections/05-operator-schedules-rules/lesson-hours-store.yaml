@@ -1,0 +1,41 @@
+id: lesson-hours-store
+name: Tambah Jam Pelajaran Senin (Extract LESSON_HOUR_ID)
+collection: 05-operator-schedules-rules
+protocol: http
+method: POST
+url: "{{BASE_URL}}{{API_PREFIX}}/lesson-hours"
+auth:
+  type: inherit
+body:
+  type: json
+  raw: |-
+    {
+      "day": "monday",
+      "start": "07:00",
+      "end": "07:45",
+      "is_lesson": true
+    }
+extract:
+  - var: LESSON_HOUR_ID
+    from: body
+    path: data.id
+    persistToLocal: true
+  - var: LESSON_ORDER
+    from: body
+    path: data.order
+    persistToLocal: true
+assertions:
+  - type: status
+    op: eq
+    expected: 201
+  - type: json
+    path: data.id
+    op: exists
+meta:
+  status: ready
+  owners: []
+  tags:
+    - operator
+    - lesson-hour
+    - setup
+order: 501

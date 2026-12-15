@@ -1,0 +1,47 @@
+id: login-operator
+name: Login Operator (Extract Token)
+collection: 01-auth-profile
+protocol: http
+method: POST
+url: "{{BASE_URL}}{{API_PREFIX}}/auth/login"
+auth:
+  type: none
+body:
+  type: json
+  raw: |-
+    {
+      "email": "{{OPERATOR_EMAIL}}",
+      "password": "{{OPERATOR_PASSWORD}}"
+    }
+extract:
+  - var: OPERATOR_TOKEN
+    from: body
+    path: data.token
+    persistToLocal: true
+  - var: OPERATOR_USER_ID
+    from: body
+    path: data.user.id
+    persistToLocal: true
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+  - type: json
+    path: status
+    op: eq
+    expected: true
+  - type: json
+    path: data.token
+    op: exists
+  - type: json
+    path: data.role
+    op: eq
+    expected: school_operator
+meta:
+  status: ready
+  owners: []
+  tags:
+    - auth
+    - setup
+  notes: Login sebagai school_operator (UserSeeder) dan simpan OPERATOR_TOKEN ke local.local.yaml.
+order: 101

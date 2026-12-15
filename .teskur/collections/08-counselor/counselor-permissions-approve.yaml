@@ -1,0 +1,26 @@
+id: counselor-permissions-approve
+name: Setujui Pengajuan Izin (Bug B-03)
+collection: 08-counselor
+protocol: http
+method: POST
+url: "{{BASE_URL}}{{API_PREFIX}}/counselor/attendance-permissions/{{PERMISSION_ID}}/approve"
+auth:
+  type: inherit
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+  - type: json
+    path: data.status.value
+    op: eq
+    expected: approved
+meta:
+  status: ready
+  owners: []
+  tags:
+    - counselor
+    - permission
+    - bug-B03
+  notes: Setelah request ini, jalankan 99-bug-checks/b03-verify-attendance-locked untuk mengecek apakah absensi siswa ikut
+    terkunci.
+order: 810

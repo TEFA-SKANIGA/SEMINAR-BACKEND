@@ -1,0 +1,23 @@
+id: homeroom-dashboard-rfid-logs
+name: Log Tap RFID Kelas Hari Ini (Wali Kelas)
+collection: 09-homeroom-teacher
+protocol: http
+method: GET
+url: "{{BASE_URL}}{{API_PREFIX}}/homeroom-teacher/dashboard/rfid-logs"
+auth:
+  type: inherit
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+  - type: json
+    path: status
+    op: eq
+    expected: true
+meta:
+  status: ready
+  owners: []
+  tags:
+    - homeroom
+    - dashboard
+order: 903

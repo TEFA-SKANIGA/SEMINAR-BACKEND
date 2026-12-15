@@ -1,0 +1,22 @@
+id: roles-index
+name: Daftar Role
+collection: 03-operator-master
+protocol: http
+method: GET
+url: "{{BASE_URL}}{{API_PREFIX}}/roles"
+auth:
+  type: inherit
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+  - type: json
+    path: data[0].id
+    op: exists
+meta:
+  status: ready
+  owners: []
+  tags:
+    - operator
+    - master
+order: 307

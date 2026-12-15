@@ -1,0 +1,10 @@
+id: 03-operator-master
+name: 03. Operator - Dashboard & Master Data
+description: Dashboard operator, informasi sekolah, role, agama, jurusan, tingkat kelas, mata pelajaran, tahun ajaran, dan semester.
+auth:
+  type: bearer
+  token: "{{OPERATOR_TOKEN}}"
+headers:
+  - key: Accept
+    value: application/json
+    enabled: true

@@ -1,0 +1,29 @@
+id: homeroom-summary-students
+name: Daftar Kehadiran Harian Siswa Kelas
+collection: 09-homeroom-teacher
+protocol: http
+method: GET
+url: "{{BASE_URL}}{{API_PREFIX}}/homeroom-teacher/summary-class/students"
+params:
+  - key: date
+    value: 2026-12-14
+    enabled: true
+  - key: per_page
+    value: "10"
+    enabled: true
+auth:
+  type: inherit
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+  - type: json
+    path: data.students
+    op: exists
+meta:
+  status: ready
+  owners: []
+  tags:
+    - homeroom
+    - summary
+order: 905

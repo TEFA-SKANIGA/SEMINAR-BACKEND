@@ -1,0 +1,25 @@
+id: b04-student-delete-pending-permission
+name: "[B-04] Siswa Hapus Izin Pending (Expect 200)"
+collection: bug-checks-b1-b12
+protocol: http
+method: DELETE
+url: "{{BASE_URL}}{{API_PREFIX}}/student/attendance-permissions/{{PERMISSION_DELETE_ID}}"
+auth:
+  type: bearer
+  token: "{{STUDENT_TOKEN}}"
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+  - type: json
+    path: status
+    op: eq
+    expected: true
+meta:
+  status: ready
+  owners: []
+  tags:
+    - bug-B04
+    - enum
+  notes: Buat izin baru atau pakai PERMISSION_DELETE_ID yang masih pending. Sebelum B-04 diperbaiki selalu return 400.
+order: 9005

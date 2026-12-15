@@ -1,0 +1,29 @@
+id: counselor-monitoring-global
+name: Monitoring Kehadiran Global (BK)
+collection: 08-counselor
+protocol: http
+method: GET
+url: "{{BASE_URL}}{{API_PREFIX}}/counselor/attendance/monitoring-global"
+params:
+  - key: date
+    value: 2026-12-14
+    enabled: true
+  - key: per_page
+    value: "10"
+    enabled: true
+auth:
+  type: inherit
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+  - type: json
+    path: data.students
+    op: exists
+meta:
+  status: ready
+  owners: []
+  tags:
+    - counselor
+    - monitoring
+order: 804

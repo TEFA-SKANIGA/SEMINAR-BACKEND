@@ -1,0 +1,32 @@
+id: student2-login
+name: Login Siswa 2 (Untuk Uji IDOR)
+collection: 06-student
+protocol: http
+method: POST
+url: "{{BASE_URL}}{{API_PREFIX}}/auth/login"
+auth:
+  type: none
+body:
+  type: json
+  raw: |-
+    {
+      "email": "{{STUDENT2_EMAIL}}",
+      "password": "{{STUDENT2_NISN}}"
+    }
+extract:
+  - var: STUDENT2_TOKEN
+    from: body
+    path: data.token
+    persistToLocal: true
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+meta:
+  status: ready
+  owners: []
+  tags:
+    - student
+    - auth
+    - setup
+order: 602

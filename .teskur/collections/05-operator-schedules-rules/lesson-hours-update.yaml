@@ -1,0 +1,26 @@
+id: lesson-hours-update
+name: Perbarui Jam Pelajaran Sabtu
+collection: 05-operator-schedules-rules
+protocol: http
+method: PUT
+url: "{{BASE_URL}}{{API_PREFIX}}/lesson-hours/{{TEMP_LESSON_HOUR_ID}}"
+auth:
+  type: inherit
+body:
+  type: json
+  raw: |-
+    {
+      "start": "08:15",
+      "end": "09:00"
+    }
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+meta:
+  status: ready
+  owners: []
+  tags:
+    - operator
+    - lesson-hour
+order: 504

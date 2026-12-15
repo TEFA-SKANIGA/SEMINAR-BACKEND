@@ -1,0 +1,16 @@
+id: mastercards-delete
+name: Hapus Mastercard
+collection: 02-public-rfid
+protocol: http
+method: DELETE
+url: "{{BASE_URL}}{{API_PREFIX}}/attendance/mastercards/{{MASTERCARD_ID}}"
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+meta:
+  status: ready
+  owners: []
+  tags:
+    - mastercard
+order: 209

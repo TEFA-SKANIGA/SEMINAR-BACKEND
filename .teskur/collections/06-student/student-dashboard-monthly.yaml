@@ -1,0 +1,23 @@
+id: student-dashboard-monthly
+name: Statistik Bulanan Siswa
+collection: 06-student
+protocol: http
+method: GET
+url: "{{BASE_URL}}{{API_PREFIX}}/student/dashboard/attendance-monthly"
+params:
+  - key: year
+    value: "2026"
+    enabled: true
+auth:
+  type: inherit
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+meta:
+  status: ready
+  owners: []
+  tags:
+    - student
+    - dashboard
+order: 604

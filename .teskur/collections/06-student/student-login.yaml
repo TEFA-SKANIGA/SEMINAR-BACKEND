@@ -1,0 +1,36 @@
+id: student-login
+name: Login Siswa 1 (Extract STUDENT_TOKEN)
+collection: 06-student
+protocol: http
+method: POST
+url: "{{BASE_URL}}{{API_PREFIX}}/auth/login"
+auth:
+  type: none
+body:
+  type: json
+  raw: |-
+    {
+      "email": "{{STUDENT_EMAIL}}",
+      "password": "{{STUDENT_NISN}}"
+    }
+extract:
+  - var: STUDENT_TOKEN
+    from: body
+    path: data.token
+    persistToLocal: true
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+  - type: json
+    path: data.role
+    op: eq
+    expected: student
+meta:
+  status: ready
+  owners: []
+  tags:
+    - student
+    - auth
+    - setup
+order: 601

@@ -1,0 +1,21 @@
+id: b01-mastercard-requires-auth
+name: "[B-01] Mastercard Harus Memerlukan Auth (Expect 401)"
+collection: bug-checks-b1-b12
+protocol: http
+method: GET
+url: "{{BASE_URL}}{{API_PREFIX}}/attendance/mastercards"
+auth:
+  type: none
+assertions:
+  - type: status
+    op: eq
+    expected: 401
+meta:
+  status: ready
+  owners: []
+  tags:
+    - bug-B01
+    - security
+  notes: Saat ini GAGAL (return 200) karena route mastercards belum diberi middleware auth:sanctum + role:school_operator.
+    Akan LULUS (401) setelah B-01 diperbaiki.
+order: 9001

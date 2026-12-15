@@ -1,0 +1,23 @@
+id: homeroom-dashboard-counts
+name: Statistik Kehadiran Kelas Hari Ini (Wali Kelas)
+collection: 09-homeroom-teacher
+protocol: http
+method: GET
+url: "{{BASE_URL}}{{API_PREFIX}}/homeroom-teacher/dashboard/attendance-counts"
+auth:
+  type: inherit
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+  - type: json
+    path: data.count.present
+    op: exists
+meta:
+  status: ready
+  owners: []
+  tags:
+    - homeroom
+    - dashboard
+    - bug-B09
+order: 902

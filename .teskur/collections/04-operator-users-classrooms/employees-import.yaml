@@ -1,0 +1,31 @@
+id: employees-import
+name: Import Karyawan dari Excel (Multipart)
+collection: 04-operator-users-classrooms
+protocol: http
+method: POST
+url: "{{BASE_URL}}{{API_PREFIX}}/employees-import"
+auth:
+  type: inherit
+body:
+  type: formdata
+  items:
+    - key: file
+      value: ""
+      enabled: true
+      type: file
+      filePath: tests/fixtures/guru.xlsx
+assertions:
+  - type: status
+    op: in
+    expected:
+      - 201
+      - 422
+meta:
+  status: wip
+  owners: []
+  tags:
+    - operator
+    - employee
+    - import
+  notes: "Siapkan file Excel kolom: nama, nip, agama, jenis_kelamin (L/P), tempat_lahir, tanggal_lahir, alamat."
+order: 409

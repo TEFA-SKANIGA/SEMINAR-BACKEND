@@ -1,0 +1,25 @@
+id: b07-teacher-today-classrooms-no-crash
+name: "[B-07] Guru Classrooms Today Tidak Crash Hari Indonesia (Expect 200)"
+collection: bug-checks-b1-b12
+protocol: http
+method: GET
+url: "{{BASE_URL}}{{API_PREFIX}}/teacher/dashboard/classrooms-today"
+auth:
+  type: bearer
+  token: "{{TEACHER_TOKEN}}"
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+  - type: json
+    path: status
+    op: eq
+    expected: true
+meta:
+  status: ready
+  owners: []
+  tags:
+    - bug-B07
+    - crash
+  notes: Saat ini GAGAL (Undefined array key nama hari Indonesia). Akan LULUS setelah B-07 diperbaiki.
+order: 9008

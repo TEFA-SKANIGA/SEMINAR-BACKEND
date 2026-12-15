@@ -1,0 +1,30 @@
+id: homeroom-summary-recap
+name: Unduh Rekap Absensi Kelas (.xlsx - Bug B-08)
+collection: 09-homeroom-teacher
+protocol: http
+method: GET
+url: "{{BASE_URL}}{{API_PREFIX}}/homeroom-teacher/summary-class/recap"
+params:
+  - key: date
+    value: 2026-12-14
+    enabled: true
+auth:
+  type: inherit
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+  - type: header
+    name: content-type
+    op: contains
+    expected: spreadsheetml
+meta:
+  status: ready
+  owners: []
+  tags:
+    - homeroom
+    - excel
+    - bug-B08
+  notes: "BUG B-08: File Excel keluar status 200, namun isi kolom status seluruh siswa tertulis Alpha sebelum
+    AttendanceRecapExport::translateStatus diperbaiki."
+order: 906

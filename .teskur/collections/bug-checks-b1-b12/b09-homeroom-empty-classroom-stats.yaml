@@ -1,0 +1,29 @@
+id: b09-homeroom-empty-classroom-stats
+name: "[B-09] Dashboard Wali Kelas Dengan 0 Siswa (Expect 200)"
+collection: bug-checks-b1-b12
+protocol: http
+method: GET
+url: "{{BASE_URL}}{{API_PREFIX}}/homeroom-teacher/dashboard/attendance-counts"
+auth:
+  type: bearer
+  token: "{{EMPTY_HOMEROOM_TOKEN}}"
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+  - type: json
+    path: data.total_students
+    op: eq
+    expected: 0
+  - type: json
+    path: data.count.present
+    op: eq
+    expected: 0
+meta:
+  status: ready
+  owners: []
+  tags:
+    - bug-B09
+    - crash
+  notes: Saat ini GAGAL (Undefined array key "present") di HomeroomDailyStatsResource. Akan LULUS setelah B-09 diperbaiki.
+order: 9012

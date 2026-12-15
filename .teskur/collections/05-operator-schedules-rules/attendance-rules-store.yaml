@@ -1,0 +1,34 @@
+id: attendance-rules-store
+name: Buat Aturan Absensi Senin
+collection: 05-operator-schedules-rules
+protocol: http
+method: POST
+url: "{{BASE_URL}}{{API_PREFIX}}/attendance-rules"
+auth:
+  type: inherit
+body:
+  type: json
+  raw: |-
+    {
+      "day": "monday",
+      "is_holiday": false,
+      "checkin_start": "06:00",
+      "checkin_end": "07:15",
+      "checkout_start": "15:00",
+      "checkout_end": "17:00"
+    }
+assertions:
+  - type: status
+    op: in
+    expected:
+      - 201
+      - 400
+meta:
+  status: ready
+  owners: []
+  tags:
+    - operator
+    - attendance-rule
+    - setup
+  notes: Mengembalikan 201 jika baru, atau 400 jika aturan Senin sudah ada.
+order: 509

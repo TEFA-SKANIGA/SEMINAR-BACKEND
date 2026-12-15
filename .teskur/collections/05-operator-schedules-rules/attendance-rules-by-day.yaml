@@ -1,0 +1,19 @@
+id: attendance-rules-by-day
+name: Detail Aturan Absensi Senin
+collection: 05-operator-schedules-rules
+protocol: http
+method: GET
+url: "{{BASE_URL}}{{API_PREFIX}}/attendance-rules/monday"
+auth:
+  type: inherit
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+meta:
+  status: ready
+  owners: []
+  tags:
+    - operator
+    - attendance-rule
+order: 510

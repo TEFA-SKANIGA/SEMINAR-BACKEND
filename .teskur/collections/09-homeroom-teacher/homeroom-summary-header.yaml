@@ -1,0 +1,22 @@
+id: homeroom-summary-header
+name: Header Informasi Kelas Binaan
+collection: 09-homeroom-teacher
+protocol: http
+method: GET
+url: "{{BASE_URL}}{{API_PREFIX}}/homeroom-teacher/summary-class/header"
+auth:
+  type: inherit
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+  - type: json
+    path: data.classroom.id
+    op: exists
+meta:
+  status: ready
+  owners: []
+  tags:
+    - homeroom
+    - summary
+order: 904

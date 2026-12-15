@@ -1,0 +1,24 @@
+id: school-years-activate
+name: Aktifkan Tahun Ajaran Pertama
+collection: 03-operator-master
+protocol: http
+method: POST
+url: "{{BASE_URL}}{{API_PREFIX}}/school-years/{{SCHOOL_YEAR_ID}}/activate"
+auth:
+  type: inherit
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+  - type: json
+    path: status
+    op: eq
+    expected: true
+meta:
+  status: ready
+  owners: []
+  tags:
+    - operator
+    - school-year
+    - setup
+order: 318

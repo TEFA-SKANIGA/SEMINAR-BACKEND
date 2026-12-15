@@ -1,0 +1,31 @@
+id: classroom-promote-end
+name: Kenaikan Kelas (Dijalankan Setelah Uji Kelas Aktif)
+collection: 09-homeroom-teacher
+protocol: http
+method: POST
+url: "{{BASE_URL}}{{API_PREFIX}}/classrooms/{{CLASSROOM_ID}}/promote"
+auth:
+  type: bearer
+  token: "{{OPERATOR_TOKEN}}"
+body:
+  type: json
+  raw: |-
+    {
+      "homeroom_teacher_id": "{{HOMEROOM_ID}}"
+    }
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+  - type: json
+    path: data.promotion.students_promoted
+    op: exists
+meta:
+  status: ready
+  owners: []
+  tags:
+    - operator
+    - promote
+    - bug-M04
+  notes: Ditaruh di akhir alur agar CLASSROOM_ID tidak kosong saat 06/07/09 dijalankan.
+order: 907

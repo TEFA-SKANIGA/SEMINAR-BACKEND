@@ -1,0 +1,36 @@
+id: homeroom-login
+name: Login Wali Kelas (Extract HOMEROOM_TOKEN)
+collection: 09-homeroom-teacher
+protocol: http
+method: POST
+url: "{{BASE_URL}}{{API_PREFIX}}/auth/login"
+auth:
+  type: none
+body:
+  type: json
+  raw: |-
+    {
+      "email": "{{HOMEROOM_EMAIL}}",
+      "password": "{{HOMEROOM_NIP}}"
+    }
+extract:
+  - var: HOMEROOM_TOKEN
+    from: body
+    path: data.token
+    persistToLocal: true
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+  - type: json
+    path: data.role
+    op: eq
+    expected: homeroom_teacher
+meta:
+  status: ready
+  owners: []
+  tags:
+    - homeroom
+    - auth
+    - setup
+order: 901

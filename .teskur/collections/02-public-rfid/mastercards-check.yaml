@@ -1,0 +1,24 @@
+id: mastercards-check
+name: Cek Validitas Mastercard
+collection: 02-public-rfid
+protocol: http
+method: POST
+url: "{{BASE_URL}}{{API_PREFIX}}/attendance/mastercards-check"
+body:
+  type: json
+  raw: |-
+    {
+      "rfid": "{{MASTERCARD_RFID}}"
+    }
+assertions:
+  - type: status
+    op: in
+    expected:
+      - 200
+      - 400
+meta:
+  status: ready
+  owners: []
+  tags:
+    - mastercard
+order: 208

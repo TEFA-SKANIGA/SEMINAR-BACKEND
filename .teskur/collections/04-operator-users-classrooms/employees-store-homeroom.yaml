@@ -1,0 +1,53 @@
+id: employees-store-homeroom
+name: Tambah Wali Kelas (Extract HOMEROOM_ID)
+collection: 04-operator-users-classrooms
+protocol: http
+method: POST
+url: "{{BASE_URL}}{{API_PREFIX}}/employees"
+auth:
+  type: inherit
+body:
+  type: json
+  raw: |-
+    {
+      "name": "Wali Kelas {{$randomInt}}",
+      "email": "homeroom.{{$timestamp}}.{{$randomInt}}@skaniga.com",
+      "nip": "22{{$timestamp}}{{$randomInt}}",
+      "religion_id": "{{RELIGION_ID}}",
+      "gender": "female",
+      "birth_date": "1986-02-02",
+      "birth_place": "Pamekasan",
+      "address": "Jl. Kabupaten No. 12",
+      "phone_number": "081234567891",
+      "roles": [
+        "homeroom_teacher"
+      ]
+    }
+extract:
+  - var: HOMEROOM_ID
+    from: body
+    path: data.id
+    persistToLocal: true
+  - var: HOMEROOM_EMAIL
+    from: body
+    path: data.email
+    persistToLocal: true
+  - var: HOMEROOM_NIP
+    from: body
+    path: data.nip
+    persistToLocal: true
+assertions:
+  - type: status
+    op: eq
+    expected: 201
+  - type: json
+    path: data.id
+    op: exists
+meta:
+  status: ready
+  owners: []
+  tags:
+    - operator
+    - employee
+    - setup
+order: 402

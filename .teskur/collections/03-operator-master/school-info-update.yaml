@@ -1,0 +1,30 @@
+id: school-info-update
+name: Perbarui Informasi Sekolah
+collection: 03-operator-master
+protocol: http
+method: POST
+url: "{{BASE_URL}}{{API_PREFIX}}/school-information/update"
+auth:
+  type: inherit
+body:
+  type: formdata
+  items:
+    - key: name
+      value: SMKN 3 Pamekasan
+      enabled: true
+      type: text
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+  - type: json
+    path: status
+    op: eq
+    expected: true
+meta:
+  status: ready
+  owners: []
+  tags:
+    - operator
+    - school
+order: 306

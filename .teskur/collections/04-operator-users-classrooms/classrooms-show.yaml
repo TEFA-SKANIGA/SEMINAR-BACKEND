@@ -1,0 +1,22 @@
+id: classrooms-show
+name: Detail Kelas
+collection: 04-operator-users-classrooms
+protocol: http
+method: GET
+url: "{{BASE_URL}}{{API_PREFIX}}/classrooms/{{CLASSROOM_ID}}"
+auth:
+  type: inherit
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+  - type: json
+    path: data.id
+    op: exists
+meta:
+  status: ready
+  owners: []
+  tags:
+    - operator
+    - classroom
+order: 417

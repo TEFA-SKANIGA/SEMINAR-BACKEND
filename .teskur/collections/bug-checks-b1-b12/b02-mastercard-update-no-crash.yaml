@@ -1,0 +1,30 @@
+id: b02-mastercard-update-no-crash
+name: "[B-02] Update Mastercard Mengembalikan Resource Valid (Expect 200)"
+collection: bug-checks-b1-b12
+protocol: http
+method: PUT
+url: "{{BASE_URL}}{{API_PREFIX}}/attendance/mastercards/{{MASTERCARD_ID}}"
+auth:
+  type: bearer
+  token: "{{OPERATOR_TOKEN}}"
+body:
+  type: json
+  raw: |-
+    {
+      "rfid": "{{MASTERCARD_RFID}}"
+    }
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+  - type: json
+    path: data.id
+    op: exists
+meta:
+  status: wip
+  owners: []
+  tags:
+    - bug-B02
+    - crash
+  notes: Pastikan MASTERCARD_ID terisi. Saat ini GAGAL karena MastercardService::update() return bool ke MastercardResource.
+order: 9002

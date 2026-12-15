@@ -1,0 +1,31 @@
+id: m01-subject-update-same-name
+name: "[M-01] Update Mapel dengan Nama Sendiri (Expect 200)"
+collection: bug-checks-b1-b12
+protocol: http
+method: PUT
+url: "{{BASE_URL}}{{API_PREFIX}}/subjects/{{SUBJECT_ID}}"
+auth:
+  type: bearer
+  token: "{{OPERATOR_TOKEN}}"
+body:
+  type: json
+  raw: |-
+    {
+      "name": "{{SUBJECT_NAME}}"
+    }
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+  - type: json
+    path: status
+    op: eq
+    expected: true
+meta:
+  status: ready
+  owners: []
+  tags:
+    - bug-M01
+    - validation
+  notes: Saat ini GAGAL (422 Nama mapel sudah digunakan) karena UpdateSubjectRequest memakai $this->route("id").
+order: 9013

@@ -1,0 +1,29 @@
+id: school-years-store-next
+name: Buat Tahun Ajaran Target Promosi
+collection: 03-operator-master
+protocol: http
+method: POST
+url: "{{BASE_URL}}{{API_PREFIX}}/school-years"
+auth:
+  type: inherit
+extract:
+  - var: NEXT_SCHOOL_YEAR_ID
+    from: body
+    path: data.id
+    persistToLocal: true
+assertions:
+  - type: status
+    op: eq
+    expected: 201
+  - type: json
+    path: data.id
+    op: exists
+meta:
+  status: ready
+  owners: []
+  tags:
+    - operator
+    - school-year
+    - setup
+  notes: Membuat tahun ajaran ke-2 agar fitur promoteClass punya tahun ajaran tujuan.
+order: 317

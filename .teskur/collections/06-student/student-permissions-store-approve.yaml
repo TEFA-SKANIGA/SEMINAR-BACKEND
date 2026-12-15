@@ -1,0 +1,38 @@
+id: student-permissions-store-approve
+name: Ajukan Izin Siswa (Untuk Di-approve BK)
+collection: 06-student
+protocol: http
+method: POST
+url: "{{BASE_URL}}{{API_PREFIX}}/student/attendance-permissions"
+auth:
+  type: inherit
+body:
+  type: json
+  raw: |-
+    {
+      "type": "sick",
+      "start_date": "2026-12-21",
+      "end_date": "2026-12-21",
+      "reason": "Sakit demam tinggi dan butuh istirahat di rumah sesuai saran dokter."
+    }
+extract:
+  - var: PERMISSION_ID
+    from: body
+    path: data.id
+    persistToLocal: true
+assertions:
+  - type: status
+    op: eq
+    expected: 201
+  - type: json
+    path: data.id
+    op: exists
+meta:
+  status: ready
+  owners: []
+  tags:
+    - student
+    - permission
+    - setup
+  notes: Tanggal 2026-12-21 adalah hari Senin agar cocok dengan jadwal Senin untuk uji B-03.
+order: 608

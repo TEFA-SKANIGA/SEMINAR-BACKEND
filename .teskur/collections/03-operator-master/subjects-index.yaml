@@ -1,0 +1,36 @@
+id: subjects-index
+name: Daftar Mata Pelajaran
+collection: 03-operator-master
+protocol: http
+method: GET
+url: "{{BASE_URL}}{{API_PREFIX}}/subjects"
+params:
+  - key: page
+    value: "1"
+    enabled: true
+auth:
+  type: inherit
+extract:
+  - var: SUBJECT_ID
+    from: body
+    path: data[0].id
+    persistToLocal: true
+  - var: SUBJECT_NAME
+    from: body
+    path: data[0].name
+    persistToLocal: true
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+  - type: json
+    path: data[0].id
+    op: exists
+meta:
+  status: ready
+  owners: []
+  tags:
+    - operator
+    - subject
+    - setup
+order: 311

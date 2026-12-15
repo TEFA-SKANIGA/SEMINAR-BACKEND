@@ -1,0 +1,40 @@
+id: rfids-store
+name: Daftarkan Kartu RFID Siswa (Butuh API Eksternal)
+collection: 05-operator-schedules-rules
+protocol: http
+method: POST
+url: "{{BASE_URL}}{{API_PREFIX}}/rfids"
+auth:
+  type: inherit
+body:
+  type: json
+  raw: |-
+    {
+      "rfid": "{{$timestamp}}",
+      "student_id": "{{STUDENT_ID}}",
+      "status": "inactive"
+    }
+extract:
+  - var: RFID_ID
+    from: body
+    path: data.id
+    persistToLocal: true
+  - var: STUDENT_RFID
+    from: body
+    path: data.rfid
+    persistToLocal: true
+assertions:
+  - type: status
+    op: eq
+    expected: 201
+meta:
+  status: wip
+  owners: []
+  tags:
+    - operator
+    - rfid
+    - bug-M07
+    - external-api
+  notes: 'Memanggil ValidRfidNumber ke mischool.mijurnal.com. BUG M-07: status "inactive" diabaikan dan selalu diset
+    "active".'
+order: 513

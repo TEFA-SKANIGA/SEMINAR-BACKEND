@@ -1,0 +1,10 @@
+id: 04-operator-users-classrooms
+name: 04. Operator - Karyawan, Siswa & Kelas
+description: CRUD karyawan/guru, CRUD siswa, kelas, manajemen siswa kelas, dan kenaikan kelas.
+auth:
+  type: bearer
+  token: "{{OPERATOR_TOKEN}}"
+headers:
+  - key: Accept
+    value: application/json
+    enabled: true

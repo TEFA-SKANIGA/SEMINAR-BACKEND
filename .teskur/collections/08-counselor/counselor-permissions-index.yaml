@@ -1,0 +1,23 @@
+id: counselor-permissions-index
+name: Daftar Semua Pengajuan Izin (BK)
+collection: 08-counselor
+protocol: http
+method: GET
+url: "{{BASE_URL}}{{API_PREFIX}}/counselor/attendance-permissions"
+auth:
+  type: inherit
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+  - type: json
+    path: status
+    op: eq
+    expected: true
+meta:
+  status: ready
+  owners: []
+  tags:
+    - counselor
+    - permission
+order: 807

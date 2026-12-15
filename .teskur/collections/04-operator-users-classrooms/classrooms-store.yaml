@@ -1,0 +1,38 @@
+id: classrooms-store
+name: Buat Kelas Baru (Extract CLASSROOM_ID)
+collection: 04-operator-users-classrooms
+protocol: http
+method: POST
+url: "{{BASE_URL}}{{API_PREFIX}}/classrooms"
+auth:
+  type: inherit
+body:
+  type: json
+  raw: |-
+    {
+      "name": "1",
+      "major_id": "{{MAJOR_ID}}",
+      "level_class_id": "{{LEVEL_CLASS_ID}}",
+      "school_year_id": "{{SCHOOL_YEAR_ID}}",
+      "homeroom_teacher_id": "{{HOMEROOM_ID}}"
+    }
+extract:
+  - var: CLASSROOM_ID
+    from: body
+    path: data.id
+    persistToLocal: true
+assertions:
+  - type: status
+    op: eq
+    expected: 201
+  - type: json
+    path: data.id
+    op: exists
+meta:
+  status: ready
+  owners: []
+  tags:
+    - operator
+    - classroom
+    - setup
+order: 415

@@ -1,0 +1,19 @@
+id: rfids-index
+name: Daftar Kartu RFID
+collection: 05-operator-schedules-rules
+protocol: http
+method: GET
+url: "{{BASE_URL}}{{API_PREFIX}}/rfids"
+auth:
+  type: inherit
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+meta:
+  status: ready
+  owners: []
+  tags:
+    - operator
+    - rfid
+order: 514

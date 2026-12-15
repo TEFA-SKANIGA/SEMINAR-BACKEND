@@ -1,0 +1,23 @@
+id: counselor-dashboard-counts
+name: Jumlah Status Kehadiran Hari Ini (BK)
+collection: 08-counselor
+protocol: http
+method: GET
+url: "{{BASE_URL}}{{API_PREFIX}}/counselor/dashboard/attendance-counts"
+auth:
+  type: inherit
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+  - type: json
+    path: status
+    op: eq
+    expected: true
+meta:
+  status: ready
+  owners: []
+  tags:
+    - counselor
+    - dashboard
+order: 802

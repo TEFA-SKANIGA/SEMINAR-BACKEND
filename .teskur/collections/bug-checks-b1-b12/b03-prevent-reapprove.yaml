@@ -1,0 +1,23 @@
+id: b03-prevent-reapprove
+name: "[B-03b] Approve Ulang Izin yang Sudah Approved Harus Ditolak (Expect 400/422)"
+collection: bug-checks-b1-b12
+protocol: http
+method: POST
+url: "{{BASE_URL}}{{API_PREFIX}}/counselor/attendance-permissions/{{PERMISSION_ID}}/approve"
+auth:
+  type: bearer
+  token: "{{COUNSELOR_TOKEN}}"
+assertions:
+  - type: status
+    op: in
+    expected:
+      - 400
+      - 422
+meta:
+  status: ready
+  owners: []
+  tags:
+    - bug-B03
+    - validation
+  notes: Saat ini GAGAL (return 200 menimpa verified_at). Akan LULUS setelah B-03 diperbaiki.
+order: 9004

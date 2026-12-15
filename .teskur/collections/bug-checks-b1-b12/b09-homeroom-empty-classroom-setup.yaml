@@ -1,0 +1,49 @@
+id: b09-homeroom-empty-classroom-setup
+name: "[B-09 Setup] Buat Kelas Kosong (0 Siswa) + Wali Kelas Baru"
+collection: bug-checks-b1-b12
+protocol: http
+method: POST
+url: "{{BASE_URL}}{{API_PREFIX}}/employees"
+auth:
+  type: bearer
+  token: "{{OPERATOR_TOKEN}}"
+body:
+  type: json
+  raw: |-
+    {
+      "name": "Wali Kosong {{$randomInt}}",
+      "email": "homeroom.empty.{{$timestamp}}.{{$randomInt}}@skaniga.com",
+      "nip": "55{{$timestamp}}{{$randomInt}}",
+      "religion_id": "{{RELIGION_ID}}",
+      "gender": "male",
+      "birth_date": "1988-08-08",
+      "birth_place": "Pamekasan",
+      "address": "Jl. Kosong No. 0",
+      "roles": [
+        "homeroom_teacher"
+      ]
+    }
+extract:
+  - var: EMPTY_HOMEROOM_ID
+    from: body
+    path: data.id
+    persistToLocal: true
+  - var: EMPTY_HOMEROOM_EMAIL
+    from: body
+    path: data.email
+    persistToLocal: true
+  - var: EMPTY_HOMEROOM_NIP
+    from: body
+    path: data.nip
+    persistToLocal: true
+assertions:
+  - type: status
+    op: eq
+    expected: 201
+meta:
+  status: ready
+  owners: []
+  tags:
+    - bug-B09
+    - setup
+order: 9009

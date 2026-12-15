@@ -1,0 +1,23 @@
+id: students-index
+name: Daftar Siswa
+collection: 04-operator-users-classrooms
+protocol: http
+method: GET
+url: "{{BASE_URL}}{{API_PREFIX}}/students"
+auth:
+  type: inherit
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+  - type: json
+    path: status
+    op: eq
+    expected: true
+meta:
+  status: ready
+  owners: []
+  tags:
+    - operator
+    - student
+order: 411

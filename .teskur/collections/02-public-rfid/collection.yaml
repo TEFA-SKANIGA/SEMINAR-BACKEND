@@ -1,0 +1,9 @@
+id: 02-public-rfid
+name: 02. Publik & Mesin RFID
+description: Endpoint publik logo sekolah, sinkronisasi RFID/mastercard, upload batch tap absensi, serta CRUD mastercard.
+auth:
+  type: none
+headers:
+  - key: Accept
+    value: application/json
+    enabled: true

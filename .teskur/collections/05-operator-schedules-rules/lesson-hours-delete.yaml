@@ -1,0 +1,19 @@
+id: lesson-hours-delete
+name: Hapus Jam Pelajaran Sabtu
+collection: 05-operator-schedules-rules
+protocol: http
+method: DELETE
+url: "{{BASE_URL}}{{API_PREFIX}}/lesson-hours/{{TEMP_LESSON_HOUR_ID}}"
+auth:
+  type: inherit
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+meta:
+  status: ready
+  owners: []
+  tags:
+    - operator
+    - lesson-hour
+order: 505

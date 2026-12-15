@@ -1,0 +1,23 @@
+id: m11-student-schedule-invalid-day
+name: "[M-11] Jadwal Siswa Dengan Parameter Hari Tidak Valid (Expect 400/422)"
+collection: bug-checks-b1-b12
+protocol: http
+method: GET
+url: "{{BASE_URL}}{{API_PREFIX}}/student/lesson-schedule/bukanhari"
+auth:
+  type: bearer
+  token: "{{STUDENT_TOKEN}}"
+assertions:
+  - type: status
+    op: in
+    expected:
+      - 400
+      - 422
+meta:
+  status: ready
+  owners: []
+  tags:
+    - bug-M11
+    - validation
+  notes: Saat ini return 200 dengan schedules kosong dan day.label null.
+order: 9018

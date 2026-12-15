@@ -1,0 +1,34 @@
+id: classroom-students-add
+name: Tambah Siswa ke Kelas (Bug M-03)
+collection: 04-operator-users-classrooms
+protocol: http
+method: POST
+url: "{{BASE_URL}}{{API_PREFIX}}/classrooms/{{CLASSROOM_ID}}/students-add"
+auth:
+  type: inherit
+body:
+  type: json
+  raw: |-
+    {
+      "student_ids": [
+        "{{STUDENT_ID}}",
+        "{{STUDENT2_ID}}"
+      ]
+    }
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+  - type: json
+    path: status
+    op: eq
+    expected: true
+meta:
+  status: ready
+  owners: []
+  tags:
+    - operator
+    - classroom-students
+    - setup
+    - bug-M03
+order: 419

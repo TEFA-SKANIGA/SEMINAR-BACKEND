@@ -1,0 +1,38 @@
+id: b06-bulk-upload-past-date-late-or-alpha
+name: "[B-06] Upload Tap Tanggal Lampau Jam 08:30 Tidak Boleh Hadir (Expect != hadir)"
+collection: bug-checks-b1-b12
+protocol: http
+method: POST
+url: "{{BASE_URL}}{{API_PREFIX}}/attendance/add"
+auth:
+  type: none
+body:
+  type: json
+  raw: |-
+    {
+      "date": "2026-01-12",
+      "attendances": [
+        {
+          "rfid": "{{STUDENT_RFID}}",
+          "type": "student",
+          "time": "08:30:00"
+        }
+      ]
+    }
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+  - type: json
+    path: data.details[0].status
+    op: neq
+    expected: hadir
+meta:
+  status: wip
+  owners: []
+  tags:
+    - bug-B06
+    - rfid
+  notes: Butuh STUDENT_RFID aktif & aturan Senin. Saat ini GAGAL (status="hadir") karena parseRuleTimeToCarbon memakai
+    tanggal hari ini.
+order: 9007

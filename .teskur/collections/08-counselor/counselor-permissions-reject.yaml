@@ -1,0 +1,23 @@
+id: counselor-permissions-reject
+name: Tolak Pengajuan Izin
+collection: 08-counselor
+protocol: http
+method: POST
+url: "{{BASE_URL}}{{API_PREFIX}}/counselor/attendance-permissions/{{PERMISSION_REJECT_ID}}/reject"
+auth:
+  type: inherit
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+  - type: json
+    path: data.status.value
+    op: eq
+    expected: rejected
+meta:
+  status: ready
+  owners: []
+  tags:
+    - counselor
+    - permission
+order: 811

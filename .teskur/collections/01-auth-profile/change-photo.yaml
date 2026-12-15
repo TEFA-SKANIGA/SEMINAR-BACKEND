@@ -1,0 +1,32 @@
+id: change-photo
+name: Ubah Foto Profil (Multipart FormData)
+collection: 01-auth-profile
+protocol: http
+method: POST
+url: "{{BASE_URL}}{{API_PREFIX}}/auth/change-photo"
+auth:
+  type: bearer
+  token: "{{STUDENT_TOKEN}}"
+body:
+  type: formdata
+  items:
+    - key: photo
+      value: ""
+      enabled: true
+      type: file
+      filePath: public/storage/default_image/student-boy.png
+assertions:
+  - type: status
+    op: in
+    expected:
+      - 200
+      - 422
+meta:
+  status: wip
+  owners: []
+  tags:
+    - auth
+    - profile
+    - upload
+  notes: Pastikan STUDENT_TOKEN terisi dan file avatar/foto tersedia di path lokal sebelum menjalankan.
+order: 105

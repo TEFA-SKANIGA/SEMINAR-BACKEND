@@ -1,0 +1,27 @@
+id: counselor-statistic-monthly
+name: Statistik Kehadiran Bulanan (BK)
+collection: 08-counselor
+protocol: http
+method: GET
+url: "{{BASE_URL}}{{API_PREFIX}}/counselor/attendance/statistic-monthly"
+params:
+  - key: year
+    value: "2026"
+    enabled: true
+auth:
+  type: inherit
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+  - type: json
+    path: status
+    op: eq
+    expected: true
+meta:
+  status: ready
+  owners: []
+  tags:
+    - counselor
+    - statistics
+order: 806

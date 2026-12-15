@@ -1,0 +1,23 @@
+id: lesson-schedules-classroom-day
+name: Jadwal Pelajaran Kelas Per Hari (Senin)
+collection: 05-operator-schedules-rules
+protocol: http
+method: GET
+url: "{{BASE_URL}}{{API_PREFIX}}/lesson-schedules/{{CLASSROOM_ID}}/schedules/monday"
+auth:
+  type: inherit
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+  - type: json
+    path: status
+    op: eq
+    expected: true
+meta:
+  status: ready
+  owners: []
+  tags:
+    - operator
+    - lesson-schedule
+order: 507

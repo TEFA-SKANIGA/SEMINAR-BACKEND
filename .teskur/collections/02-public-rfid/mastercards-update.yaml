@@ -1,0 +1,28 @@
+id: mastercards-update
+name: Perbarui Mastercard (Bug B-02)
+collection: 02-public-rfid
+protocol: http
+method: PUT
+url: "{{BASE_URL}}{{API_PREFIX}}/attendance/mastercards/{{MASTERCARD_ID}}"
+body:
+  type: json
+  raw: |-
+    {
+      "rfid": "{{MASTERCARD_RFID}}"
+    }
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+  - type: json
+    path: data.id
+    op: exists
+meta:
+  status: ready
+  owners: []
+  tags:
+    - mastercard
+    - bug-B02
+  notes: "BUG B-02: Sebelum diperbaiki, MastercardController::update() crash karena MastercardService::update()
+    mengembalikan bool ke MastercardResource."
+order: 207

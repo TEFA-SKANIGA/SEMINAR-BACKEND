@@ -1,0 +1,10 @@
+id: 07-teacher
+name: 07. Guru Pengajar (Teacher)
+description: Jadwal mengajar guru dan form/submit cross-check absensi kelas.
+auth:
+  type: bearer
+  token: "{{TEACHER_TOKEN}}"
+headers:
+  - key: Accept
+    value: application/json
+    enabled: true

@@ -1,0 +1,31 @@
+id: classroom-students-import
+name: Import Siswa ke Kelas dari Excel (Multipart)
+collection: 04-operator-users-classrooms
+protocol: http
+method: POST
+url: "{{BASE_URL}}{{API_PREFIX}}/classrooms/{{CLASSROOM_ID}}/students-import"
+auth:
+  type: inherit
+body:
+  type: formdata
+  items:
+    - key: file
+      value: ""
+      enabled: true
+      type: file
+      filePath: tests/fixtures/siswa.xlsx
+assertions:
+  - type: status
+    op: in
+    expected:
+      - 201
+      - 422
+meta:
+  status: wip
+  owners: []
+  tags:
+    - operator
+    - classroom-students
+    - import
+  notes: "Siapkan file Excel kolom: nama, nisn, agama, jenis_kelamin (L/P), tempat_lahir, tanggal_lahir, alamat."
+order: 422

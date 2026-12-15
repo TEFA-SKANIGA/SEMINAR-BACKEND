@@ -1,0 +1,34 @@
+id: student-permissions-store-reject
+name: Ajukan Izin Siswa 3 (Untuk Di-reject BK)
+collection: 06-student
+protocol: http
+method: POST
+url: "{{BASE_URL}}{{API_PREFIX}}/student/attendance-permissions"
+auth:
+  type: inherit
+body:
+  type: json
+  raw: |-
+    {
+      "type": "dispensation",
+      "start_date": "2026-12-23",
+      "end_date": "2026-12-23",
+      "reason": "Dispensasi kegiatan lomba antar sekolah tingkat kabupaten."
+    }
+extract:
+  - var: PERMISSION_REJECT_ID
+    from: body
+    path: data.id
+    persistToLocal: true
+assertions:
+  - type: status
+    op: eq
+    expected: 201
+meta:
+  status: ready
+  owners: []
+  tags:
+    - student
+    - permission
+    - setup
+order: 610

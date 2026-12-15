@@ -1,0 +1,29 @@
+id: m02-lesson-hour-sunday-list
+name: "[M-02c] Lihat Jam Minggu (Order Harus 1 dan 2)"
+collection: bug-checks-b1-b12
+protocol: http
+method: GET
+url: "{{BASE_URL}}{{API_PREFIX}}/lesson-hours/sunday"
+auth:
+  type: bearer
+  token: "{{OPERATOR_TOKEN}}"
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+  - type: json
+    path: data[0].order
+    op: eq
+    expected: 1
+  - type: json
+    path: data[1].order
+    op: eq
+    expected: 2
+meta:
+  status: ready
+  owners: []
+  tags:
+    - bug-M02
+    - logic
+  notes: Saat ini GAGAL (data[1].order bernilai 1 bukan 2) karena LessonHourService::reorderAfterInsert() salah increment.
+order: 9016

@@ -1,0 +1,36 @@
+id: teacher-login
+name: Login Guru Pengajar (Extract TEACHER_TOKEN)
+collection: 07-teacher
+protocol: http
+method: POST
+url: "{{BASE_URL}}{{API_PREFIX}}/auth/login"
+auth:
+  type: none
+body:
+  type: json
+  raw: |-
+    {
+      "email": "{{TEACHER_EMAIL}}",
+      "password": "{{TEACHER_NIP}}"
+    }
+extract:
+  - var: TEACHER_TOKEN
+    from: body
+    path: data.token
+    persistToLocal: true
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+  - type: json
+    path: data.role
+    op: eq
+    expected: teacher
+meta:
+  status: ready
+  owners: []
+  tags:
+    - teacher
+    - auth
+    - setup
+order: 701

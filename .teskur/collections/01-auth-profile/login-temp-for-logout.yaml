@@ -1,0 +1,33 @@
+id: login-temp-for-logout
+name: Login Operator2 (Untuk Uji Logout)
+collection: 01-auth-profile
+protocol: http
+method: POST
+url: "{{BASE_URL}}{{API_PREFIX}}/auth/login"
+auth:
+  type: none
+body:
+  type: json
+  raw: |-
+    {
+      "email": "operator2@skaniga.com",
+      "password": "operator2"
+    }
+extract:
+  - var: LOGOUT_TEMP_TOKEN
+    from: body
+    path: data.token
+    persistToLocal: false
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+  - type: json
+    path: data.token
+    op: exists
+meta:
+  status: ready
+  owners: []
+  tags:
+    - auth
+order: 107

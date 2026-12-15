@@ -1,0 +1,26 @@
+id: get-profile
+name: Ambil Profil User Login
+collection: 01-auth-profile
+protocol: http
+method: GET
+url: "{{BASE_URL}}{{API_PREFIX}}/auth/profile"
+auth:
+  type: inherit
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+  - type: json
+    path: status
+    op: eq
+    expected: true
+  - type: json
+    path: data.email
+    op: exists
+meta:
+  status: ready
+  owners: []
+  tags:
+    - auth
+    - profile
+order: 102

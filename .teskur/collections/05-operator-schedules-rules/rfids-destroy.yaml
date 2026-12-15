@@ -1,0 +1,19 @@
+id: rfids-destroy
+name: Lepas Siswa dari Kartu RFID
+collection: 05-operator-schedules-rules
+protocol: http
+method: DELETE
+url: "{{BASE_URL}}{{API_PREFIX}}/rfids/{{RFID_ID}}"
+auth:
+  type: inherit
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+meta:
+  status: wip
+  owners: []
+  tags:
+    - operator
+    - rfid
+order: 515

@@ -1,0 +1,40 @@
+id: teacher-attendance-submit
+name: Submit Cross-Check Absensi Kelas
+collection: 07-teacher
+protocol: http
+method: POST
+url: "{{BASE_URL}}{{API_PREFIX}}/teacher/attendances/submit"
+auth:
+  type: inherit
+body:
+  type: json
+  raw: |-
+    {
+      "classroom_id": "{{CLASSROOM_ID}}",
+      "lesson_schedule_id": "{{LESSON_SCHEDULE_ID}}",
+      "subject_id": "{{SUBJECT_ID}}",
+      "date": "2026-12-14",
+      "lesson_order": 1,
+      "attendances": [
+        {
+          "student_id": "{{STUDENT_ID}}",
+          "status": "hadir"
+        }
+      ]
+    }
+assertions:
+  - type: status
+    op: eq
+    expected: 201
+  - type: json
+    path: status
+    op: eq
+    expected: true
+meta:
+  status: ready
+  owners: []
+  tags:
+    - teacher
+    - attendance
+    - bug-M05
+order: 707

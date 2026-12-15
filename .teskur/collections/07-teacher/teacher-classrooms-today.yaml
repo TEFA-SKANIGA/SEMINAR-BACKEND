@@ -1,0 +1,25 @@
+id: teacher-classrooms-today
+name: Kelas Mengajar Hari Ini (Bug B-07)
+collection: 07-teacher
+protocol: http
+method: GET
+url: "{{BASE_URL}}{{API_PREFIX}}/teacher/dashboard/classrooms-today"
+auth:
+  type: inherit
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+  - type: json
+    path: status
+    op: eq
+    expected: true
+meta:
+  status: ready
+  owners: []
+  tags:
+    - teacher
+    - dashboard
+    - bug-B07
+  notes: "BUG B-07: Sebelum diperbaiki, crash Undefined array key nama hari Indonesia."
+order: 703

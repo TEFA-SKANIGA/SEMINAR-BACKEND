@@ -1,0 +1,28 @@
+id: counselor-dashboard-high-alpha
+name: Daftar Siswa Alpha Tinggi (BK)
+collection: 08-counselor
+protocol: http
+method: GET
+url: "{{BASE_URL}}{{API_PREFIX}}/counselor/dashboard/high-alpha-students"
+params:
+  - key: limit
+    value: "10"
+    enabled: true
+auth:
+  type: inherit
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+  - type: json
+    path: status
+    op: eq
+    expected: true
+meta:
+  status: ready
+  owners: []
+  tags:
+    - counselor
+    - dashboard
+    - bug-M09
+order: 803

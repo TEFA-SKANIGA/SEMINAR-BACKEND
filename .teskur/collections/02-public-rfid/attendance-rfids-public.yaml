@@ -1,0 +1,21 @@
+id: attendance-rfids-public
+name: Daftar Semua Kartu RFID & Mastercard (Publik)
+collection: 02-public-rfid
+protocol: http
+method: GET
+url: "{{BASE_URL}}{{API_PREFIX}}/attendance/rfids"
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+  - type: json
+    path: status
+    op: eq
+    expected: true
+meta:
+  status: ready
+  owners: []
+  tags:
+    - public
+    - rfid
+order: 202

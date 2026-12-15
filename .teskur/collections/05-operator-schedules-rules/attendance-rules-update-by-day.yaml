@@ -1,0 +1,29 @@
+id: attendance-rules-update-by-day
+name: Perbarui Aturan Absensi Senin
+collection: 05-operator-schedules-rules
+protocol: http
+method: PUT
+url: "{{BASE_URL}}{{API_PREFIX}}/attendance-rules/monday"
+auth:
+  type: inherit
+body:
+  type: json
+  raw: |-
+    {
+      "is_holiday": false,
+      "checkin_start": "06:00",
+      "checkin_end": "07:15",
+      "checkout_start": "15:00",
+      "checkout_end": "17:00"
+    }
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+meta:
+  status: ready
+  owners: []
+  tags:
+    - operator
+    - attendance-rule
+order: 511

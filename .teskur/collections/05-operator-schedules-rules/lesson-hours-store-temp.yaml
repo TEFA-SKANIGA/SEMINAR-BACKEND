@@ -1,0 +1,33 @@
+id: lesson-hours-store-temp
+name: Tambah Jam Pelajaran Sabtu (Untuk Update/Delete)
+collection: 05-operator-schedules-rules
+protocol: http
+method: POST
+url: "{{BASE_URL}}{{API_PREFIX}}/lesson-hours"
+auth:
+  type: inherit
+body:
+  type: json
+  raw: |-
+    {
+      "day": "saturday",
+      "start": "08:00",
+      "end": "08:45",
+      "is_lesson": true
+    }
+extract:
+  - var: TEMP_LESSON_HOUR_ID
+    from: body
+    path: data.id
+    persistToLocal: true
+assertions:
+  - type: status
+    op: eq
+    expected: 201
+meta:
+  status: ready
+  owners: []
+  tags:
+    - operator
+    - lesson-hour
+order: 502

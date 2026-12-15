@@ -1,0 +1,31 @@
+id: b09-homeroom-empty-login
+name: "[B-09 Setup] Login Wali Kelas Kosong"
+collection: bug-checks-b1-b12
+protocol: http
+method: POST
+url: "{{BASE_URL}}{{API_PREFIX}}/auth/login"
+auth:
+  type: none
+body:
+  type: json
+  raw: |-
+    {
+      "email": "{{EMPTY_HOMEROOM_EMAIL}}",
+      "password": "{{EMPTY_HOMEROOM_NIP}}"
+    }
+extract:
+  - var: EMPTY_HOMEROOM_TOKEN
+    from: body
+    path: data.token
+    persistToLocal: false
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+meta:
+  status: ready
+  owners: []
+  tags:
+    - bug-B09
+    - setup
+order: 9011

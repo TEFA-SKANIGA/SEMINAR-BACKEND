@@ -1,0 +1,27 @@
+id: m10-student-permission-invalid-status
+name: "[M-10] Filter Status Izin Tidak Valid (Expect 422/400 Bukan 500)"
+collection: bug-checks-b1-b12
+protocol: http
+method: GET
+url: "{{BASE_URL}}{{API_PREFIX}}/student/attendance-permissions"
+params:
+  - key: status
+    value: invalid_status_xyz
+    enabled: true
+auth:
+  type: bearer
+  token: "{{STUDENT_TOKEN}}"
+assertions:
+  - type: status
+    op: in
+    expected:
+      - 400
+      - 422
+meta:
+  status: ready
+  owners: []
+  tags:
+    - bug-M10
+    - validation
+  notes: Saat ini GAGAL jika APP_DEBUG=false (500 ValueError dari PermissionStatusEnum::from) atau pesan raw error PHP.
+order: 9017

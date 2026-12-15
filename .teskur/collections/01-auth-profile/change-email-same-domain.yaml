@@ -1,0 +1,30 @@
+id: change-email-same-domain
+name: Ubah Email User Login (Validasi @skaniga.com)
+collection: 01-auth-profile
+protocol: http
+method: POST
+url: "{{BASE_URL}}{{API_PREFIX}}/auth/change-email"
+auth:
+  type: inherit
+body:
+  type: json
+  raw: |-
+    {
+      "email": "{{OPERATOR_EMAIL}}"
+    }
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+  - type: json
+    path: status
+    op: eq
+    expected: true
+meta:
+  status: ready
+  owners: []
+  tags:
+    - auth
+    - profile
+  notes: Menguji endpoint change-email tanpa mengubah email utama operator.
+order: 103
