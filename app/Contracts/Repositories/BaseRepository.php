@@ -4,12 +4,15 @@ namespace App\Contracts\Repositories;
 
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * @template TModel of Model 
+ */
 abstract class BaseRepository
 {
     /**
      * Handle model initialization.
      *
-     * @var Model $model
+     * @var TModel
      */
     protected Model $model;
 

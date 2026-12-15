@@ -7,6 +7,9 @@ use App\Contracts\Repositories\BaseRepository;
 use App\Models\Mastercard;
 use Illuminate\Http\Request;
 
+/**
+ * @use BaseRepository<Mastercard>
+ */
 class MastercardRepository extends BaseRepository implements MastercardInterface
 {
     public function __construct(Mastercard $mastercard)
@@ -26,12 +29,13 @@ class MastercardRepository extends BaseRepository implements MastercardInterface
 
     public function show(mixed $id): mixed
     {
-        return $this->model->findOrFail($id);
+        return $this->model->newQuery()->findOrFail($id);
     }
 
     public function update(mixed $id, array $data): mixed
     {
-        return $this->show($id)->update($data);
+        $this->show($id)->update($data);
+        return $this->show($id);
     }
 
     public function delete(mixed $id): mixed
