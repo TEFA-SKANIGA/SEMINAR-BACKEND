@@ -128,7 +128,7 @@ class AttendancePermissionService
                 PermissionStatusEnum::REJECTED, 
                 $counselorId
             );
-        })
+        });
     }
 
     // Private Helper

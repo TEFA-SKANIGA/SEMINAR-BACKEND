@@ -140,32 +140,6 @@ class AttendancePermissionRepository extends BaseRepository implements Attendanc
             ->paginate(10);
     }
 
-    public function approve(string $id, string $counselorId): AttendancePermission
-    {
-        $permission = $this->model->findOrFail($id);
-
-        $permission->update([
-            'status' => 'approved',
-            'counselor_id' => $counselorId,
-            'verified_at' => now(),
-        ]);
-
-        return $permission->fresh();
-    }
-
-    public function reject(string $id, string $counselorId): AttendancePermission
-    {
-        $permission = $this->model->findOrFail($id);
-
-        $permission->update([
-            'status' => 'rejected',
-            'counselor_id' => $counselorId,
-            'verified_at' => now(),
-        ]);
-
-        return $permission->fresh();
-    }
-
     public function findForUpdate(string $id): AttendancePermission
     {
         return $this->model->newQuery()->lockForUpdate()->findOrFail($id);
