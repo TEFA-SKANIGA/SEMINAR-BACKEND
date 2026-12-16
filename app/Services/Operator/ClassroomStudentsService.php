@@ -60,12 +60,14 @@ class ClassroomStudentsService
         return DB::transaction(function () use ($oldClassroomId, $homeroomTeacherId) {
             $sourceClassroom = Classroom::with(['levelClass', 'schoolYear', 'major'])->findOrFail($oldClassroomId);
 
-            $targetSchoolYear = SchoolYear::where('id', '!=', $sourceClassroom->school_year_id)
-                ->orderByDesc('name')
+            $sourceSchoolYearName = $sourceClassroom->schoolYear?->name;
+
+            $targetSchoolYear = SchoolYear::where('name', '>', $sourceSchoolYearName)
+                ->orderBy('name')
                 ->first();
 
             if (! $targetSchoolYear) {
-                throw new RuntimeException('Tidak ada tahun ajaran lain yang tersedia untuk promosi.', 422);
+                throw new RuntimeException('Tahun ajaran berikutnya belum tersedia untuk promosi.', 422);
             }
 
             $currentLevel = $sourceClassroom->levelClass;
@@ -99,6 +101,19 @@ class ClassroomStudentsService
                 ->where('school_year_id', $targetSchoolYear->id)
                 ->where('name', $newName)
                 ->first();
+
+            if ($homeroomTeacherId) {
+                $conflictQuery = Classroom::where('homeroom_teacher_id', $homeroomTeacherId)
+                    ->where('school_year_id', $targetSchoolYear->id);
+
+                if ($existingDestination) {
+                    $conflictQuery->where('id', '!=', $existingDestination->id);
+                }
+
+                if ($conflictQuery->exists()) {
+                    throw new RuntimeException('Guru ini sudah menjadi wali kelas di kelas lain pada tahun ajaran tujuan.', 422);
+                }
+            }
 
             if ($existingDestination) {
                 $destinationClassroom = $existingDestination;

@@ -18,5 +18,6 @@ class LevelClass extends Model
     protected $table = 'level_classes';
     protected $fillable = [
         'name',
+        'level_order',
     ];
 }
