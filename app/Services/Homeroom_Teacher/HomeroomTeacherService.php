@@ -42,6 +42,7 @@ class HomeroomTeacherService
         $classroom = $this->classroomRepository
             ->getModel()
             ->where("homeroom_teacher_id", $teacher->employee->id)
+            ->whereHas("schoolYear", fn($q) => $q->where("active", true))
             ->with(["major", "levelClass", "schoolYear"])
             ->first();
 
