@@ -18,10 +18,17 @@ class ValidRfidNumber implements ValidationRule
      */
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
+        if (!config('services.rfid.external_validation', false)) {
+            return;
+        }
+
+        $validationUrl = config('services.rfid.validation_url', 'https://mischool.mijurnal.com/api/rfid-check');
+        $timeout = (int) config('services.rfid.timeout', 10);
+
         try {
             // Call external API to validate RFID number
-            $response = Http::timeout(10)->get('https://mischool.mijurnal.com/api/rfid-check', [
-                'rfid' => $value
+            $response = Http::timeout($timeout)->get($validationUrl, [
+                'rfid' => $value,
             ]);
 
             // Check if API call was successful and RFID is valid

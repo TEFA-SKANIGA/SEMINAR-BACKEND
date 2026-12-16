@@ -31,4 +31,10 @@ return [
         ],
     ],
 
+    'rfid' => [
+        'external_validation' => filter_var(env('RFID_EXTERNAL_VALIDATION', false), FILTER_VALIDATE_BOOLEAN),
+        'validation_url' => env('RFID_EXTERNAL_VALIDATION_URL', 'https://mischool.mijurnal.com/api/rfid-check'),
+        'timeout' => (int) env('RFID_EXTERNAL_VALIDATION_TIMEOUT', 10),
+    ],
+
 ];
