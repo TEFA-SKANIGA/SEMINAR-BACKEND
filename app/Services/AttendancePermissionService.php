@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Contracts\Repositories\AttendancePermissionRepository;
+use App\Enums\AttendanceStatusEnum;
 use App\Enums\PermissionStatusEnum;
 use App\Enums\UploadDiskEnum;
 use App\Models\AttendancePermission;
@@ -29,12 +30,19 @@ class AttendancePermissionService
     public function studentIndex(User $user, Request $request)
     {
         $studentId = $user->student->id;
-        $status = $request->query('status');
+        $status = match ((string) $request->query('status')) {
+            AttendanceStatusEnum::ALPHA => AttendanceStatusEnum::ALPHA->value,
+            AttendanceStatusEnum::LATE => AttendanceStatusEnum::LATE->value,
+            AttendanceStatusEnum::LEAVE => AttendanceStatusEnum::LEAVE->value,
+            AttendanceStatusEnum::PRESENT => AttendanceStatusEnum::PRESENT->value,
+            AttendanceStatusEnum::SICK => AttendanceStatusEnum::SICK->value,
+            default => null
+        };
 
         if ($status) {
             return $this->attendancePermissionRepository->getByStatus(
                 $studentId,
-                PermissionStatusEnum::from($status)->value,
+                $status,
                 $request
             );
         }

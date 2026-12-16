@@ -65,13 +65,6 @@ class AttendancePermissionRepository extends BaseRepository implements Attendanc
 
     public function getWithConditionalPagination(string $studentId, Request $request = null): LengthAwarePaginator
     {
-        $hasPending = $this->model
-            ->where('student_id', $studentId)
-            ->where('status', 'pending')
-            ->exists();
-
-        $perPage = $hasPending ? 5 : 10;
-
         $query = $this->baseQuery()
             ->where('student_id', $studentId)
             ->when($request && $request->start_date, function ($q) use ($request) {
@@ -81,12 +74,8 @@ class AttendancePermissionRepository extends BaseRepository implements Attendanc
                 $q->whereDate('end_date', '<=', $request->end_date);
             })
             ->latest();
-
-        if ($hasPending) {
-            $query->where('status', '!=', 'pending');
-        }
-
-        return $query->paginate($perPage);
+            
+        return $query->paginate();
     }
 
     public function getByStatus(string $studentId, string $status, Request $request = null): LengthAwarePaginator
