@@ -73,6 +73,11 @@ class AttendancePermissionService
         });
     }
 
+    public function showForStudent(User $user, string $id) {
+        $studentId = $user->student->id;
+        return $this->attendancePermissionRepository->findByIdAndStudent($id, $studentId);
+    }
+
     public function show(string $id)
     {
         return $this->attendancePermissionRepository->show($id);

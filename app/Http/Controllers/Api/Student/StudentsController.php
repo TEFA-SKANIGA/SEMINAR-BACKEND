@@ -96,10 +96,10 @@ class StudentsController extends Controller
      * @urlParam attendance_permission string required UUID pengajuan izin. Example: 9d6f4b12-0000-4000-8000-000000000150
      * @response 200 {"status":true,"message":"Detail izin berhasil diambil","data":{"id":"9d6f4b12-0000-4000-8000-000000000150","proof":"http://localhost/storage/proof/surat.jpg","student":{"id":"9d6f4b12-0000-4000-8000-000000000041","name":"Ahmad Fauzi","image":"http://localhost/storage/default_image/student-boy.png"},"classroom":{"id":"9d6f4b12-0000-4000-8000-000000000120","name":"X RPL 1"},"type":{"value":"sick","label":"Sakit"},"date":{"start":"15-Dec-2026","end":"16-Dec-2026"},"counselor":{"message":"Menunggu verifikasi oleh konselor","status":"pending"},"status":{"value":"pending","label":"Menunggu"},"reason":"Sakit demam dan harus beristirahat sesuai saran dokter."},"errors":null}
      */
-    public function show(string $id)
+    public function show(Request $request, string $id)
     {
         try {
-            $data = $this->attendancePermissionService->show($id);
+            $data = $this->attendancePermissionService->showForStudent($request->user(), $id);
 
             return ResponseHelper::success(
                 new AttendancePermissionDetailResource($data),
