@@ -73,7 +73,7 @@ class RfidService
             }
 
             $data['id'] = (string) Str::uuid();
-            $data['status'] = RfidStatusEnum::ACTIVE->value;
+            $data['status'] = $data['status'] ?? RfidStatusEnum::ACTIVE->value;
 
             $rfid = $this->rfidRepository->store($data);
 
