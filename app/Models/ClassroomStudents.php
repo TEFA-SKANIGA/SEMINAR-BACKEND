@@ -22,7 +22,8 @@ class ClassroomStudents extends Model
     protected $fillable = [
         'classroom_id',
         'student_id',
-        'status'
+        'status',
+        'active_unique_guard',
     ];
 
     protected $casts = [
