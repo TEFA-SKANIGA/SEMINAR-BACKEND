@@ -9,6 +9,7 @@ use App\Enums\AttendanceProofEnum;
 use App\Enums\AttendanceStatusEnum;
 use App\Enums\DayEnum;
 use App\Enums\StudentStatusEnum;
+use App\Http\Requests\Teacher\CrossCheckAttendanceRequest;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
 use App\Models\User;
@@ -239,11 +240,22 @@ class TeacherService
 
         $dayId = $this->getIndonesianDayFromDate($date);
         $day = DayEnum::translate($dayId);
-
-        $allSchedules = $this->lessonScheduleRepository->getByTeacherAndDayWithLessonHour($teacherId, $day)
+        
+        $schedules = $this->lessonScheduleRepository
+            ->getByTeacherAndDayWithLessonHour($teacherId, $day)
             ->where('classroom_id', $classroomId);
+    
+        if (!empty($data['lesson_schedule_id'])) {
+            $schedules = $schedules->where('id', $data['lesson_schedule_id']);
+        }
+    
+        if (!empty($data['lesson_order'])) {
+            $schedules = $schedules->filter(
+                fn ($schedule) => optional($schedule->lessonHour)->order === (int) $data['lesson_order']
+            );
+        }
 
-        return DB::transaction(function () use ($data, $teacherId, $allSchedules, $date) {
+        return DB::transaction(function () use ($data, $teacherId, $schedules, $date) {
             $results = [];
 
             foreach ($data['attendances'] as $attendanceData) {
@@ -261,8 +273,11 @@ class TeacherService
 
                 if (!$classroomStudent) continue;
 
-                foreach ($allSchedules as $schedule) {
-                    $lessonOrder = $schedule->lessonHour->order;
+
+                foreach ($schedules as $schedule) {
+                    $lessonOrder = optional($schedule->lessonHour)->order;
+
+                    if ($lessonOrder === null) continue;
 
                     $isLocked = $this->attendanceRepository->isAttendanceLocked(
                         $studentId,
@@ -274,16 +289,16 @@ class TeacherService
 
                     $attendance = $this->attendanceRepository->updateOrCreate(
                         [
-                            'student_id'   => $studentId,
-                            'date'         => $date,
-                            'lesson_order' => $lessonOrder
+                            'student_id' => $studentId,
+                            'date' => $date,
+                            'lesson_order' => $lessonOrder,
+                            'attendance_type' => 'cross_check',
                         ],
                         [
                             'classroom_student_id' => $classroomStudent->id,
                             'teacher_id'           => $teacherId,
                             'lesson_schedule_id'   => $schedule->id,
-                            'subject_id'           => $schedule->subject_id,
-                            'attendance_type'      => 'cross_check',
+                            'subject_id'           => $data['subject_id'] ?? $schedule->subject_id,
                             'status'               => $status,
                             'proof'                => AttendanceProofEnum::CLASSROOM->value,
                             'is_final'             => true,
