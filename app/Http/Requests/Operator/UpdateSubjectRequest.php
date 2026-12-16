@@ -20,7 +20,7 @@ class UpdateSubjectRequest extends ApiRequest
                 'string',
                 'max:20',
                 Rule::unique('subjects', 'name')
-                    ->ignore($this->route('id'))
+                    ->ignore($this->route('subject'))
                     ->whereNull('deleted_at'),
             ],
         ];
