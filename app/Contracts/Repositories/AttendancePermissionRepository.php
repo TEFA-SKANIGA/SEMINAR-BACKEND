@@ -2,7 +2,7 @@
 
 namespace App\Contracts\Repositories;
 
-use App\Contracts\Interfaces\AttendanceInterface;
+use App\Contracts\Interfaces\AttendancePermissionInterface;
 use App\Enums\PermissionStatusEnum;
 use App\Enums\StudentStatusEnum;
 use App\Models\AttendancePermission;
@@ -13,7 +13,7 @@ use Illuminate\Pagination\LengthAwarePaginator;
 /**
  * @use BaseRepository<AttendancePermission>
  */
-class AttendancePermissionRepository extends BaseRepository implements AttendanceInterface
+class AttendancePermissionRepository extends BaseRepository implements AttendancePermissionInterface
 {
     use PaginationTrait;
 
@@ -31,6 +31,13 @@ class AttendancePermissionRepository extends BaseRepository implements Attendanc
     {
         return $this->baseQuery()
             ->when($studentId, fn($q) => $q->where('student_id', $studentId))
+            ->latest()
+            ->paginate(10);
+    }
+
+    public function paginate(): LengthAwarePaginator
+    {
+        return $this->baseQuery()
             ->latest()
             ->paginate(10);
     }
