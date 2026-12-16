@@ -3,6 +3,7 @@ namespace App\Contracts\Repositories\Operator;
 
 use App\Contracts\Interfaces\Operator\LessonHourInterface;
 use App\Contracts\Repositories\BaseRepository;
+use App\Enums\DayEnum;
 use App\Models\LessonHour;
 use Illuminate\Support\Facades\DB;
 
@@ -16,9 +17,12 @@ class LessonHourRepository extends BaseRepository implements LessonHourInterface
     public function get(): mixed
     {
         return $this->model->query()
-            ->orderByRaw("FIELD(day, 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday')")
-            ->orderBy('start')
-            ->get();
+            ->get()
+            ->sortBy([
+                    ['day', 'asc', fn ($a, $b) => array_search($a->day, DayEnum::values()) <=> array_search($b->day, DayEnum::values())],
+                    ['start', 'asc'],
+                ])
+            ->values();
     }
     
     public function store(array $data): mixed

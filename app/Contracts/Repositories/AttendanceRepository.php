@@ -4,10 +4,11 @@ namespace App\Contracts\Repositories;
 
 use App\Contracts\Interfaces\AttendanceInterface;
 use App\Enums\AttendanceStatusEnum;
+use App\Enums\AttendanceProofEnum;
+use App\Enums\StudentStatusEnum;
 use App\Models\Attendance;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
-use App\Enums\AttendanceProofEnum;
 use Illuminate\Support\Facades\DB;
 
 class AttendanceRepository extends BaseRepository implements AttendanceInterface
@@ -93,16 +94,32 @@ class AttendanceRepository extends BaseRepository implements AttendanceInterface
     //Student
     public function getStudentHistory(string $studentId, int $perPage = 10): LengthAwarePaginator
     {
+        $priority = [
+            AttendanceStatusEnum::SICK->value,
+            AttendanceStatusEnum::LEAVE->value,
+            AttendanceStatusEnum::LATE->value,
+            AttendanceStatusEnum::PRESENT->value,
+            AttendanceStatusEnum::ALPHA->value,
+        ];
+
+        $rank = '';
+        $label = '';
+        foreach (array_keys($priority) as $i) {
+            $rank .= " WHEN ? THEN {$i}";
+            $label .= " WHEN {$i} THEN ?";
+        }
+
         return $this->model
             ->where('student_id', $studentId)
             ->where('attendance_type', 'rfid')
             ->final()
-            ->selectRaw('
-                date,
+            ->selectRaw(
+                "date,
                 MIN(checkin_time) as checkin_time,
                 MAX(checkout_time) as checkout_time,
-                MIN(status) as status
-            ')
+                CASE MIN(CASE status{$rank} END){$label} END as status",
+                [...$priority, ...$priority]
+            )
             ->groupBy('date')
             ->orderByDesc('date')
             ->paginate($perPage);
@@ -129,13 +146,15 @@ class AttendanceRepository extends BaseRepository implements AttendanceInterface
 
     public function getStudentMonthlyStatistic(string $studentId, int $year): array
     {
+        $month = $this->monthExpr();
+
         $data = $this->model
             ->where('student_id', $studentId)
             ->where('attendance_type', 'rfid')
             ->whereYear('date', $year)
             ->final()
             ->selectRaw("
-                MONTH(date) as month,
+                {$month} as month,
                 SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) as hadir,
                 SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) as telat,
                 SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) as alpha
@@ -144,7 +163,7 @@ class AttendanceRepository extends BaseRepository implements AttendanceInterface
                 AttendanceStatusEnum::LATE->value,
                 AttendanceStatusEnum::ALPHA->value,
             ])
-            ->groupByRaw('MONTH(date)')
+            ->groupByRaw($month)
             ->get()
             ->keyBy('month');
 
@@ -180,11 +199,7 @@ class AttendanceRepository extends BaseRepository implements AttendanceInterface
 
     public function getByClassroomAndDate(string $classroomId, string $date): Collection
     {
-        return $this->model
-            ->whereHas('student.classroomStudents', function ($q) use ($classroomId) {
-                $q->where('classroom_id', $classroomId)
-                    ->where('status', \App\Enums\StudentStatusEnum::ACTIVE->value);
-            })
+        return $this->inClassroom($this->model->query(), $classroomId)
             ->whereDate('date', $date)
             ->final()
             ->get();
@@ -298,18 +313,20 @@ class AttendanceRepository extends BaseRepository implements AttendanceInterface
     public function getStudentsWithHighAlpha(int $threshold, int $limit = 10): Collection
     {
         return $this->model
+            ->where('attendance_type', 'rfid')
             ->where('status', AttendanceStatusEnum::ALPHA->value)
             ->final()
-            ->selectRaw('student_id, COUNT(*) as total_alpha')
+            ->selectRaw('student_id, COUNT(DISTINCT date) as total_alpha')
             ->groupBy('student_id')
             ->having('total_alpha', '>=', $threshold)
             ->orderByDesc('total_alpha')
             ->limit($limit)
             ->with(['student.classroomStudents' => function ($q) {
-                $q->where('status', 'active')->with('classroom');
+                $q->where('status', StudentStatusEnum::ACTIVE->value)->with('classroom');
             }])
             ->get();
     }
+    
     public function countTotalStatusGlobal(): array
     {
         $data = $this->model->query()
@@ -358,12 +375,14 @@ class AttendanceRepository extends BaseRepository implements AttendanceInterface
 
     public function countTotalStatusMonthly(int $year): array
     {
+        $month = $this->monthExpr();
+
         $data = $this->model->query()
             ->whereYear('date', $year)
             ->where('attendance_type', 'rfid')
             ->final()
             ->selectRaw("
-                MONTH(date) as month,
+                {$month} as month,
                 COUNT(CASE WHEN status = ? THEN 1 END) as hadir,
                 COUNT(CASE WHEN status = ? THEN 1 END) as terlambat,
                 COUNT(CASE WHEN status IN (?, ?) THEN 1 END) as izin,
@@ -375,7 +394,7 @@ class AttendanceRepository extends BaseRepository implements AttendanceInterface
                 AttendanceStatusEnum::SICK->value,
                 AttendanceStatusEnum::ALPHA->value
             ])
-            ->groupByRaw('MONTH(date)')
+            ->groupByRaw($month)
             ->get()
             ->keyBy('month');
 
@@ -394,16 +413,12 @@ class AttendanceRepository extends BaseRepository implements AttendanceInterface
     // Homeroom Teacher
     public function getRFIDLogByClassroom(string $classroomId, string $date): Collection
     {
-        return $this->model
+        return $this->inClassroom($this->model->query(), $classroomId)
             ->whereDate('date', $date)
             ->where('attendance_type', 'rfid')
             ->final()
-            ->whereHas('student.classroomStudents', function ($q) use ($classroomId) {
-                $q->where('classroom_id', $classroomId)
-                    ->where('status', 'active');
-            })
             ->with(['student.user'])
-            ->orderBy('checkin_time', 'desc')
+            ->orderByDesc('checkin_time')
             ->get();
     }
     // Homeroom Teacher Close
@@ -416,7 +431,7 @@ class AttendanceRepository extends BaseRepository implements AttendanceInterface
             ->join('users', 'students.user_id', '=', 'users.id')
             ->leftJoin('classroom_students', function ($join) {
                 $join->on('students.id', '=', 'classroom_students.student_id')
-                    ->where('classroom_students.status', '=', 'active');
+                    ->where('classroom_students.status', '=', StudentStatusEnum::ACTIVE->value);
             })
             ->leftJoin('classrooms', 'classroom_students.classroom_id', '=', 'classrooms.id')
             ->whereDate('attendances.date', now())
@@ -439,10 +454,7 @@ class AttendanceRepository extends BaseRepository implements AttendanceInterface
         $query = DB::table('attendances')
             ->join('students', 'attendances.student_id', '=', 'students.id')
             ->join('users', 'students.user_id', '=', 'users.id')
-            ->leftJoin('classroom_students', function ($join) {
-                $join->on('students.id', '=', 'classroom_students.student_id')
-                    ->where('classroom_students.status', '=', 'active');
-            })
+            ->leftJoin('classroom_students', 'attendances.classroom_student_id', '=', 'classroom_students.id')
             ->leftJoin('classrooms', 'classroom_students.classroom_id', '=', 'classrooms.id')
             ->where('attendances.attendance_type', 'rfid')
             ->where('attendances.is_final', true);
@@ -479,10 +491,10 @@ class AttendanceRepository extends BaseRepository implements AttendanceInterface
             ->where('attendance_type', 'rfid')
             ->where('is_final', true)
             ->selectRaw('
-                 COUNT(CASE WHEN status = ? THEN 1 END) as present,
-                 COUNT(CASE WHEN status = ? THEN 1 END) as late,
-                 COUNT(CASE WHEN status IN (?, ?) THEN 1 END) as permission,
-                 COUNT(CASE WHEN status = ? THEN 1 END) as alpha
+                 COUNT(DISTINCT CASE WHEN status = ? THEN student_id END) as present,
+                 COUNT(DISTINCT CASE WHEN status = ? THEN student_id END) as late,
+                 COUNT(DISTINCT CASE WHEN status IN (?, ?) THEN student_id END) as permission,
+                 COUNT(DISTINCT CASE WHEN status = ? THEN student_id END) as alpha
              ', [
                 AttendanceStatusEnum::PRESENT->value,
                 AttendanceStatusEnum::LATE->value,
@@ -495,12 +507,17 @@ class AttendanceRepository extends BaseRepository implements AttendanceInterface
 
     public function getMonthlyAttendanceChart(int $year)
     {
+        $month = $this->monthExpr();
+        $key = $this->isSqlite()
+            ? "student_id || '-' || DATE(date)"
+            : "CONCAT(student_id, '-', DATE(date))";
+
         return DB::table('attendances')
-            ->selectRaw('
-                 MONTH(date) as month,
+            ->selectRaw("
+                 {$month} as month,
                  COUNT(DISTINCT CASE WHEN status IN (?, ?) THEN DATE(date) END) as total_days_with_attendance,
-                 COUNT(DISTINCT CASE WHEN status IN (?, ?) THEN CONCAT(student_id, DATE(date)) END) as total_present
-             ', [
+                 COUNT(DISTINCT CASE WHEN status IN (?, ?) THEN {$key} END) as total_present
+             ", [
                 AttendanceStatusEnum::PRESENT->value,
                 AttendanceStatusEnum::LATE->value,
                 AttendanceStatusEnum::PRESENT->value,
@@ -509,10 +526,36 @@ class AttendanceRepository extends BaseRepository implements AttendanceInterface
             ->whereYear('date', $year)
             ->where('attendance_type', 'rfid')
             ->where('is_final', true)
-            ->groupBy('month')
+            ->groupByRaw($month)
             ->orderBy('month')
             ->get();
     }
 
     //Operator Close
+
+    // Helper
+    private function inClassroom($query, string $classroomId)
+    {
+        return $query->where(function ($q) use ($classroomId) {
+            // Keanggotaan kelas saat absensi dicatat
+            $q->whereHas('classroomStudent', fn ($c) => $c->where('classroom_id', $classroomId))
+                // Fallback untuk data lama tanpa classroom_student_id
+                ->orWhere(fn ($old) => $old
+                    ->whereNull('classroom_student_id')
+                    ->whereHas('student.classroomStudents', fn ($c) => $c
+                        ->where('classroom_id', $classroomId)
+                        ->where('status', StudentStatusEnum::ACTIVE->value)));
+        });
+    }
+
+    private function isSqlite(): bool
+    {
+        return DB::connection()->getDriverName() === 'sqlite';
+    }
+
+    private function monthExpr(): string
+    {
+        return $this->isSqlite() ? "CAST(strftime('%m', date) AS INTEGER)" : 'MONTH(date)';
+    }
+    // Helper Close
 }
