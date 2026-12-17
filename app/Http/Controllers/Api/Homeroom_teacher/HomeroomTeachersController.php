@@ -6,9 +6,10 @@ use App\Http\Controllers\Controller;
 use App\Services\Homeroom_Teacher\HomeroomTeacherService;
 use App\Http\Resources\Homeroom_teacher\SummaryClassResource;
 use App\Http\Resources\Homeroom_teacher\StudentAttendanceListResource;
+use App\Http\Requests\Homeroom_teacher\AttendanceRecapRequest;
 use App\Http\Requests\Homeroom_teacher\StudentAttendanceListRequest;
 use App\Helpers\ResponseHelper;
-use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 /**
  * @group Wali Kelas (Homeroom Teacher)
@@ -84,15 +85,15 @@ class HomeroomTeachersController extends Controller
      * @queryParam status string optional Filter status kehadiran (`hadir`, `terlambat`, `alpha`, `izin`, `sakit`). Example: hadir
      * @response 200 scenario="File Excel (.xlsx)" Binary Excel download (application/vnd.openxmlformats-officedocument.spreadsheetml.sheet)
      */
-    public function generateAttendanceRecap(Request $request)
+    public function generateAttendanceRecap(AttendanceRecapRequest $request)
     {
         try {
-            $date = $request->input('date', now()->format('Y-m-d'));
             $recap = $this->service->generateAttendanceRecap($request->user(), $request);
 
             if (class_exists(\Maatwebsite\Excel\Facades\Excel::class)) {
                 $export = new \App\Exports\AttendanceRecapExport($recap);
-                $filename = 'rekap-absensi-' . $recap['classroom']['name'] . '-' . $date . '.xlsx';
+                $classroomSlug = Str::slug($recap['classroom']['name'] ?? '') ?: 'kelas';
+                $filename = 'rekap-absensi-' . $classroomSlug . '-' . $recap['date'] . '.xlsx';
 
                 return \Maatwebsite\Excel\Facades\Excel::download($export, $filename);
             }

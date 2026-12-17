@@ -289,8 +289,8 @@ class HomeroomTeacherService
         User $teacher,
         Request $request,
     ): array {
-        $date = $request->input("date", now()->format("Y-m-d"));
-        $status = $request->input("status");
+        $date = $request->input("date") ?: now()->format("Y-m-d");
+        $status = $request->input("status") ?: null;
         $classroom = $this->requireClassroom($teacher);
 
         $studentsCollection = $this->classroomStudentsRepository->getAllByClassroomForAttendanceRecap(
