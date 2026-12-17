@@ -41,7 +41,11 @@ class StudentService
         $classroom = $this->studentRepository->getStudentActiveClassroom($studentId);
 
         if (!$day) {
-            $day = DayEnum::from(Carbon::now()->format('l'))->value;
+            $day = DayEnum::from(strtolower(Carbon::now()->format('l')))->value;
+        }
+
+        if (!$classroom) {
+            throw new \Exception('Siswa ini tidak memiliki kelas aktif',400);
         }
 
         $schedules = $this->lessonScheduleRepository->getLessonScheduleClassroomAndDay($classroom->id, $day);
