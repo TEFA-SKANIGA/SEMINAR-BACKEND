@@ -1165,6 +1165,6 @@ Semua endpoint pada grup ini memerlukan `auth:sanctum` dan `role:homeroom_teache
 ## 7. Catatan Upload File & Fitur Khusus
 
 - **Storage Publik:** Foto profil, logo sekolah, dan bukti izin disimpan di disk `public` (`storage/app/public`) dan diakses melalui `APP_URL/storage/...` (pastikan `php artisan storage:link` sudah dijalankan).
-- **Validasi RFID Eksternal (`ValidRfidNumber`):** `POST /api/attendance/mastercards`, `PUT /api/attendance/mastercards/{mastercard}`, dan `POST /api/rfids` melakukan request HTTP sinkron ke `https://mischool.mijurnal.com/api/rfid-check`. Membutuhkan koneksi internet saat registrasi kartu.
+- **Validasi RFID Eksternal (`ValidRfidNumber`):** `POST /api/attendance/mastercards`, `PUT /api/attendance/mastercards/{mastercard}`, dan `POST /api/rfids` melewati validasi eksternal secara default (`RFID_EXTERNAL_VALIDATION=false`) sehingga pendaftaran kartu dapat berjalan mandiri tanpa koneksi ke MiSchool. Jika `RFID_EXTERNAL_VALIDATION=true`, rule akan melakukan request HTTP sinkron ke `RFID_EXTERNAL_VALIDATION_URL` (default: `https://mischool.mijurnal.com/api/rfid-check`).
 - **Import Excel Sementara:** `POST /api/employees-import` dan `POST /api/classrooms/{classroomId}/students-import` menyimpan file sementara di `storage/app/imports/tmp` lalu menghapusnya di blok `finally`.
 - **Scheduler Otomatis:** `App\Console\Kernel` menjadwalkan `auto:create-schoolyear` dan `SemesterHelper::commitSemester()` setiap pukul `00:00` (`Asia/Jakarta`).

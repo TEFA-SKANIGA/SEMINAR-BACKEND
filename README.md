@@ -78,6 +78,12 @@ Mengacu pada [`.env.example`](.env.example):
 | `QUEUE_CONNECTION` | Driver queue (`database` / `sync`) | `database` |
 | `CACHE_STORE` | Driver cache (`database` / `array`) | `database` |
 | `SANCTUM_STATEFUL_DOMAINS` | Domain SPA stateful Sanctum (opsional jika menggunakan cookie SPA) | `localhost:3000` |
+| `RFID_EXTERNAL_VALIDATION` | Aktifkan validasi nomor RFID ke API eksternal MiSchool (`true`/`false`) | `false` |
+| `RFID_EXTERNAL_VALIDATION_URL` | Endpoint API eksternal validasi RFID (dipakai jika `RFID_EXTERNAL_VALIDATION=true`) | `https://mischool.mijurnal.com/api/rfid-check` |
+| `RFID_EXTERNAL_VALIDATION_TIMEOUT` | Timeout request HTTP validasi RFID eksternal dalam detik | `10` |
+
+> **Mode Standalone vs Terintegrasi MiSchool (`RFID_EXTERNAL_VALIDATION`):**  
+> Secara default bernilai `false` sehingga registrasi kartu RFID siswa (`POST /api/rfids`) dan mastercard (`POST`/`PUT /api/attendance/mastercards`) hanya divalidasi secara lokal (format dan keunikan di database aplikasi) dan dapat berjalan offline/mandiri tanpa kartu khusus MiSchool. Set ke `true` jika ingin memvalidasi nomor RFID terhadap whitelist API eksternal pada `RFID_EXTERNAL_VALIDATION_URL`.
 
 ---
 
@@ -87,7 +93,7 @@ Jalankan seluruh unit dan feature test dengan perintah:
 ```bash
 php artisan test
 ```
-*(Saat ini folder `tests/` hanya berisi test bawaan Laravel di `tests/Unit/ExampleTest.php` dan `tests/Feature/ExampleTest.php`.)*
+*(Mencakup unit test dan feature test di `tests/Unit/` serta `tests/Feature/`.)*
 
 ---
 
@@ -130,7 +136,7 @@ app/
 ├── Imports/          # Import Excel karyawan (EmployeeImport) & siswa kelas (ClassroomStudentImport)
 ├── Models/           # 20 model Eloquent berbasis UUID & SoftDeletes
 ├── Providers/        # AppServiceProvider (binding Interface -> Repository & locale 'id')
-├── Rules/            # Custom validation rule (ValidRfidNumber -> API eksternal)
+├── Rules/            # Custom validation rule (ValidRfidNumber -> API eksternal, opsional via env)
 ├── Services/         # Layer logika bisnis per domain
 └── Traits/           # Trait relasi model, trait resource, PaginationTrait, UploadTrait
 bootstrap/
