@@ -12,16 +12,17 @@ class StudentClassroomInfoResource extends JsonResource
         $student = $this->resource['student'];
         $classroom = $this->resource['classroom'];
         $classmates = $this->resource['classmates'];
+        $homeroomTeacher = $classroom->homeroomTeacher;
 
         return [
             'classroom' => [
                 'id' => $classroom->id,
                 'name' => $classroom->name,
                 'school_year' => $classroom->schoolYear->name ?? null,
-                'homeroom_teacher' => $classroom->HomeroomTeacher ? [
-                    'id' => $classroom->HomeroomTeacher->id,
-                    'name' => $classroom->HomeroomTeacher->user->name ?? null,
-                    'image' => $classroom->HomeroomTeacher->image ? asset('storage/' . $classroom->HomeroomTeacher->image) : null,
+                'homeroom_teacher' => $homeroomTeacher ? [
+                    'id' => $homeroomTeacher->id,
+                    'name' => $homeroomTeacher->user->name ?? null,
+                    'image' => $homeroomTeacher->image ? asset('storage/' . $homeroomTeacher->image) : null,
                 ] : null,
                 'total_students' => $classroom->classroom_students_count ?? 0,
             ],

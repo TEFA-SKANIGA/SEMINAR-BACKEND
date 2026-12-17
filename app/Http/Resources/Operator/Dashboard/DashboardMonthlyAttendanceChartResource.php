@@ -11,7 +11,7 @@ class DashboardMonthlyAttendanceChartResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
-            'month' => Carbon::create()->month($this['month'])->format('F'),
+            'month' => Carbon::createFromDate(null, (int) $this['month'], 1)->format('F'),
             'attendance_percentage' => $this['percentage'],
         ];
     }

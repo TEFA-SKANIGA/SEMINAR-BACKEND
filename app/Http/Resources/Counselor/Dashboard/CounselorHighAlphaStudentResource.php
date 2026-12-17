@@ -20,8 +20,8 @@ class CounselorHighAlphaStudentResource extends JsonResource
         }
 
         return [
-            'id' => $student->id,
-            'name' => $student->user->name ?? 'Unknown',
+            'id' => $student?->id,
+            'name' => $student?->user?->name ?? 'Unknown',
             'classroom' => $classroom ? $classroom->name : 'No Class',
             'status' => 'Alpha',
             'total_alpha' => $this->total_alpha,
