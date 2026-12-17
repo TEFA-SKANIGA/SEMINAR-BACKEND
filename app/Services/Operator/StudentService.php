@@ -12,6 +12,7 @@ use App\Enums\UploadDiskEnum;
 use App\Enums\GenderEnum;
 use App\Models\Student;
 use App\Traits\UploadTrait;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Illuminate\Http\Request;
@@ -41,23 +42,25 @@ class StudentService
             $data['image'] = ($data['gender'] === GenderEnum::MALE->value) ? 'default_image/student-boy.png' : 'default_image/student-girl.png';
         }
 
-        $userData = [
-            'id' => (string) Str::uuid(),
-            'name' => $data['name'],
-            'slug' => Str::slug($data['name']),
-            'email' => $data['email'],
-            'password' => Hash::make($data['nisn']),
-        ];
+        return DB::transaction(function () use ($data) {
+            $userData = [
+                'id' => (string) Str::uuid(),
+                'name' => $data['name'],
+                'slug' => Str::slug($data['name']),
+                'email' => $data['email'],
+                'password' => Hash::make($data['nisn']),
+            ];
 
-        $user = $this->userRepository->store($userData);
-        $user->assignRole(RoleEnum::STUDENT->value);
+            $user = $this->userRepository->store($userData);
+            $user->assignRole(RoleEnum::STUDENT->value);
 
-        $studentData = collect($data)->except(['name', 'email'])->toArray();
-        $studentData['id'] = (string) Str::uuid();
-        $studentData['user_id'] = $user->id;
+            $studentData = collect($data)->except(['name', 'email'])->toArray();
+            $studentData['id'] = (string) Str::uuid();
+            $studentData['user_id'] = $user->id;
 
-        $student = $this->studentRepository->store($studentData);
-        return $this->studentRepository->show($student->id);
+            $student = $this->studentRepository->store($studentData);
+            return $this->studentRepository->show($student->id);
+        });
     }
 
     public function update(string $id, UpdateStudentRequest $request): Student
@@ -65,41 +68,45 @@ class StudentService
         $student = $this->studentRepository->show($id);
         $data = $request->validated();
 
-        $userData = [
-            'name' => $data['name'],
-            'slug' => Str::slug($data['name']),
-            'email' => $data['email'],
-        ];
+        return DB::transaction(function () use ($id, $request, $student, $data) { 
+            $userData = [
+                'name' => $data['name'],
+                'slug' => Str::slug($data['name']),
+                'email' => $data['email'],
+            ];
 
-        if (isset($data['nisn']) && $data['nisn'] !== $student->nisn) {
-            $userData['password'] = Hash::make($data['nisn']);
-        }
+            if (isset($data['nisn']) && $data['nisn'] !== $student->nisn) {
+                $userData['password'] = Hash::make($data['nisn']);
+            }
 
-        $this->userRepository->update($student->user_id, $userData);
+            $this->userRepository->update($student->user_id, $userData);
 
-        $studentData = collect($data)->except(['name', 'email', 'role'])->toArray();
+            $studentData = collect($data)->except(['name', 'email', 'role'])->toArray();
 
-        if ($request->hasFile('image') && $request->file('image')->isValid()) {
-            $studentData['image'] = $this->handleUpload($student->image, $request->file('image'));
-        }
+            if ($request->hasFile('image') && $request->file('image')->isValid()) {
+                $studentData['image'] = $this->handleUpload($student->image, $request->file('image'));
+            }
 
-        $this->studentRepository->update($student->id, $studentData);
+            $this->studentRepository->update($student->id, $studentData);
 
-        return $this->studentRepository->show($id);
+            return $this->studentRepository->show($id);
+        });
     }
 
     public function delete(string $id): bool
     {
         $student = $this->studentRepository->show($id);
 
-        if ($student->image) {
-            $this->remove($student->image);
-        }
+        return DB::transaction(function () use ($student) {
+            if ($student->image) {
+                $this->remove($student->image);
+            }
 
-        $this->studentRepository->delete($student->id);
-        $this->userRepository->delete($student->user_id);
+            $this->studentRepository->delete($student->id);
+            $this->userRepository->delete($student->user_id);
 
-        return true;
+            return true;
+        });
     }
 
     public function show(string $id): Student

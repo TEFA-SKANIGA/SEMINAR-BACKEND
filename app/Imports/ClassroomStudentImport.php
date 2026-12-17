@@ -9,6 +9,7 @@ use App\Models\ClassroomStudents;
 use App\Models\Religion;
 use App\Models\Student;
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -18,6 +19,7 @@ use Maatwebsite\Excel\Concerns\WithHeadingRow;
 use Maatwebsite\Excel\Concerns\WithValidation;
 use Maatwebsite\Excel\Concerns\SkipsOnFailure;
 use Maatwebsite\Excel\Validators\Failure;
+use PhpOffice\PhpSpreadsheet\Shared\Date;
 
 class ClassroomStudentImport implements ToCollection, WithHeadingRow, WithValidation, SkipsOnFailure
 {
@@ -116,6 +118,15 @@ class ClassroomStudentImport implements ToCollection, WithHeadingRow, WithValida
         ];
     }
 
+    public function prepareForValidation($data, $index)
+    {
+        $data['tanggal_lahir'] = $this->normalizeDate($data['tanggal_lahir'] ?? null);
+        $data['nomor_kk'] = $this->nullableString($data['nomor_kk'] ?? null);
+        $data['nomor_akta'] = $this->nullableString($data['nomor_akta'] ?? null);
+
+        return $data;
+    }
+
     public function collection(Collection $rows): void
     {
         foreach ($rows as $index => $row) {
@@ -187,10 +198,10 @@ class ClassroomStudentImport implements ToCollection, WithHeadingRow, WithValida
                     'gender' => $gender,
                     'image' => ($gender === GenderEnum::MALE->value) ? 'default_image/student-boy.png' : 'default_image/student-girl.png',
                     'birth_place' => trim($row['tempat_lahir']),
-                    'birth_date' => \Carbon\Carbon::parse($row['tanggal_lahir'])->format('Y-m-d'),
+                    'birth_date' => Carbon::parse($this->normalizeDate($row['tanggal_lahir']))->format('Y-m-d'),
                     'address' => trim($row['alamat']),
-                    'number_kk' => trim($row['nomor_kk']),
-                    'number_akta' => trim($row['nomor_akta']),
+                    'number_kk' => $this->nullableString($row['nomor_kk'] ?? null),
+                    'number_akta' => $this->nullableString($row['nomor_akta'] ?? null),
                     'order_child' => !empty($row['anak_ke']) ? (int) $row['anak_ke'] : null,
                     'count_siblings' => !empty($row['jumlah_saudara']) ? (int) $row['jumlah_saudara'] : null,
                     'status' => StudentStatusEnum::ACTIVE->value,
@@ -207,5 +218,21 @@ class ClassroomStudentImport implements ToCollection, WithHeadingRow, WithValida
                 $this->importedCount++;
             });
         }
+    }
+
+    private function normalizeDate(mixed $value): mixed
+    {
+        if (is_numeric($value)) {
+            return Date::excelToDateTimeObject((float) $value)->format('Y-m-d');
+        }
+
+        return $value;
+    }
+    
+    private function nullableString(mixed $value): ?string
+    {
+        $value = trim((string) ($value ?? ''));
+    
+        return $value === '' ? null : $value;
     }
 }

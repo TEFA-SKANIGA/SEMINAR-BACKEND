@@ -40,6 +40,7 @@ class StoreClassroomRequest extends ApiRequest
                     ));
 
                     $exists = DB::table('classrooms')
+                        ->whereNull('deleted_at')
                         ->where('slug', $slug)
                         ->where('major_id', $this->major_id)
                         ->where('level_class_id', $this->level_class_id)
