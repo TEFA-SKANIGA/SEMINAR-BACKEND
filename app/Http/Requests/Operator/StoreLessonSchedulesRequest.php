@@ -3,7 +3,10 @@
 namespace App\Http\Requests\Operator;
 
 use App\Enums\DayEnum;
+use App\Enums\RoleEnum;
 use App\Http\Requests\ApiRequest;
+use App\Models\Employee;
+use Illuminate\Validation\Rule;
 
 class StoreLessonSchedulesRequest extends ApiRequest
 {
@@ -18,8 +21,22 @@ class StoreLessonSchedulesRequest extends ApiRequest
             'classroom_id' => 'required|exists:classrooms,id',
             'day' => 'required|in:' . implode(',', DayEnum::values()),
             'subject_id' => 'required|exists:subjects,id',
-            'teacher_id' => 'required|exists:employees,id',
-            'lesson_hour_id' => 'required|exists:lesson_hours,id',
+            'teacher_id' => [
+                'required',
+                'exists:employees,id',
+                function ($attribute, $value, $fail) {
+                    if (!Employee::find($value)?->user?->hasRole(RoleEnum::TEACHER->value)) {
+                        $fail('Pegawai yang dipilih bukan guru.');
+                    }
+                },
+            ],
+            'lesson_hour_id' => [
+                'required',
+                Rule::exists('lesson_hours', 'id')
+                    ->whereNull('deleted_at')
+                    ->where('is_lesson', 1)
+                    ->where('day', $this->input('day')),
+            ],
         ];
     }
 

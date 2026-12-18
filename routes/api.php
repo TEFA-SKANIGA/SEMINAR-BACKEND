@@ -23,7 +23,6 @@ use App\Http\Controllers\Api\Operator\OperatorDashboardController;
 use App\Http\Controllers\Api\Student\StudentsController;
 use App\Http\Controllers\Api\Student\StudentDashboardController;
 use App\Http\Controllers\Api\Teacher\TeachersController;
-// use App\Http\Controllers\Api\Teacher\TeacherDashboardController;
 use App\Http\Controllers\Api\Counselor\CounselorsController;
 use App\Http\Controllers\Api\Counselor\CounselorDashboardController;
 use App\Http\Controllers\Api\Homeroom_teacher\HomeroomTeachersController;

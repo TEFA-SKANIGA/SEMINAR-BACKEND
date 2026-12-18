@@ -66,14 +66,4 @@ class ClassroomService
     {
         $this->classroomRepository->graduateClass($classroomId);
     }
-
-    public function getWithSchedules()
-    {
-        return $this->classroomRepository->getWithSchedules();
-    }
-
-    public function getWithSchedulesById(string $id)
-    {
-        return $this->classroomRepository->getWithSchedulesById($id);
-    }
 }

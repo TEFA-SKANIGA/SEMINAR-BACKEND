@@ -132,26 +132,4 @@ class ClassroomRepository extends BaseRepository implements ClassroomInterface
                 ->update(['status' => StudentStatusEnum::GRADUATED->value]);
         }
     }
-
-    public function getWithSchedules(): Collection
-    {
-        return $this->baseQuery()
-            ->with([
-                'lessonSchedules.lessonHour',
-                'lessonSchedules.subject',
-                'lessonSchedules.teacher.user',
-            ])
-            ->get();
-    }
-
-    public function getWithSchedulesById(string $id): Classroom
-    {
-        return $this->baseQuery()
-            ->with([
-                'lessonSchedules.lessonHour',
-                'lessonSchedules.subject',
-                'lessonSchedules.teacher.user',
-            ])
-            ->findOrFail($id);
-    }
 }
