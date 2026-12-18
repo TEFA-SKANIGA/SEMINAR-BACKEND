@@ -4,7 +4,6 @@ namespace Tests\Unit\Bugs;
 
 use App\Contracts\Repositories\AttendanceRepository;
 use App\Contracts\Repositories\Operator\AttendanceRuleRepository;
-use App\Contracts\Repositories\Operator\LessonScheduleRepository;
 use App\Contracts\Repositories\Operator\RfidRepository;
 use App\Enums\AttendanceStatusEnum;
 use App\Enums\StudentStatusEnum;
@@ -124,9 +123,7 @@ class RfidBulkUploadBugTest extends TestCase
                 && $data['status'] === AttendanceStatusEnum::ALPHA->value)
             ->andReturn(new Attendance());
 
-        $lessonScheduleRepo = Mockery::mock(LessonScheduleRepository::class);
-
-        $service = new RfidTapService($rfidRepo, $attendanceRepo, $ruleRepo, $lessonScheduleRepo);
+        $service = new RfidTapService($rfidRepo, $attendanceRepo, $ruleRepo);
         $result = $service->processBulkUpload([
             ['rfid' => '0000000001', 'time' => '07:30:00'],
             ['rfid' => '0000000002', 'time' => '15:30:00'],
@@ -176,9 +173,7 @@ class RfidBulkUploadBugTest extends TestCase
             ->andReturn(null);
         $attendanceRepo->shouldReceive('store')->once()->andReturn(new Attendance());
 
-        $lessonScheduleRepo = Mockery::mock(LessonScheduleRepository::class);
-
-        $service = new RfidTapService($rfidRepo, $attendanceRepo, $ruleRepo, $lessonScheduleRepo);
+        $service = new RfidTapService($rfidRepo, $attendanceRepo, $ruleRepo);
         $result = $service->processBulkUpload([
             ['rfid' => '0000000001', 'time' => '07:05:00'], // skipped: duplicate check-in
             ['rfid' => '9999999999', 'time' => '07:05:00'], // skipped: rfid not found
@@ -245,9 +240,7 @@ class RfidBulkUploadBugTest extends TestCase
             ->with('att-unlocked', ['checkout_time' => '15:10:00'])
             ->andReturn(true);
 
-        $lessonScheduleRepo = Mockery::mock(LessonScheduleRepository::class);
-
-        $service = new RfidTapService($rfidRepo, $attendanceRepo, $ruleRepo, $lessonScheduleRepo);
+        $service = new RfidTapService($rfidRepo, $attendanceRepo, $ruleRepo);
         $result = $service->processBulkUpload([
             ['rfid' => '0000000001', 'time' => '15:10:00'],
             ['rfid' => '0000000002', 'time' => '15:10:00'],

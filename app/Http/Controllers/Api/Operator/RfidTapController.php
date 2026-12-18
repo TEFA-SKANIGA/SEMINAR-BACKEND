@@ -2,15 +2,12 @@
 
 namespace App\Http\Controllers\Api\Operator;
 
-use App\Enums\TapStatusEnum;
 use App\Http\Controllers\Controller;
 use App\Services\Operator\RfidTapService;
 use App\Helpers\ResponseHelper;
 use App\Http\Requests\Operator\LogStudentTapRequest;
-use App\Http\Requests\Operator\TapRfidRequest;
 use App\Http\Resources\Operator\LogStudentTapResource;
 use App\Http\Resources\Operator\RfidTapHistoryResource;
-use App\Http\Resources\Operator\TapResultResource;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -26,17 +23,6 @@ class RfidTapController extends Controller
     public function __construct(RfidTapService $rfidTapService)
     {
         $this->rfidTapService = $rfidTapService;
-    }
-
-    public function tap(TapRfidRequest $request)
-    {
-        try {
-            $result = $this->rfidTapService->processTap($request);
-            $status = ($result['status'] ?? 'invalid') === TapStatusEnum::VALID->value ? 200 : 400;
-            return ResponseHelper::success(new TapResultResource($result), $result['message'] ?? 'OK', $status);
-        } catch (\Throwable $th) {
-            return ResponseHelper::error($th->getMessage(), $th->getCode() ?: 400);
-        }
     }
 
     /**
