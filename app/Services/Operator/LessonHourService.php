@@ -129,60 +129,9 @@ class LessonHourService
         }
     }
 
-    private function calculateOrderBasedOnTime(
-        string $day,
-        bool $isLesson,
-        string $startTime,
-    ): array {
-        $allHours = $this->lessonHourRepository->getByDay($day);
-
-        $sameTypeHours = $allHours
-            ->where("is_lesson", $isLesson)
-            ->sortBy("start");
-
-        $position = 1;
-        $needsReorder = false;
-
-        foreach ($sameTypeHours as $hour) {
-            if (strtotime($startTime) < strtotime($hour->start)) {
-                $needsReorder = true;
-                break;
-            }
-            $position++;
-        }
-
-        return [
-            "order" => $position,
-            "needs_reorder" => $needsReorder,
-        ];
-    }
-
     private function generateName(bool $isLesson, int $order): string
     {
         return $isLesson ? "Jam ke - {$order}" : "Istirahat - {$order}";
-    }
-
-    private function reorderAfterInsert(
-        string $day,
-        bool $isLesson,
-        int $insertPosition,
-    ): void {
-        $allHours = $this->lessonHourRepository
-            ->getByDay($day)
-            ->where("is_lesson", $isLesson)
-            ->sortBy("start");
-
-        $currentOrder = 1;
-        foreach ($allHours as $hour) {
-            if ($hour->order >= $insertPosition) {
-                $newName = $this->generateName($isLesson, $currentOrder);
-                $this->lessonHourRepository->update($hour->id, [
-                    "order" => $currentOrder,
-                    "name" => $newName,
-                ]);
-            }
-            $currentOrder++;
-        }
     }
 
     private function reorderAndRenameByDayAndType(

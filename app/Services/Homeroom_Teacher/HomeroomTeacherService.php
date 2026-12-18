@@ -114,57 +114,6 @@ class HomeroomTeacherService
         ];
     }
 
-    public function getWeeklyStatistics(
-        User $teacher,
-        string $startDate,
-        string $endDate,
-    ): array {
-        $classroom = $this->requireClassroom($teacher);
-
-        $start = Carbon::parse($startDate);
-        $end = Carbon::parse($endDate);
-
-        $daily = [];
-
-        while ($start->lte($end)) {
-            $date = $start->format("Y-m-d");
-
-            // Use RFID attendance for weekly statistics (consistent with daily summary)
-            $attendances = $this->attendanceRepository
-                ->getByClassroomAndDate($classroom["id"], $date)
-                ->where("attendance_type", "rfid");
-
-            $count = $this->countAttendance(
-                $classroom["id"],
-                $date,
-                $attendances,
-            );
-
-            $daily[] = [
-                "date" => $date,
-                "day_name" => $start->translatedFormat("l"),
-                "day_short" => $start->translatedFormat("D"),
-                "total_students" => $classroom["total_students"],
-                "hadir" => $count["present"] + $count["late"],
-                "izin" => $count["permission"],
-                "alpha" => $count["alpha"],
-                "telat" => $count["late"],
-                "sakit" => $count["sick"],
-            ];
-
-            $start->addDay();
-        }
-
-        return [
-            "classroom" => [
-                "id" => $classroom["id"],
-                "name" => $classroom["name"],
-                "total_students" => $classroom["total_students"],
-            ],
-            "daily_data" => $daily,
-        ];
-    }
-
     public function getDailyAttendance(User $teacher, Request $request)
     {
         $classroom = $this->requireClassroom($teacher);

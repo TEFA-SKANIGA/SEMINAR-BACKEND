@@ -342,21 +342,6 @@ class TeacherService
         return $targetDate->format('Y-m-d');
     }
 
-    public function validateDate(?string $date, bool $required = true): string
-    {
-        if ($required && !$date) {
-            throw new \Exception('Tanggal wajib diisi', 400);
-        }
-
-        $date = $date ?? now()->format('Y-m-d');
-
-        if (!Carbon::hasFormat($date, 'Y-m-d')) {
-            throw new \Exception('Format tanggal tidak valid. Gunakan format Y-m-d', 400);
-        }
-
-        return $date;
-    }
-
     private function getClassroomSummary(string $classroomId, string $date): array
     {
         $attendances = $this->attendanceRepository->getByClassroomAndDate($classroomId, $date);
@@ -369,16 +354,5 @@ class TeacherService
             'sakit' => $attendances->where('status', AttendanceStatusEnum::SICK->value)->count(),
             'alpha' => $attendances->where('status', AttendanceStatusEnum::ALPHA->value)->count(),
         ];
-    }
-
-    public function validateScheduleConflict(string $teacherId, string $classroomId, string $day, string $lessonHourId, ?string $excludeId = null): void
-    {
-        if ($this->lessonScheduleRepository->checkTeacherConflict($teacherId, $day, $lessonHourId, $excludeId)) {
-            throw new \Exception('Guru sudah mengajar di kelas lain pada jam yang sama', 422);
-        }
-
-        if ($this->lessonScheduleRepository->checkClassroomConflict($classroomId, $day, $lessonHourId, $excludeId)) {
-            throw new \Exception('Kelas sudah digunakan oleh guru lain pada jam yang sama', 422);
-        }
     }
 }
