@@ -66,8 +66,7 @@ class EmployeeRepository extends BaseRepository implements EmployeeInterface
                 $query->where(function ($q) use ($search) {
                     $q->whereHas(
                         'user',
-                        fn($u) =>
-                        $u->where('name', 'LIKE', "%{$search}%")
+                        fn ($u) => $u->where('name', 'LIKE', "%{$search}%")
                     )
                         ->orWhere('nip', 'LIKE', "%{$search}%");
                 });
@@ -76,8 +75,7 @@ class EmployeeRepository extends BaseRepository implements EmployeeInterface
                 $roles = explode(',', $request->role);
                 $query->whereHas(
                     'user.roles',
-                    fn($q) =>
-                    $q->whereIn('name', $roles)
+                    fn ($q) => $q->whereIn('name', $roles)
                 );
             })
             ->latest()
@@ -91,10 +89,6 @@ class EmployeeRepository extends BaseRepository implements EmployeeInterface
 
     /**
      * Update employee image
-     *
-     * @param string $employeeId
-     * @param string $imagePath
-     * @return bool
      */
     public function updateImage(string $employeeId, string $imagePath): bool
     {

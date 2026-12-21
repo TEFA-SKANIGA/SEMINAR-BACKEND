@@ -20,7 +20,7 @@ class UpdateMastercardRequest extends ApiRequest
                 'required',
                 'digits:10',
                 Rule::unique('mastercards', 'rfid')->ignore($this->route('mastercard'))->whereNull('deleted_at'),
-                new ValidRfidNumber(),
+                new ValidRfidNumber,
             ],
         ];
     }

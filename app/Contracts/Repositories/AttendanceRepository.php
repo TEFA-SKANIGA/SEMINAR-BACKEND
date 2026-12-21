@@ -3,8 +3,8 @@
 namespace App\Contracts\Repositories;
 
 use App\Contracts\Interfaces\AttendanceInterface;
-use App\Enums\AttendanceStatusEnum;
 use App\Enums\AttendanceProofEnum;
+use App\Enums\AttendanceStatusEnum;
 use App\Enums\StudentStatusEnum;
 use App\Models\Attendance;
 use Illuminate\Database\Eloquent\Collection;
@@ -59,6 +59,7 @@ class AttendanceRepository extends BaseRepository implements AttendanceInterface
 
         if ($record) {
             $record->update($data);
+
             return $record;
         }
 
@@ -80,7 +81,7 @@ class AttendanceRepository extends BaseRepository implements AttendanceInterface
 
     public function search($request): Collection
     {
-        return $this->model->where('name', 'LIKE', '%' . $request->search . '%')->get();
+        return $this->model->where('name', 'LIKE', '%'.$request->search.'%')->get();
     }
 
     public function getByDate(string $date): Collection
@@ -91,7 +92,7 @@ class AttendanceRepository extends BaseRepository implements AttendanceInterface
             ->get();
     }
 
-    //Student
+    // Student
     public function getStudentHistory(string $studentId, int $perPage = 10): LengthAwarePaginator
     {
         $priority = [
@@ -131,11 +132,11 @@ class AttendanceRepository extends BaseRepository implements AttendanceInterface
             ->where('student_id', $studentId)
             ->where('attendance_type', 'rfid')
             ->final()
-            ->selectRaw("
+            ->selectRaw('
                 SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) as hadir,
                 SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) as telat,
                 SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) as alpha
-            ", [
+            ', [
                 AttendanceStatusEnum::PRESENT->value,
                 AttendanceStatusEnum::LATE->value,
                 AttendanceStatusEnum::ALPHA->value,
@@ -177,9 +178,9 @@ class AttendanceRepository extends BaseRepository implements AttendanceInterface
         })->values()->toArray();
     }
 
-    //Student close
+    // Student close
 
-    //Teacher
+    // Teacher
     public function getByScheduleAndDate(string $lessonScheduleId, string $date): Collection
     {
         return $this->model
@@ -205,7 +206,7 @@ class AttendanceRepository extends BaseRepository implements AttendanceInterface
             ->get();
     }
 
-    public function getDailyInitialAttendances(string $date, string $classroomId = null): Collection
+    public function getDailyInitialAttendances(string $date, ?string $classroomId = null): Collection
     {
         $query = $this->model
             ->whereDate('date', $date)
@@ -245,19 +246,27 @@ class AttendanceRepository extends BaseRepository implements AttendanceInterface
             'is_locked' => true,
             'overridden_by_permission_id' => $permissionId,
             'is_final' => true,
-            'proof' => AttendanceProofEnum::PERMISSION->value
+            'proof' => AttendanceProofEnum::PERMISSION->value,
         ];
 
-        if ($lessonScheduleId) $data['lesson_schedule_id'] = $lessonScheduleId;
-        if ($subjectId) $data['subject_id'] = $subjectId;
-        if ($teacherId) $data['teacher_id'] = $teacherId;
-        if ($classroomStudentId) $data['classroom_student_id'] = $classroomStudentId;
+        if ($lessonScheduleId) {
+            $data['lesson_schedule_id'] = $lessonScheduleId;
+        }
+        if ($subjectId) {
+            $data['subject_id'] = $subjectId;
+        }
+        if ($teacherId) {
+            $data['teacher_id'] = $teacherId;
+        }
+        if ($classroomStudentId) {
+            $data['classroom_student_id'] = $classroomStudentId;
+        }
 
         return $this->model->updateOrCreate(
             [
                 'student_id' => $studentId,
                 'date' => $date,
-                'lesson_order' => $lessonOrder
+                'lesson_order' => $lessonOrder,
             ],
             $data
         );
@@ -284,7 +293,7 @@ class AttendanceRepository extends BaseRepository implements AttendanceInterface
             ->first();
     }
 
-    //Teacher Close
+    // Teacher Close
 
     // Counselor
     public function countTotalStatusToday(string $date): array
@@ -293,18 +302,18 @@ class AttendanceRepository extends BaseRepository implements AttendanceInterface
             ->whereDate('date', $date)
             ->where('attendance_type', 'rfid')
             ->final()
-            ->selectRaw("
+            ->selectRaw('
                 COUNT(DISTINCT CASE WHEN status = ? THEN student_id END) as hadir,
                 COUNT(DISTINCT CASE WHEN status = ? THEN student_id END) as telat,
                 COUNT(DISTINCT CASE WHEN status = ? THEN student_id END) as izin, 
                 COUNT(DISTINCT CASE WHEN status = ? THEN student_id END) as sakit,
                 COUNT(DISTINCT CASE WHEN status = ? THEN student_id END) as alpha
-            ", [
+            ', [
                 AttendanceStatusEnum::PRESENT->value,
                 AttendanceStatusEnum::LATE->value,
                 AttendanceStatusEnum::LEAVE->value,
                 AttendanceStatusEnum::SICK->value,
-                AttendanceStatusEnum::ALPHA->value
+                AttendanceStatusEnum::ALPHA->value,
             ])
             ->first()
             ->toArray();
@@ -326,24 +335,24 @@ class AttendanceRepository extends BaseRepository implements AttendanceInterface
             }])
             ->get();
     }
-    
+
     public function countTotalStatusGlobal(): array
     {
         $data = $this->model->query()
             ->where('attendance_type', 'rfid')
             ->final()
-            ->selectRaw("
+            ->selectRaw('
                 COUNT(CASE WHEN status = ? THEN 1 END) as hadir,
                 COUNT(CASE WHEN status = ? THEN 1 END) as terlambat,
                 COUNT(CASE WHEN status IN (?, ?) THEN 1 END) as izin,
                 COUNT(CASE WHEN status = ? THEN 1 END) as alpha,
                 COUNT(*) as total
-            ", [
+            ', [
                 AttendanceStatusEnum::PRESENT->value,
                 AttendanceStatusEnum::LATE->value,
                 AttendanceStatusEnum::LEAVE->value,
                 AttendanceStatusEnum::SICK->value,
-                AttendanceStatusEnum::ALPHA->value
+                AttendanceStatusEnum::ALPHA->value,
             ])
             ->first();
 
@@ -352,7 +361,7 @@ class AttendanceRepository extends BaseRepository implements AttendanceInterface
             'terlambat' => 0,
             'izin' => 0,
             'alpha' => 0,
-            'total' => 0
+            'total' => 0,
         ];
     }
 
@@ -364,11 +373,11 @@ class AttendanceRepository extends BaseRepository implements AttendanceInterface
             ->where('attendance_type', 'rfid')
             ->final()
             ->select('student_id')
-            ->selectRaw("SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) as hadir", [AttendanceStatusEnum::PRESENT->value])
-            ->selectRaw("SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) as telat", [AttendanceStatusEnum::LATE->value])
-            ->selectRaw("SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) as izin", [AttendanceStatusEnum::LEAVE->value])
-            ->selectRaw("SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) as sakit", [AttendanceStatusEnum::SICK->value])
-            ->selectRaw("SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) as alpha", [AttendanceStatusEnum::ALPHA->value])
+            ->selectRaw('SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) as hadir', [AttendanceStatusEnum::PRESENT->value])
+            ->selectRaw('SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) as telat', [AttendanceStatusEnum::LATE->value])
+            ->selectRaw('SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) as izin', [AttendanceStatusEnum::LEAVE->value])
+            ->selectRaw('SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) as sakit', [AttendanceStatusEnum::SICK->value])
+            ->selectRaw('SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) as alpha', [AttendanceStatusEnum::ALPHA->value])
             ->groupBy('student_id')
             ->get();
     }
@@ -392,7 +401,7 @@ class AttendanceRepository extends BaseRepository implements AttendanceInterface
                 AttendanceStatusEnum::LATE->value,
                 AttendanceStatusEnum::LEAVE->value,
                 AttendanceStatusEnum::SICK->value,
-                AttendanceStatusEnum::ALPHA->value
+                AttendanceStatusEnum::ALPHA->value,
             ])
             ->groupByRaw($month)
             ->get()
@@ -461,8 +470,8 @@ class AttendanceRepository extends BaseRepository implements AttendanceInterface
 
         if ($search) {
             $query->where(function ($q) use ($search) {
-                $q->where('users.name', 'like', '%' . $search . '%')
-                  ->orWhere('classrooms.name', 'like', '%' . $search . '%');
+                $q->where('users.name', 'like', '%'.$search.'%')
+                    ->orWhere('classrooms.name', 'like', '%'.$search.'%');
             });
         }
 
@@ -531,7 +540,7 @@ class AttendanceRepository extends BaseRepository implements AttendanceInterface
             ->get();
     }
 
-    //Operator Close
+    // Operator Close
 
     // Helper
     private function inClassroom($query, string $classroomId)

@@ -2,11 +2,11 @@
 
 namespace App\Http\Requests\Operator;
 
-use Illuminate\Validation\Rule;
-use App\Enums\SchoolTypeEnum;
 use App\Enums\AccreditationEnum;
+use App\Enums\SchoolTypeEnum;
 use App\Http\Requests\ApiRequest;
 use App\Models\School;
+use Illuminate\Validation\Rule;
 
 class UpdateSchoolRequest extends ApiRequest
 {

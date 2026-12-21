@@ -19,13 +19,13 @@ class StoreLessonSchedulesRequest extends ApiRequest
     {
         return [
             'classroom_id' => 'required|exists:classrooms,id',
-            'day' => 'required|in:' . implode(',', DayEnum::values()),
+            'day' => 'required|in:'.implode(',', DayEnum::values()),
             'subject_id' => 'required|exists:subjects,id',
             'teacher_id' => [
                 'required',
                 'exists:employees,id',
                 function ($attribute, $value, $fail) {
-                    if (!Employee::find($value)?->user?->hasRole(RoleEnum::TEACHER->value)) {
+                    if (! Employee::find($value)?->user?->hasRole(RoleEnum::TEACHER->value)) {
                         $fail('Pegawai yang dipilih bukan guru.');
                     }
                 },
@@ -55,7 +55,7 @@ class StoreLessonSchedulesRequest extends ApiRequest
             'lesson_hour_id.exists' => 'Jam pelajaran tidak ditemukan.',
         ];
     }
-    
+
     public function attributes(): array
     {
         return [

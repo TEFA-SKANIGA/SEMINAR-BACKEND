@@ -30,7 +30,7 @@ class UserResource extends JsonResource
     {
         $imagePath = $user->employee?->image ?? $user->student?->image ?? null;
 
-        if (!$imagePath) {
+        if (! $imagePath) {
 
             return $this->resolveImageUrl(null);
         }
@@ -42,7 +42,7 @@ class UserResource extends JsonResource
     {
         return $roles->map(function ($role) {
             $roleEnum = RoleEnum::tryFrom($role->name);
-            
+
             return [
                 'id' => $role->id,
                 'value' => $role->name,

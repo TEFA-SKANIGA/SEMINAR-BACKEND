@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\Mastercard;
 use Illuminate\Database\Seeder;
 
 class MastercardSeeder extends Seeder
@@ -24,7 +25,7 @@ class MastercardSeeder extends Seeder
         ];
 
         foreach ($mastercards as $card) {
-            \App\Models\Mastercard::create($card);
+            Mastercard::create($card);
         }
     }
 }

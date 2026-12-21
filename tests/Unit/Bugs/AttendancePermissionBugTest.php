@@ -36,10 +36,10 @@ class AttendancePermissionBugTest extends TestCase
 
     private function makeCounselorUser(string $employeeId = 'emp-1'): User
     {
-        $employee = new Employee();
+        $employee = new Employee;
         $employee->id = $employeeId;
 
-        $user = new User();
+        $user = new User;
         $user->id = 'user-counselor-1';
         $user->setRelation('employee', $employee);
 
@@ -48,10 +48,10 @@ class AttendancePermissionBugTest extends TestCase
 
     private function makeStudentUser(string $studentId = 'stu-1'): User
     {
-        $student = new Student();
+        $student = new Student;
         $student->id = $studentId;
 
-        $user = new User();
+        $user = new User;
         $user->id = 'user-student-1';
         $user->setRelation('student', $student);
 
@@ -231,7 +231,7 @@ class AttendancePermissionBugTest extends TestCase
                 'tch-1',
                 'cs-1'
             )
-            ->andReturn(new Attendance());
+            ->andReturn(new Attendance);
         $attendanceRepo->shouldReceive('lockAttendance')
             ->once()
             ->with(
@@ -245,7 +245,7 @@ class AttendancePermissionBugTest extends TestCase
                 'tch-2',
                 'cs-1'
             )
-            ->andReturn(new Attendance());
+            ->andReturn(new Attendance);
 
         $service = new CounselorService($attendanceRepo, $lessonScheduleRepo, $classroomStudentsRepo);
         $service->verifyPermission(

@@ -27,10 +27,10 @@ class AttendancePermissionRepository extends BaseRepository implements Attendanc
         return $this->model->with(['student.user', 'counselor.user']);
     }
 
-    public function get(string $studentId = null): LengthAwarePaginator
+    public function get(?string $studentId = null): LengthAwarePaginator
     {
         return $this->baseQuery()
-            ->when($studentId, fn($q) => $q->where('student_id', $studentId))
+            ->when($studentId, fn ($q) => $q->where('student_id', $studentId))
             ->latest()
             ->paginate(10);
     }
@@ -61,7 +61,7 @@ class AttendancePermissionRepository extends BaseRepository implements Attendanc
     {
         return $this->model
             ->where('id', $id)
-            ->when($studentId, fn($q) => $q->where('student_id', $studentId))
+            ->when($studentId, fn ($q) => $q->where('student_id', $studentId))
             ->first();
     }
 
@@ -70,7 +70,7 @@ class AttendancePermissionRepository extends BaseRepository implements Attendanc
         return $this->show($id)->delete();
     }
 
-    public function getWithConditionalPagination(string $studentId, Request $request = null): LengthAwarePaginator
+    public function getWithConditionalPagination(string $studentId, ?Request $request = null): LengthAwarePaginator
     {
         $query = $this->baseQuery()
             ->where('student_id', $studentId)
@@ -81,11 +81,11 @@ class AttendancePermissionRepository extends BaseRepository implements Attendanc
                 $q->whereDate('end_date', '<=', $request->end_date);
             })
             ->latest();
-            
+
         return $query->paginate();
     }
 
-    public function getByStatus(string $studentId, string $status, Request $request = null): LengthAwarePaginator
+    public function getByStatus(string $studentId, string $status, ?Request $request = null): LengthAwarePaginator
     {
         return $this->baseQuery()
             ->where('student_id', $studentId)
@@ -151,11 +151,11 @@ class AttendancePermissionRepository extends BaseRepository implements Attendanc
             'counselor_id' => $counselorId,
             'verified_at' => now(),
         ]);
-    
+
         return $permission->fresh();
     }
 
-    //Student
+    // Student
     public function countApprovedByStudent(string $studentId): int
     {
         return $this->model
@@ -164,5 +164,5 @@ class AttendancePermissionRepository extends BaseRepository implements Attendanc
             ->count();
     }
 
-    //Student Close
+    // Student Close
 }

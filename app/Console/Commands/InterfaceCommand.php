@@ -29,15 +29,16 @@ class InterfaceCommand extends Command
         $name = $this->argument('name');
         $directory = app_path('Contracts/Interfaces');
 
-        if (!File::exists($directory)) {
+        if (! File::exists($directory)) {
             File::makeDirectory($directory, 0755, true);
             $this->info('Directory created successfully.');
         }
 
-        $filePath = $directory . '/' . $name . 'Interface.php';
+        $filePath = $directory.'/'.$name.'Interface.php';
 
         if (File::exists($filePath)) {
             $this->error('Interface already exists!');
+
             return;
         }
 

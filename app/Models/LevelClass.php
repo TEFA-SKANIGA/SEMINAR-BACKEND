@@ -10,12 +10,16 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class LevelClass extends Model
 {
-    use HasFactory, HasUuids, BelongsToClassroom, SoftDeletes;
+    use BelongsToClassroom, HasFactory, HasUuids, SoftDeletes;
 
     public $incrementing = false;
+
     protected $keyType = 'string';
+
     protected $primaryKey = 'id';
+
     protected $table = 'level_classes';
+
     protected $fillable = [
         'name',
         'level_order',

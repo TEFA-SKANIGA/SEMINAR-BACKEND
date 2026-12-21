@@ -1,19 +1,22 @@
 <?php
+
 namespace App\Services\Operator;
 
 use App\Contracts\Repositories\Operator\ClassroomRepository;
 use App\Contracts\Repositories\Operator\LevelClassRepository;
 use App\Contracts\Repositories\Operator\MajorRepository;
 use App\Models\Classroom;
-use Illuminate\Support\Str;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class ClassroomService
 {
     private ClassroomRepository $classroomRepository;
+
     private MajorRepository $majorRepository;
+
     private LevelClassRepository $levelClassRepository;
 
     public function __construct(ClassroomRepository $classroomRepository, MajorRepository $majorRepository, LevelClassRepository $levelClassRepository)
@@ -29,7 +32,7 @@ class ClassroomService
             $major = $this->majorRepository->show($data['major_id']);
             $levelClass = $this->levelClassRepository->show($data['level_class_id']);
 
-            $number = trim($data['name']); 
+            $number = trim($data['name']);
             $data['name'] = sprintf('%s %s %s', strtoupper($levelClass->name), strtoupper($major->code), $number);
             $data['slug'] = strtoupper(sprintf('%s-%s-%s', $levelClass->name, $major->code, $number));
             $data['id'] = (string) Str::uuid();
@@ -42,7 +45,7 @@ class ClassroomService
     {
         return DB::transaction(function () use ($id, $data) {
             return $this->classroomRepository->update($id, [
-                'homeroom_teacher_id' => $data['homeroom_teacher_id'] ?? null
+                'homeroom_teacher_id' => $data['homeroom_teacher_id'] ?? null,
             ]);
         });
     }

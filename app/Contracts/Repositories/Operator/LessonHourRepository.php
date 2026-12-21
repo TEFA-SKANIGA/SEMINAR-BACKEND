@@ -1,11 +1,12 @@
 <?php
+
 namespace App\Contracts\Repositories\Operator;
 
 use App\Contracts\Interfaces\Operator\LessonHourInterface;
 use App\Contracts\Repositories\BaseRepository;
 use App\Enums\DayEnum;
 use App\Models\LessonHour;
-use Illuminate\Support\Facades\DB;
+use App\Models\LessonSchedule;
 
 class LessonHourRepository extends BaseRepository implements LessonHourInterface
 {
@@ -19,12 +20,12 @@ class LessonHourRepository extends BaseRepository implements LessonHourInterface
         return $this->model->query()
             ->get()
             ->sortBy([
-                    ['day', 'asc', fn ($a, $b) => array_search($a->day, DayEnum::values()) <=> array_search($b->day, DayEnum::values())],
-                    ['start', 'asc'],
-                ])
+                ['day', 'asc', fn ($a, $b) => array_search($a->day, DayEnum::values()) <=> array_search($b->day, DayEnum::values())],
+                ['start', 'asc'],
+            ])
             ->values();
     }
-    
+
     public function store(array $data): mixed
     {
         return $this->model->create($data);
@@ -70,7 +71,7 @@ class LessonHourRepository extends BaseRepository implements LessonHourInterface
             ->where('day', $day)
             ->where(function ($q) use ($start, $end) {
                 $q->where('start', '<', $end)
-                  ->where('end', '>', $start);
+                    ->where('end', '>', $start);
             });
 
         if ($excludeId) {
@@ -82,6 +83,6 @@ class LessonHourRepository extends BaseRepository implements LessonHourInterface
 
     public function isUsedInSchedules(string $lessonHourId): bool
     {
-        return \App\Models\LessonSchedule::where('lesson_hour_id', $lessonHourId)->exists();
+        return LessonSchedule::where('lesson_hour_id', $lessonHourId)->exists();
     }
 }

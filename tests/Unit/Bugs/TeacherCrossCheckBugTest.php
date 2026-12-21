@@ -30,10 +30,10 @@ class TeacherCrossCheckBugTest extends TestCase
 
     private function makeTeacherUser(string $employeeId = 'emp-teacher-1'): User
     {
-        $employee = new Employee();
+        $employee = new Employee;
         $employee->id = $employeeId;
 
-        $user = new User();
+        $user = new User;
         $user->id = 'user-teacher-1';
         $user->setRelation('employee', $employee);
 
@@ -56,7 +56,7 @@ class TeacherCrossCheckBugTest extends TestCase
 
         if ($lessonOrder !== null) {
             $lessonHour = new LessonHour(['order' => $lessonOrder]);
-            $lessonHour->id = 'lh-' . $lessonOrder;
+            $lessonHour->id = 'lh-'.$lessonOrder;
             $schedule->setRelation('lessonHour', $lessonHour);
         }
 
@@ -192,7 +192,7 @@ class TeacherCrossCheckBugTest extends TestCase
                     && $values['lesson_schedule_id'] === 'sched-1'
                     && $values['subject_id'] === 'subj-1';
             })
-            ->andReturn(new Attendance());
+            ->andReturn(new Attendance);
 
         $request = $this->makeCrossCheckRequest([
             'classroom_id' => 'cls-1',

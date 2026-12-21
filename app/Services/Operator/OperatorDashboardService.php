@@ -2,18 +2,22 @@
 
 namespace App\Services\Operator;
 
-use App\Contracts\Repositories\Operator\StudentRepository;
-use App\Contracts\Repositories\Operator\EmployeeRepository;
-use App\Contracts\Repositories\Operator\ClassroomRepository;
-use App\Contracts\Repositories\Operator\MajorRepository;
 use App\Contracts\Repositories\AttendanceRepository;
+use App\Contracts\Repositories\Operator\ClassroomRepository;
+use App\Contracts\Repositories\Operator\EmployeeRepository;
+use App\Contracts\Repositories\Operator\MajorRepository;
+use App\Contracts\Repositories\Operator\StudentRepository;
 
 class OperatorDashboardService
 {
     private StudentRepository $studentRepository;
+
     private EmployeeRepository $employeeRepository;
+
     private ClassroomRepository $classroomRepository;
+
     private MajorRepository $majorRepository;
+
     private AttendanceRepository $attendanceRepository;
 
     public function __construct(StudentRepository $studentRepository, EmployeeRepository $employeeRepository, ClassroomRepository $classroomRepository, MajorRepository $majorRepository, AttendanceRepository $attendanceRepository)

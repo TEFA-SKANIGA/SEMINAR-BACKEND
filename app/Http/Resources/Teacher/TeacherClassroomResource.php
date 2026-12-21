@@ -9,6 +9,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 class TeacherClassroomResource extends JsonResource
 {
     use HasEnumLabelsTrait;
+
     public function toArray($request)
     {
         $classroom = $this->classroom;

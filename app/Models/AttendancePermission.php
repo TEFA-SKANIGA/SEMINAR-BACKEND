@@ -6,19 +6,23 @@ use App\Enums\PermissionStatusEnum;
 use App\Enums\PermissionTypeEnum;
 use App\Traits\Models\BelongsToCounselor;
 use App\Traits\Models\BelongsToStudent;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Illuminate\Database\Eloquent\Concerns\HasUuids;
 
 class AttendancePermission extends Model
 {
-    use HasFactory, HasUuids, BelongsToStudent, BelongsToCounselor, SoftDeletes;
+    use BelongsToCounselor, BelongsToStudent, HasFactory, HasUuids, SoftDeletes;
 
     public $incrementing = false;
+
     protected $keyType = 'string';
+
     protected $primaryKey = 'id';
+
     protected $table = 'attendance_permissions';
+
     protected $fillable = [
         'type',
         'start_date',

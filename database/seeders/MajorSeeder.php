@@ -24,7 +24,7 @@ class MajorSeeder extends Seeder
                 ['name' => $major['name']],
                 [
                     'id' => Str::uuid(),
-                    'code' => $major['code']
+                    'code' => $major['code'],
                 ]
             );
         }

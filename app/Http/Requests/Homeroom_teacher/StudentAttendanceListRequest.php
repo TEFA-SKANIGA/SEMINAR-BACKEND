@@ -2,9 +2,9 @@
 
 namespace App\Http\Requests\Homeroom_teacher;
 
-use Illuminate\Validation\Rule;
 use App\Enums\AttendanceStatusEnum;
 use App\Http\Requests\ApiRequest;
+use Illuminate\Validation\Rule;
 
 class StudentAttendanceListRequest extends ApiRequest
 {
@@ -31,7 +31,7 @@ class StudentAttendanceListRequest extends ApiRequest
             'date.before_or_equal' => 'Tanggal tidak boleh melebihi hari ini',
             'search.string' => 'Pencarian harus berupa teks',
             'search.max' => 'Pencarian maksimal 255 karakter',
-            'status.in' => 'Status harus salah satu dari: ' . implode(', ', AttendanceStatusEnum::values()),
+            'status.in' => 'Status harus salah satu dari: '.implode(', ', AttendanceStatusEnum::values()),
             'per_page.integer' => 'Per page harus berupa angka',
             'per_page.min' => 'Per page minimal 1',
             'per_page.max' => 'Per page maksimal 100',

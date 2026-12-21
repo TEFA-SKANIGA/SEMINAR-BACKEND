@@ -20,7 +20,7 @@ class StoreMastercardRequest extends ApiRequest
                 'required',
                 'digits:10',
                 Rule::unique('mastercards', 'rfid')->whereNull('deleted_at'),
-                new ValidRfidNumber(),
+                new ValidRfidNumber,
             ],
         ];
     }

@@ -129,15 +129,16 @@ interface ShowInterface
     {
         $directory = app_path('Contracts/Interfaces/Eloquent');
 
-        if (!File::exists($directory)) {
+        if (! File::exists($directory)) {
             File::makeDirectory($directory, 0755, true);
             $this->info('Directory created successfully.');
         }
 
         foreach ($this->files as $filename => $content) {
-            $filePath = $directory . '/' . $filename;
+            $filePath = $directory.'/'.$filename;
             if (File::exists($filePath)) {
                 $this->error("File [$filePath] already exists!");
+
                 continue;
             }
             File::put($filePath, $content);

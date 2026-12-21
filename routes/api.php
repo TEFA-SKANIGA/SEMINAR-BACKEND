@@ -1,32 +1,32 @@
 <?php
 
 use App\Http\Controllers\Api\Auth\AuthController;
-use App\Http\Controllers\Api\Operator\RoleController;
-use App\Http\Controllers\Api\Operator\SchoolController;
-use App\Http\Controllers\Api\Operator\ReligionController;
-use App\Http\Controllers\Api\Operator\EmployeeController;
-use App\Http\Controllers\Api\Operator\StudentController;
-use App\Http\Controllers\Api\Operator\MajorController;
-use App\Http\Controllers\Api\Operator\LevelClassController;
-use App\Http\Controllers\Api\Operator\SchoolYearsController;
+use App\Http\Controllers\Api\Counselor\CounselorDashboardController;
+use App\Http\Controllers\Api\Counselor\CounselorsController;
+use App\Http\Controllers\Api\Homeroom_teacher\HomeroomTeacherDashboardController;
+use App\Http\Controllers\Api\Homeroom_teacher\HomeroomTeachersController;
+use App\Http\Controllers\Api\Operator\AttendanceRuleController;
 use App\Http\Controllers\Api\Operator\ClassroomController;
 use App\Http\Controllers\Api\Operator\ClassroomStudentsController;
-use App\Http\Controllers\Api\Operator\SemesterController;
-use App\Http\Controllers\Api\Operator\SubjectController;
+use App\Http\Controllers\Api\Operator\EmployeeController;
 use App\Http\Controllers\Api\Operator\LessonHourController;
 use App\Http\Controllers\Api\Operator\LessonSchedulesController;
-use App\Http\Controllers\Api\Operator\AttendanceRuleController;
-use App\Http\Controllers\Api\Operator\RfidController;
-use App\Http\Controllers\Api\Operator\RfidTapController;
+use App\Http\Controllers\Api\Operator\LevelClassController;
+use App\Http\Controllers\Api\Operator\MajorController;
 use App\Http\Controllers\Api\Operator\MastercardController;
 use App\Http\Controllers\Api\Operator\OperatorDashboardController;
-use App\Http\Controllers\Api\Student\StudentsController;
+use App\Http\Controllers\Api\Operator\ReligionController;
+use App\Http\Controllers\Api\Operator\RfidController;
+use App\Http\Controllers\Api\Operator\RfidTapController;
+use App\Http\Controllers\Api\Operator\RoleController;
+use App\Http\Controllers\Api\Operator\SchoolController;
+use App\Http\Controllers\Api\Operator\SchoolYearsController;
+use App\Http\Controllers\Api\Operator\SemesterController;
+use App\Http\Controllers\Api\Operator\StudentController;
+use App\Http\Controllers\Api\Operator\SubjectController;
 use App\Http\Controllers\Api\Student\StudentDashboardController;
+use App\Http\Controllers\Api\Student\StudentsController;
 use App\Http\Controllers\Api\Teacher\TeachersController;
-use App\Http\Controllers\Api\Counselor\CounselorsController;
-use App\Http\Controllers\Api\Counselor\CounselorDashboardController;
-use App\Http\Controllers\Api\Homeroom_teacher\HomeroomTeachersController;
-use App\Http\Controllers\Api\Homeroom_teacher\HomeroomTeacherDashboardController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -76,17 +76,17 @@ Route::controller(AuthController::class)->prefix('auth')->group(function () {
 | Semua endpoint yang hanya boleh diakses operator sekolah
 */
 Route::middleware(['auth:sanctum', 'role:school_operator'])->group(function () {
-    //Dashboard
+    // Dashboard
     Route::prefix('dashboard')->controller(OperatorDashboardController::class)->group(function () {
-        Route::get('counters', 'getCounter'); //total siswa/guru/kelas/attendance
-        Route::get('tap-history', 'getRfidHistory'); //kegiatan tap RFID terbaru
-        Route::get('statistic-today', 'getStatisticsDay'); //statistik absen harian
-        Route::get('statistic-monthly', 'getStatisticsMonthly'); //statistik absen bulanan
+        Route::get('counters', 'getCounter'); // total siswa/guru/kelas/attendance
+        Route::get('tap-history', 'getRfidHistory'); // kegiatan tap RFID terbaru
+        Route::get('statistic-today', 'getStatisticsDay'); // statistik absen harian
+        Route::get('statistic-monthly', 'getStatisticsMonthly'); // statistik absen bulanan
     });
-    //school Informations
+    // school Informations
     Route::apiResource('school-information', SchoolController::class)->only('index');
     Route::prefix('school-information')->controller(SchoolController::class)->group(function () {
-        Route::post('update', 'update'); //update pake method post
+        Route::post('update', 'update'); // update pake method post
     });
     // Roles
     Route::apiResource('roles', RoleController::class)->only('index');
@@ -159,7 +159,7 @@ Route::middleware(['auth:sanctum', 'role:school_operator'])->group(function () {
 | Akses hanya untuk siswa
 */
 Route::middleware(['auth:sanctum', 'role:student'])->prefix('student')->group(function () {
-    //Student Dashboard
+    // Student Dashboard
     Route::prefix('dashboard')->controller(StudentDashboardController::class)->group(function () {
         Route::get('attendance-summary', 'attendanceSummary');
         Route::get('attendance-monthly', 'attendanceMonthly');
@@ -210,7 +210,7 @@ Route::middleware(['auth:sanctum', 'role:counselor'])->prefix('counselor')->grou
         Route::get('attendance-counts', 'index');
         Route::get('high-alpha-students', 'highAlphaStudents');
     });
-    //attendance
+    // attendance
     Route::prefix('attendance')->controller(CounselorsController::class)->group(function () {
         Route::get('monitoring-global', 'attendanceMonitoringGlobal'); // Monitoring Kehadiran Siswa Global
         Route::get('statistic-global', 'attendanceGlobalStats'); // Statistik Global
@@ -232,7 +232,7 @@ Route::middleware(['auth:sanctum', 'role:counselor'])->prefix('counselor')->grou
 | Akses hanya untuk wali kelas
 */
 Route::middleware(['auth:sanctum', 'role:homeroom_teacher'])->prefix('homeroom-teacher')->group(function () {
-    //HomeroomTeacher Dashboard
+    // HomeroomTeacher Dashboard
     Route::prefix('dashboard')->controller(HomeroomTeacherDashboardController::class)->group(function () {
         Route::get('attendance-counts', 'indexStats');
         Route::get('rfid-logs', 'rfidLogs');
@@ -246,9 +246,9 @@ Route::middleware(['auth:sanctum', 'role:homeroom_teacher'])->prefix('homeroom-t
 });
 
 // Route::middleware(['auth:sanctum', 'role:curriculum_coordinator'])->group(function () {
-    // Tambahkan routes untuk curriculum coordinator di sini
+// Tambahkan routes untuk curriculum coordinator di sini
 // });
 
 // Route::middleware(['auth:sanctum', 'role:staff_tu'])->group(function () {
-    // Tambahkan routes untuk staff tu di sini
+// Tambahkan routes untuk staff tu di sini
 // });

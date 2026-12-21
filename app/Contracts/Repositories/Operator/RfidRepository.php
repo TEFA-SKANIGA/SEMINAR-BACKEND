@@ -5,11 +5,12 @@ namespace App\Contracts\Repositories\Operator;
 use App\Contracts\Interfaces\Operator\RfidInterface;
 use App\Contracts\Repositories\BaseRepository;
 use App\Enums\RfidStatusEnum;
+use App\Enums\StudentStatusEnum;
 use App\Models\Rfid;
 use App\Models\Student;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Database\Eloquent\Collection;
 
 class RfidRepository extends BaseRepository implements RfidInterface
 {
@@ -53,8 +54,9 @@ class RfidRepository extends BaseRepository implements RfidInterface
         $rfid = $this->show($id);
         $rfid->update([
             'student_id' => null,
-            'status'     => RfidStatusEnum::INACTIVE->value,
+            'status' => RfidStatusEnum::INACTIVE->value,
         ]);
+
         return $rfid->fresh();
     }
 
@@ -63,8 +65,9 @@ class RfidRepository extends BaseRepository implements RfidInterface
         $rfid = $this->show($id);
         $rfid->update([
             'student_id' => $studentId,
-            'status'     => RfidStatusEnum::ACTIVE->value,
+            'status' => RfidStatusEnum::ACTIVE->value,
         ]);
+
         return $rfid->fresh(['student.user']);
     }
 
@@ -78,9 +81,9 @@ class RfidRepository extends BaseRepository implements RfidInterface
         return $this->model->query()
             ->with(['student.user'])
             ->when($request->search, function ($query) use ($request) {
-                $query->where('rfid', 'LIKE', '%' . $request->search . '%')
+                $query->where('rfid', 'LIKE', '%'.$request->search.'%')
                     ->orWhereHas('student.user', function ($q) use ($request) {
-                        $q->where('name', 'LIKE', '%' . $request->search . '%');
+                        $q->where('name', 'LIKE', '%'.$request->search.'%');
                     });
             })
             ->latest()
@@ -92,10 +95,10 @@ class RfidRepository extends BaseRepository implements RfidInterface
         return $this->model->query()->count();
     }
 
-    public function getAvailableStudents(string $search = null, int $limit = 10): Collection
+    public function getAvailableStudents(?string $search = null, int $limit = 10): Collection
     {
         return Student::query()
-            ->where('status', \App\Enums\StudentStatusEnum::ACTIVE->value)
+            ->where('status', StudentStatusEnum::ACTIVE->value)
             ->whereDoesntHave('rfid')
             ->when($search, function ($query) use ($search) {
                 $query->whereHas('user', function ($u) use ($search) {
@@ -137,5 +140,13 @@ class RfidRepository extends BaseRepository implements RfidInterface
             ->where('rfid', $rfid)
             ->where('status', RfidStatusEnum::ACTIVE->value)
             ->first();
+    }
+
+    public function getAssignedToStudents(): Collection
+    {
+        return $this->model->query()
+            ->with(['student.user', 'student.classroomStudents.classroom'])
+            ->whereNotNull('student_id')
+            ->get();
     }
 }

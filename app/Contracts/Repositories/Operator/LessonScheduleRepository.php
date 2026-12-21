@@ -4,8 +4,8 @@ namespace App\Contracts\Repositories\Operator;
 
 use App\Contracts\Interfaces\Operator\LessonScheduleInterface;
 use App\Contracts\Repositories\BaseRepository;
-use App\Models\LessonSchedule;
 use App\Models\LessonHour;
+use App\Models\LessonSchedule;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 
@@ -101,7 +101,7 @@ class LessonScheduleRepository extends BaseRepository implements LessonScheduleI
         return $this->baseQuery()
             ->where('classroom_id', $classroomId)
             ->where('day', $day)
-            ->whereHas('lessonHour', fn($q) => $q->where('is_lesson', true))
+            ->whereHas('lessonHour', fn ($q) => $q->where('is_lesson', true))
             ->orderBy(
                 LessonHour::select('start')
                     ->whereColumn('lesson_hours.id', 'lesson_schedules.lesson_hour_id')
@@ -109,7 +109,7 @@ class LessonScheduleRepository extends BaseRepository implements LessonScheduleI
             ->get();
     }
 
-    //Teacher
+    // Teacher
     public function getByTeacherClassroomAndLessonOrder(string $teacherId, string $classroomId, string $day, int $lessonOrder): ?LessonSchedule
     {
         return $this->baseQuery()
@@ -133,5 +133,5 @@ class LessonScheduleRepository extends BaseRepository implements LessonScheduleI
             ->select('lesson_schedules.*')
             ->get();
     }
-    //Teacher Close
+    // Teacher Close
 }

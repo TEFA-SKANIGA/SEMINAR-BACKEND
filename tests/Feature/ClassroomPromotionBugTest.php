@@ -49,8 +49,8 @@ class ClassroomPromotionBugTest extends TestCase
         $operator = User::create([
             'id' => (string) Str::uuid(),
             'name' => 'Operator M04',
-            'slug' => 'operator-m04-' . Str::random(5),
-            'email' => 'operator.' . Str::random(5) . '@skaniga.com',
+            'slug' => 'operator-m04-'.Str::random(5),
+            'email' => 'operator.'.Str::random(5).'@skaniga.com',
             'password' => Hash::make('password123'),
         ]);
         $operator->assignRole(RoleEnum::SCHOOL->value);
@@ -69,8 +69,8 @@ class ClassroomPromotionBugTest extends TestCase
         $user = User::create([
             'id' => (string) Str::uuid(),
             'name' => "Wali {$suffix}",
-            'slug' => 'wali-' . Str::slug($suffix) . '-' . Str::random(4),
-            'email' => 'wali.' . Str::random(6) . '@skaniga.com',
+            'slug' => 'wali-'.Str::slug($suffix).'-'.Str::random(4),
+            'email' => 'wali.'.Str::random(6).'@skaniga.com',
             'password' => Hash::make('password123'),
         ]);
         $user->assignRole(RoleEnum::HOMEROOM_TEACHER->value);
@@ -78,7 +78,7 @@ class ClassroomPromotionBugTest extends TestCase
         return Employee::create([
             'id' => (string) Str::uuid(),
             'user_id' => $user->id,
-            'nip' => '199001010000' . str_pad((string) random_int(1, 999999), 6, '0', STR_PAD_LEFT),
+            'nip' => '199001010000'.str_pad((string) random_int(1, 999999), 6, '0', STR_PAD_LEFT),
             'religion_id' => $religion->id,
             'gender' => GenderEnum::MALE->value,
             'birth_date' => '1990-01-01',

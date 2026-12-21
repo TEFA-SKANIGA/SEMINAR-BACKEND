@@ -126,8 +126,8 @@ class RoleAccountSeeder extends Seeder
                     'gender' => $item['gender'],
                     'birth_date' => '1990-01-01',
                     'birth_place' => 'Pamekasan',
-                    'address' => 'Jl. Kabupaten No. ' . ($idx + 1) . ', Pamekasan',
-                    'phone_number' => '08123456700' . ($idx + 1),
+                    'address' => 'Jl. Kabupaten No. '.($idx + 1).', Pamekasan',
+                    'phone_number' => '08123456700'.($idx + 1),
                 ]
             );
         }
@@ -173,9 +173,9 @@ class RoleAccountSeeder extends Seeder
                     'gender' => $item['gender'],
                     'birth_date' => '2009-05-12',
                     'birth_place' => 'Pamekasan',
-                    'address' => 'Jl. Trunojoyo No. ' . ($idx + 1) . ', Pamekasan',
-                    'number_kk' => '352801010100000' . ($idx + 1),
-                    'number_akta' => '35280101010000' . ($idx + 1),
+                    'address' => 'Jl. Trunojoyo No. '.($idx + 1).', Pamekasan',
+                    'number_kk' => '352801010100000'.($idx + 1),
+                    'number_akta' => '35280101010000'.($idx + 1),
                     'order_child' => 1,
                     'count_siblings' => 2,
                     'status' => StudentStatusEnum::ACTIVE->value,

@@ -10,7 +10,7 @@ trait UploadTrait
 {
     public function exist(string $file): bool
     {
-        return Storage::disk("public")->exists($file);
+        return Storage::disk('public')->exists($file);
     }
 
     public function upload(
@@ -18,26 +18,27 @@ trait UploadTrait
         UploadedFile $file,
         bool $originalName = false,
     ): string {
-        if (!Storage::disk("public")->exists($path)) {
-            Storage::disk("public")->makeDirectory($path);
+        if (! Storage::disk('public')->exists($path)) {
+            Storage::disk('public')->makeDirectory($path);
         }
 
         if ($originalName) {
             $filename = $file->getClientOriginalName();
-            return $file->storeAs($path, $filename, "public");
+
+            return $file->storeAs($path, $filename, 'public');
         }
 
-        return $file->store($path, "public");
+        return $file->store($path, 'public');
     }
 
     public function remove(string $file): void
     {
-        if (str_starts_with($file, "default_image/")) {
+        if (str_starts_with($file, 'default_image/')) {
             return;
         }
-        
-        if (Storage::disk("public")->exists($file)) {
-            Storage::disk("public")->delete($file);
+
+        if (Storage::disk('public')->exists($file)) {
+            Storage::disk('public')->delete($file);
         }
     }
 
@@ -53,9 +54,9 @@ trait UploadTrait
 
     public function folderStorage(string $folderNameEnum, string $folderName)
     {
-        $destinationPath = $folderName . "/" . $folderNameEnum;
-        if (!file_exists(public_path("storage/" . $destinationPath))) {
-            mkdir(public_path("storage/" . $destinationPath), 0777, true);
+        $destinationPath = $folderName.'/'.$folderNameEnum;
+        if (! file_exists(public_path('storage/'.$destinationPath))) {
+            mkdir(public_path('storage/'.$destinationPath), 0777, true);
         }
 
         return $destinationPath;
@@ -73,6 +74,7 @@ trait UploadTrait
             $storePath,
             $options,
         )->toArray();
-        return $storedImage["files"];
+
+        return $storedImage['files'];
     }
 }

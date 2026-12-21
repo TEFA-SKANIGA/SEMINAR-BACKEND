@@ -8,8 +8,11 @@ use App\Contracts\Interfaces\Eloquent\PaginateInterface;
 use App\Contracts\Interfaces\Eloquent\ShowInterface;
 use App\Contracts\Interfaces\Eloquent\StoreInterface;
 use App\Contracts\Interfaces\Eloquent\UpdateInterface;
+use App\Models\SchoolYear;
 
-interface SchoolYearInterface extends GetInterface, StoreInterface, UpdateInterface, ShowInterface, DeleteInterface, PaginateInterface
+interface SchoolYearInterface extends DeleteInterface, GetInterface, PaginateInterface, ShowInterface, StoreInterface, UpdateInterface
 {
     // Define your methods here
+
+    public function findNextAfter(?string $name): ?SchoolYear;
 }

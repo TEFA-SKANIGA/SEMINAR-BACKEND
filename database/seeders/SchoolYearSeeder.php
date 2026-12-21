@@ -21,7 +21,7 @@ class SchoolYearSeeder extends Seeder
                 ['name' => $schoolYear['name']],
                 [
                     'id' => Str::uuid(),
-                    'active' => $schoolYear['active']
+                    'active' => $schoolYear['active'],
                 ]
             );
         }

@@ -22,7 +22,7 @@ class UpdateRfidRequest extends ApiRequest
     {
         return [
             'student_id.required' => 'Siswa wajib dipilih',
-            'student_id.exists'   => 'Siswa yang dipilih tidak valid',
+            'student_id.exists' => 'Siswa yang dipilih tidak valid',
         ];
     }
 }

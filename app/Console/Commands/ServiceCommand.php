@@ -29,14 +29,15 @@ class ServiceCommand extends Command
         $name = $this->argument('name');
 
         $directory = app_path('Services');
-        $filePath = $directory . '/' . $name . 'Service.php';
+        $filePath = $directory.'/'.$name.'Service.php';
 
-        if (!File::exists($directory)) {
+        if (! File::exists($directory)) {
             File::makeDirectory($directory, 0755, true);
         }
 
         if (File::exists($filePath)) {
             $this->error('Service already exists!');
+
             return;
         }
 

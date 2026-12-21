@@ -5,7 +5,7 @@ namespace App\Contracts\Repositories;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * @template TModel of Model 
+ * @template TModel of Model
  */
 abstract class BaseRepository
 {

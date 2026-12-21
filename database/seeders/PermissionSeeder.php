@@ -19,7 +19,7 @@ class PermissionSeeder extends Seeder
                 ['name' => $permission->value],
                 [
                     'id' => Str::uuid(),
-                    'guard_name' => 'web'
+                    'guard_name' => 'web',
                 ]
             );
         }

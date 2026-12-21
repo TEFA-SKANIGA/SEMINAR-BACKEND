@@ -1,8 +1,9 @@
 <?php
+
 namespace App\Services\Operator;
 
-use App\Contracts\Repositories\Operator\LessonScheduleRepository;
 use App\Contracts\Repositories\Operator\ClassroomRepository;
+use App\Contracts\Repositories\Operator\LessonScheduleRepository;
 use App\Http\Requests\Operator\StoreLessonSchedulesRequest;
 use App\Http\Requests\Operator\UpdateLessonSchedulesRequest;
 use App\Models\LessonSchedule;
@@ -12,6 +13,7 @@ use Illuminate\Support\Facades\DB;
 class LessonScheduleService
 {
     private LessonScheduleRepository $lessonScheduleRepository;
+
     private ClassroomRepository $classroomRepository;
 
     public function __construct(LessonScheduleRepository $lessonScheduleRepository, ClassroomRepository $classroomRepository)
@@ -24,19 +26,19 @@ class LessonScheduleService
     {
         return DB::transaction(function () use ($request) {
             $data = $request->validated();
-    
+
             $this->validateScheduleConflict($data);
-    
+
             $schedule = $this->lessonScheduleRepository->store($data);
-    
+
             return $this->lessonScheduleRepository->show($schedule->id);
         });
-    }    
+    }
 
     public function update(string $id, UpdateLessonSchedulesRequest $request): LessonSchedule
     {
         $existing = $this->lessonScheduleRepository->show($id);
-    
+
         $data = array_merge(
             $existing->only([
                 'classroom_id',
@@ -47,14 +49,14 @@ class LessonScheduleService
             ]),
             $request->validated()
         );
-    
+
         DB::transaction(function () use ($id, $data) {
             $this->validateScheduleConflict($data, $id);
             $this->lessonScheduleRepository->update($id, $data);
         });
-    
+
         return $this->lessonScheduleRepository->show($id);
-    }    
+    }
 
     public function show(string $id): LessonSchedule
     {

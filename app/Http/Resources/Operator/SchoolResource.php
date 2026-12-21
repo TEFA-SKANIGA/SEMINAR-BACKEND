@@ -9,7 +9,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 class SchoolResource extends JsonResource
 {
-    use ResolvesImageUrlTrait, HasEnumLabelsTrait;
+    use HasEnumLabelsTrait, ResolvesImageUrlTrait;
 
     public function toArray(Request $request): array
     {

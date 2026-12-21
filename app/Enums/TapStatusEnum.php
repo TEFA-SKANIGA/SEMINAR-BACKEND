@@ -9,10 +9,10 @@ enum TapStatusEnum: string
     case DUPLICATE = 'duplicate';
     case BEFORE_TIME = 'sebelum_jam_masuk';
     case AFTER_TIME = 'setelah_jam_masuk';
-    
+
     public function label(): string
     {
-        return match($this) {
+        return match ($this) {
             self::VALID => 'Valid',
             self::INVALID => 'Tidak Valid',
             self::DUPLICATE => 'Duplicate Tap',
@@ -32,6 +32,7 @@ enum TapStatusEnum: string
         foreach (self::cases() as $case) {
             $array[$case->value] = $case->label();
         }
+
         return $array;
     }
 }

@@ -2,7 +2,9 @@
 
 namespace App\Http\Requests\Operator;
 
+use App\Enums\StudentStatusEnum;
 use App\Http\Requests\ApiRequest;
+use Illuminate\Support\Facades\DB;
 
 class AddStudentToClassroomRequest extends ApiRequest
 {
@@ -19,16 +21,16 @@ class AddStudentToClassroomRequest extends ApiRequest
                 'required',
                 'exists:students,id',
                 function ($attribute, $value, $fail) {
-                    $exists = \Illuminate\Support\Facades\DB::table('classroom_students')
+                    $exists = DB::table('classroom_students')
                         ->where('student_id', $value)
-                        ->where('status', \App\Enums\StudentStatusEnum::ACTIVE->value)
+                        ->where('status', StudentStatusEnum::ACTIVE->value)
                         ->whereNull('deleted_at')
                         ->exists();
 
                     if ($exists) {
-                        $fail('Siswa dengan ID ' . $value . ' sudah terdaftar di kelas lain yang aktif.');
+                        $fail('Siswa dengan ID '.$value.' sudah terdaftar di kelas lain yang aktif.');
                     }
-                }
+                },
             ],
         ];
     }

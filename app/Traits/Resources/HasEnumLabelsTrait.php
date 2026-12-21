@@ -6,7 +6,7 @@ trait HasEnumLabelsTrait
 {
     protected function getEnumLabel($enum, string $default = '-'): string
     {
-        if (!$enum) {
+        if (! $enum) {
             return $default;
         }
 
@@ -19,7 +19,7 @@ trait HasEnumLabelsTrait
 
     protected function getEnumValue($enum): ?string
     {
-        if (!$enum) {
+        if (! $enum) {
             return null;
         }
 

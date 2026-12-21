@@ -27,12 +27,12 @@ class SchoolYearService
 
             $latest = $this->schoolYearRepository->latest();
 
-            if (!$latest) {
+            if (! $latest) {
                 $start = date('Y');
                 $end = $start + 1;
             } else {
                 [$start, $end] = explode('/', $latest->name);
-                $start = (int)$start + 1;
+                $start = (int) $start + 1;
                 $end = $start + 1;
             }
 
@@ -43,12 +43,13 @@ class SchoolYearService
             if ($trashed) {
                 $trashed->restore();
                 $trashed->update(['active' => true]);
+
                 return $trashed;
             }
 
             return $this->schoolYearRepository->store([
                 'name' => $newName,
-                'active' => true
+                'active' => true,
             ]);
         });
     }
@@ -68,6 +69,7 @@ class SchoolYearService
     {
         return DB::transaction(function () use ($id) {
             $this->schoolYearRepository->unsetAll();
+
             return $this->schoolYearRepository->setActive($id);
         });
     }

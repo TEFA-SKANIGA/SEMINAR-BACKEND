@@ -24,13 +24,13 @@ class CrossCheckAttendanceRequest extends ApiRequest
             'attendances.*.student_id' => 'required|exists:students,id',
             'attendances.*.status' => [
                 'required',
-                'in:' . implode(',', [
+                'in:'.implode(',', [
                     AttendanceStatusEnum::PRESENT->value,
                     AttendanceStatusEnum::LATE->value,
                     AttendanceStatusEnum::LEAVE->value,
                     AttendanceStatusEnum::SICK->value,
                     AttendanceStatusEnum::ALPHA->value,
-                ])
+                ]),
             ],
         ];
     }

@@ -15,7 +15,7 @@ class LoginRequest extends ApiRequest
     {
         return [
             'email' => 'required|email|max:255',
-            'password' => 'required|string|min:6|max:100'
+            'password' => 'required|string|min:6|max:100',
         ];
     }
 
@@ -30,6 +30,7 @@ class LoginRequest extends ApiRequest
             'password.max' => 'Password maksimal 100 karakter.',
         ];
     }
+
     protected function prepareForValidation()
     {
         $this->merge([

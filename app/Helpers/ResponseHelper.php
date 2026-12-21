@@ -12,7 +12,7 @@ class ResponseHelper
             'status' => $statusValue,
             'message' => $message,
             'data' => $data,
-            'errors' => null
+            'errors' => null,
         ], $code);
     }
 
@@ -41,7 +41,7 @@ class ResponseHelper
             'status' => false,
             'message' => $message,
             'data' => null,
-            'errors' => $errors
+            'errors' => $errors,
         ], $code);
     }
 
@@ -74,7 +74,7 @@ class ResponseHelper
                 'per_page' => $data->perPage(),
                 'total' => $data->total(),
                 'last_page' => $data->lastPage(),
-            ]
+            ],
         ], $code);
     }
 }

@@ -9,17 +9,19 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-
 class Religion extends Model
 {
-
-    use HasFactory, HasUuids, HasManyStudents,
-    HasManyEmployees, SoftDeletes;
+    use HasFactory, HasManyEmployees, HasManyStudents,
+        HasUuids, SoftDeletes;
 
     public $incrementing = false;
+
     protected $keyType = 'string';
+
     protected $primaryKey = 'id';
+
     protected $table = 'religions';
+
     protected $fillable = [
         'name',
     ];

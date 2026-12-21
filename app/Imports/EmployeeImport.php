@@ -7,31 +7,33 @@ use App\Enums\RoleEnum;
 use App\Models\Employee;
 use App\Models\Religion;
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
+use Maatwebsite\Excel\Concerns\SkipsOnFailure;
 use Maatwebsite\Excel\Concerns\ToCollection;
 use Maatwebsite\Excel\Concerns\WithHeadingRow;
 use Maatwebsite\Excel\Concerns\WithValidation;
-use Maatwebsite\Excel\Concerns\SkipsOnFailure;
 use Maatwebsite\Excel\Validators\Failure;
 
-class EmployeeImport implements ToCollection, WithHeadingRow, WithValidation, SkipsOnFailure
+class EmployeeImport implements SkipsOnFailure, ToCollection, WithHeadingRow, WithValidation
 {
     private array $groupedErrors = [];
+
     public int $importedCount = 0;
 
     public function onFailure(Failure ...$failures): void
     {
         foreach ($failures as $failure) {
             foreach ($failure->errors() as $error) {
-                $key = $failure->attribute() . '|' . $error;
-                if (!isset($this->groupedErrors[$key])) {
+                $key = $failure->attribute().'|'.$error;
+                if (! isset($this->groupedErrors[$key])) {
                     $this->groupedErrors[$key] = [
-                        'kolom'   => $failure->attribute(),
+                        'kolom' => $failure->attribute(),
                         'message' => $error,
-                        'rows'    => [],
+                        'rows' => [],
                     ];
                 }
                 $this->groupedErrors[$key]['rows'][] = $failure->row();
@@ -102,8 +104,8 @@ class EmployeeImport implements ToCollection, WithHeadingRow, WithValidation, Sk
 
             DB::transaction(function () use ($row, $rowNumber) {
                 if (Employee::where('nip', trim($row['nip']))->exists()) {
-                    $key = 'nip_duplikat|' . $row['nip'];
-                    if (!isset($this->groupedErrors[$key])) {
+                    $key = 'nip_duplikat|'.$row['nip'];
+                    if (! isset($this->groupedErrors[$key])) {
                         $this->groupedErrors[$key] = [
                             'kolom' => 'nip',
                             'message' => "NIP {$row['nip']} sudah terdaftar di sistem.",
@@ -111,15 +113,16 @@ class EmployeeImport implements ToCollection, WithHeadingRow, WithValidation, Sk
                         ];
                     }
                     $this->groupedErrors[$key]['rows'][] = $rowNumber;
+
                     return;
                 }
 
                 $religionId = null;
-                if (!empty($row['agama'])) {
-                    $religion = Religion::whereRaw('LOWER(name) LIKE ?', ['%' . strtolower(trim($row['agama'])) . '%'])->first();
-                    if (!$religion) {
-                        $key = 'agama_tidak_ditemukan|' . strtolower(trim($row['agama']));
-                        if (!isset($this->groupedErrors[$key])) {
+                if (! empty($row['agama'])) {
+                    $religion = Religion::whereRaw('LOWER(name) LIKE ?', ['%'.strtolower(trim($row['agama'])).'%'])->first();
+                    if (! $religion) {
+                        $key = 'agama_tidak_ditemukan|'.strtolower(trim($row['agama']));
+                        if (! isset($this->groupedErrors[$key])) {
                             $this->groupedErrors[$key] = [
                                 'kolom' => 'agama',
                                 'message' => "Agama '{$row['agama']}' tidak ditemukan di database.",
@@ -127,6 +130,7 @@ class EmployeeImport implements ToCollection, WithHeadingRow, WithValidation, Sk
                             ];
                         }
                         $this->groupedErrors[$key]['rows'][] = $rowNumber;
+
                         return;
                     }
                     $religionId = $religion->id;
@@ -139,9 +143,9 @@ class EmployeeImport implements ToCollection, WithHeadingRow, WithValidation, Sk
                     default => null,
                 };
 
-                if (!$gender) {
-                    $key = 'gender_invalid|' . strtolower(trim($row['jenis_kelamin']));
-                    if (!isset($this->groupedErrors[$key])) {
+                if (! $gender) {
+                    $key = 'gender_invalid|'.strtolower(trim($row['jenis_kelamin']));
+                    if (! isset($this->groupedErrors[$key])) {
                         $this->groupedErrors[$key] = [
                             'kolom' => 'jenis_kelamin',
                             'message' => "Jenis kelamin '{$row['jenis_kelamin']}' tidak valid (harus L atau P).",
@@ -149,21 +153,22 @@ class EmployeeImport implements ToCollection, WithHeadingRow, WithValidation, Sk
                         ];
                     }
                     $this->groupedErrors[$key]['rows'][] = $rowNumber;
+
                     return;
                 }
 
-                $email = trim($row['nip']) . '@skaniga.com';
+                $email = trim($row['nip']).'@skaniga.com';
                 if (User::where('email', $email)->exists()) {
-                    $email = trim($row['nip']) . '.' . Str::random(4) . '@skaniga.com';
+                    $email = trim($row['nip']).'.'.Str::random(4).'@skaniga.com';
                 }
 
                 $defaultImage = ($gender === GenderEnum::MALE->value)
                     ? 'default_image/teacher-boy.png'
                     : 'default_image/teacher-girl.png';
                 $user = User::create([
-                    'name'     => trim($row['nama']),
-                    'slug'     => Str::slug(trim($row['nama'])) . '-' . Str::random(4),
-                    'email'    => $email,
+                    'name' => trim($row['nama']),
+                    'slug' => Str::slug(trim($row['nama'])).'-'.Str::random(4),
+                    'email' => $email,
                     'password' => Hash::make(trim($row['nip'])),
                 ]);
 
@@ -172,13 +177,13 @@ class EmployeeImport implements ToCollection, WithHeadingRow, WithValidation, Sk
                 Employee::create([
                     'user_id' => $user->id,
                     'nip' => trim($row['nip']),
-                    'nik' => !empty($row['nik']) ? trim($row['nik']) : null,
+                    'nik' => ! empty($row['nik']) ? trim($row['nik']) : null,
                     'religion_id' => $religionId,
                     'gender' => $gender,
                     'birth_place' => trim($row['tempat_lahir']),
-                    'birth_date' => \Carbon\Carbon::parse($row['tanggal_lahir'])->format('Y-m-d'),
+                    'birth_date' => Carbon::parse($row['tanggal_lahir'])->format('Y-m-d'),
                     'address' => trim($row['alamat']),
-                    'phone_number' => !empty($row['nomor_hp']) ? trim($row['nomor_hp']) : null,
+                    'phone_number' => ! empty($row['nomor_hp']) ? trim($row['nomor_hp']) : null,
                     'image' => $defaultImage,
                 ]);
 

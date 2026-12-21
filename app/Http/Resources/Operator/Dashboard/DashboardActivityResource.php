@@ -2,9 +2,10 @@
 
 namespace App\Http\Resources\Operator\Dashboard;
 
+use App\Enums\AttendanceStatusEnum;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
-use Carbon\Carbon;
 
 class DashboardActivityResource extends JsonResource
 {
@@ -15,7 +16,7 @@ class DashboardActivityResource extends JsonResource
             'student_name' => $this->name,
             'classroom' => $this->classroom,
             'status' => $this->status,
-            'status_label' => \App\Enums\AttendanceStatusEnum::from($this->status)->label(),
+            'status_label' => AttendanceStatusEnum::from($this->status)->label(),
             'checkin_time' => $this->checkin_time
                 ? Carbon::parse($this->checkin_time)->format('H:i')
                 : null,

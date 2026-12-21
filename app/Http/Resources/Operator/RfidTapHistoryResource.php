@@ -3,9 +3,9 @@
 namespace App\Http\Resources\Operator;
 
 use App\Enums\AttendanceStatusEnum;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
-use Carbon\Carbon;
 
 class RfidTapHistoryResource extends JsonResource
 {

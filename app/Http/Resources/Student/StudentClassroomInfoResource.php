@@ -22,7 +22,7 @@ class StudentClassroomInfoResource extends JsonResource
                 'homeroom_teacher' => $homeroomTeacher ? [
                     'id' => $homeroomTeacher->id,
                     'name' => $homeroomTeacher->user->name ?? null,
-                    'image' => $homeroomTeacher->image ? asset('storage/' . $homeroomTeacher->image) : null,
+                    'image' => $homeroomTeacher->image ? asset('storage/'.$homeroomTeacher->image) : null,
                 ] : null,
                 'total_students' => $classroom->classroom_students_count ?? 0,
             ],
@@ -31,7 +31,7 @@ class StudentClassroomInfoResource extends JsonResource
                     return [
                         'id' => $classroomStudent->student->id ?? null,
                         'name' => $classroomStudent->student->user->name ?? null,
-                        'image' => $classroomStudent->student->image ? asset('storage/' . $classroomStudent->student->image) : null,
+                        'image' => $classroomStudent->student->image ? asset('storage/'.$classroomStudent->student->image) : null,
                     ];
                 }),
                 'pagination' => [
@@ -41,8 +41,8 @@ class StudentClassroomInfoResource extends JsonResource
                     'last_page' => $classmates->lastPage(),
                     'from' => $classmates->firstItem(),
                     'to' => $classmates->lastItem(),
-                ]
-            ]
+                ],
+            ],
         ];
     }
 }

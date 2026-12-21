@@ -48,7 +48,7 @@ class MastercardBugTest extends TestCase
             );
 
             $this->assertSame(
-                MastercardController::class . '@' . $expected['action'],
+                MastercardController::class.'@'.$expected['action'],
                 $matched->getActionName()
             );
 
@@ -67,7 +67,7 @@ class MastercardBugTest extends TestCase
             ->first(fn (RoutingRoute $route) => $route->uri() === 'api/attendance/mastercards-check');
 
         $this->assertNotNull($checkRoute, 'Route POST api/attendance/mastercards-check harus tetap terdaftar.');
-        $this->assertSame(MastercardController::class . '@check', $checkRoute->getActionName());
+        $this->assertSame(MastercardController::class.'@check', $checkRoute->getActionName());
 
         $middleware = $checkRoute->gatherMiddleware();
         $this->assertNotContains('auth:sanctum', $middleware);

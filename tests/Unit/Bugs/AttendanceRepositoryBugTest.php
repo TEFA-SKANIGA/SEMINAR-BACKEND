@@ -50,15 +50,15 @@ class AttendanceRepositoryBugTest extends TestCase
     private function seedAcademicContext(): array
     {
         $religion = Religion::create(['id' => (string) Str::uuid(), 'name' => 'Islam']);
-        $major = Major::create(['id' => (string) Str::uuid(), 'name' => 'RPL', 'code' => 'RPL-' . Str::random(4)]);
+        $major = Major::create(['id' => (string) Str::uuid(), 'name' => 'RPL', 'code' => 'RPL-'.Str::random(4)]);
         $level = LevelClass::create(['id' => (string) Str::uuid(), 'name' => 'X', 'level_order' => 1]);
         $schoolYear = SchoolYear::create(['id' => (string) Str::uuid(), 'name' => '2026/2027', 'active' => true]);
 
         $homeroomUser = User::create([
             'id' => (string) Str::uuid(),
             'name' => 'Wali Kelas',
-            'slug' => 'wali-' . Str::random(6),
-            'email' => 'wali.' . Str::random(6) . '@skaniga.com',
+            'slug' => 'wali-'.Str::random(6),
+            'email' => 'wali.'.Str::random(6).'@skaniga.com',
             'password' => Hash::make('password123'),
         ]);
 
@@ -81,7 +81,7 @@ class AttendanceRepositoryBugTest extends TestCase
         return Classroom::create([
             'id' => (string) Str::uuid(),
             'name' => $name,
-            'slug' => Str::slug($name) . '-' . Str::random(4),
+            'slug' => Str::slug($name).'-'.Str::random(4),
             'major_id' => $ctx['major']->id,
             'level_class_id' => $ctx['level']->id,
             'school_year_id' => $ctx['schoolYear']->id,
@@ -94,8 +94,8 @@ class AttendanceRepositoryBugTest extends TestCase
         $user = User::create([
             'id' => (string) Str::uuid(),
             'name' => $name,
-            'slug' => Str::slug($name) . '-' . Str::random(6),
-            'email' => Str::slug($name) . '.' . Str::random(6) . '@skaniga.com',
+            'slug' => Str::slug($name).'-'.Str::random(6),
+            'email' => Str::slug($name).'.'.Str::random(6).'@skaniga.com',
             'password' => Hash::make('password123'),
         ]);
 

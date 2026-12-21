@@ -2,44 +2,45 @@
 
 namespace App\Providers;
 
-use App\Contracts\Interfaces\UserInterface;
-use App\Contracts\Interfaces\Operator\RoleInterface;
-use App\Contracts\Interfaces\Operator\SchoolInterface;
-use App\Contracts\Interfaces\Operator\ReligionInterface;
-use App\Contracts\Interfaces\Operator\EmployeeInterface;
-use App\Contracts\Interfaces\Operator\StudentInterface;
-use App\Contracts\Interfaces\Operator\LevelClassInterface;
-use App\Contracts\Interfaces\Operator\MajorInterface;
-use App\Contracts\Interfaces\Operator\SubjectInterface;
-use App\Contracts\Interfaces\Operator\SchoolYearInterface;
-use App\Contracts\Interfaces\Operator\ClassroomInterface;
-use App\Contracts\Interfaces\Operator\ClassroomStudentsInterface;
-use App\Contracts\Interfaces\Operator\LessonHourInterface;
-use App\Contracts\Interfaces\Operator\LessonScheduleInterface;
-use App\Contracts\Interfaces\Operator\AttendanceRuleInterface;
-use App\Contracts\Interfaces\Operator\RfidInterface;
 use App\Contracts\Interfaces\AttendanceInterface;
 use App\Contracts\Interfaces\AttendancePermissionInterface;
+use App\Contracts\Interfaces\Operator\AttendanceRuleInterface;
+use App\Contracts\Interfaces\Operator\ClassroomInterface;
+use App\Contracts\Interfaces\Operator\ClassroomStudentsInterface;
+use App\Contracts\Interfaces\Operator\EmployeeInterface;
+use App\Contracts\Interfaces\Operator\LessonHourInterface;
+use App\Contracts\Interfaces\Operator\LessonScheduleInterface;
+use App\Contracts\Interfaces\Operator\LevelClassInterface;
+use App\Contracts\Interfaces\Operator\MajorInterface;
 use App\Contracts\Interfaces\Operator\MastercardInterface;
-use App\Contracts\Repositories\UserRepository;
-use App\Contracts\Repositories\Operator\RoleRepository;
-use App\Contracts\Repositories\Operator\SchoolRepository;
-use App\Contracts\Repositories\Operator\ReligionRepository;
-use App\Contracts\Repositories\Operator\EmployeeRepository;
-use App\Contracts\Repositories\Operator\StudentRepository;
-use App\Contracts\Repositories\Operator\LevelClassRepository;
-use App\Contracts\Repositories\Operator\MajorRepository;
-use App\Contracts\Repositories\Operator\SchoolYearRepository;
-use App\Contracts\Repositories\Operator\SubjectRepository;
+use App\Contracts\Interfaces\Operator\ReligionInterface;
+use App\Contracts\Interfaces\Operator\RfidInterface;
+use App\Contracts\Interfaces\Operator\RoleInterface;
+use App\Contracts\Interfaces\Operator\SchoolInterface;
+use App\Contracts\Interfaces\Operator\SchoolYearInterface;
+use App\Contracts\Interfaces\Operator\StudentInterface;
+use App\Contracts\Interfaces\Operator\SubjectInterface;
+use App\Contracts\Interfaces\UserInterface;
+use App\Contracts\Repositories\AttendancePermissionRepository;
+use App\Contracts\Repositories\AttendanceRepository;
+use App\Contracts\Repositories\Operator\AttendanceRuleRepository;
 use App\Contracts\Repositories\Operator\ClassroomRepository;
 use App\Contracts\Repositories\Operator\ClassroomStudentsRepository;
+use App\Contracts\Repositories\Operator\EmployeeRepository;
 use App\Contracts\Repositories\Operator\LessonHourRepository;
 use App\Contracts\Repositories\Operator\LessonScheduleRepository;
-use App\Contracts\Repositories\Operator\AttendanceRuleRepository;
-use App\Contracts\Repositories\Operator\RfidRepository;
-use App\Contracts\Repositories\AttendanceRepository;
-use App\Contracts\Repositories\AttendancePermissionRepository;
+use App\Contracts\Repositories\Operator\LevelClassRepository;
+use App\Contracts\Repositories\Operator\MajorRepository;
 use App\Contracts\Repositories\Operator\MastercardRepository;
+use App\Contracts\Repositories\Operator\ReligionRepository;
+use App\Contracts\Repositories\Operator\RfidRepository;
+use App\Contracts\Repositories\Operator\RoleRepository;
+use App\Contracts\Repositories\Operator\SchoolRepository;
+use App\Contracts\Repositories\Operator\SchoolYearRepository;
+use App\Contracts\Repositories\Operator\StudentRepository;
+use App\Contracts\Repositories\Operator\SubjectRepository;
+use App\Contracts\Repositories\UserRepository;
+use Carbon\Carbon;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -76,6 +77,6 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         config(['app.locale' => 'id']);
-        \Carbon\Carbon::setLocale('id');
+        Carbon::setLocale('id');
     }
 }

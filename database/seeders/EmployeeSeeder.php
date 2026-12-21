@@ -14,38 +14,39 @@ use Illuminate\Support\Str;
 class EmployeeSeeder extends Seeder
 {
     private const TOTAL_EMPLOYEES = 30;
+
     private const DISTRIBUTION = [
         'teacher_only' => [
             'roles' => ['teacher'],
-            'count' => 12
+            'count' => 12,
         ],
         'homeroom_only' => [
             'roles' => ['homeroom_teacher'],
-            'count' => 9
+            'count' => 9,
         ],
         'counselor_only' => [
             'roles' => ['counselor'],
-            'count' => 3
+            'count' => 3,
         ],
         'teacher_homeroom' => [
             'roles' => ['teacher', 'homeroom_teacher'],
-            'count' => 2
+            'count' => 2,
         ],
         'teacher_counselor' => [
             'roles' => ['teacher', 'counselor'],
-            'count' => 2
+            'count' => 2,
         ],
         'homeroom_counselor' => [
             'roles' => ['homeroom_teacher', 'counselor'],
-            'count' => 1
+            'count' => 1,
         ],
         'staff_tu' => [
             'roles' => ['staff_tu'],
-            'count' => 5
+            'count' => 5,
         ],
         'curriculum_coordinator' => [
             'roles' => ['curriculum_coordinator'],
-            'count' => 2
+            'count' => 2,
         ],
     ];
 
@@ -53,7 +54,7 @@ class EmployeeSeeder extends Seeder
     {
         $religion = Religion::where('name', 'Islam')->first();
 
-        if (!$religion) {
+        if (! $religion) {
             return;
         }
 
@@ -134,8 +135,8 @@ class EmployeeSeeder extends Seeder
         $teacherRoles = RoleEnum::teacherRoles();
         $staffRoles = RoleEnum::staffRoles();
 
-        $hasTeacherRole = !empty(array_intersect($roles, $teacherRoles));
-        $hasStaffRole = !empty(array_intersect($roles, $staffRoles));
+        $hasTeacherRole = ! empty(array_intersect($roles, $teacherRoles));
+        $hasStaffRole = ! empty(array_intersect($roles, $staffRoles));
 
         if ($hasTeacherRole && $hasStaffRole) {
             return;
@@ -159,7 +160,7 @@ class EmployeeSeeder extends Seeder
                 [RoleEnum::HOMEROOM_TEACHER->value, RoleEnum::COUNSELOR->value],
             ];
 
-            if (!in_array($sortedRoles, $validCombinations)) {
+            if (! in_array($sortedRoles, $validCombinations)) {
                 return;
             }
         }
@@ -180,7 +181,8 @@ class EmployeeSeeder extends Seeder
         $birthYear = rand(65, 85);
         $unique = str_pad($index, 4, '0', STR_PAD_LEFT);
 
-        $nik = $province . $regency . $district . $birthDay . $birthMonth . $birthYear . $unique;
+        $nik = $province.$regency.$district.$birthDay.$birthMonth.$birthYear.$unique;
+
         return substr($nik, 0, 16);
     }
 
@@ -216,6 +218,7 @@ class EmployeeSeeder extends Seeder
     private function randomCity(): string
     {
         $cities = ['Jakarta', 'Bandung', 'Surabaya', 'Yogyakarta', 'Semarang', 'Malang', 'Denpasar'];
+
         return $cities[array_rand($cities)];
     }
 

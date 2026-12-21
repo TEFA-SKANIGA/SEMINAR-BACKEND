@@ -50,8 +50,8 @@ class AttendancePermissionQueryBugTest extends TestCase
         $user = User::create([
             'id' => (string) Str::uuid(),
             'name' => 'Siswa Izin',
-            'slug' => 'siswa-izin-' . Str::random(6),
-            'email' => 'siswa.izin.' . Str::random(6) . '@skaniga.com',
+            'slug' => 'siswa-izin-'.Str::random(6),
+            'email' => 'siswa.izin.'.Str::random(6).'@skaniga.com',
             'password' => Hash::make('password123'),
         ]);
 
@@ -89,14 +89,14 @@ class AttendancePermissionQueryBugTest extends TestCase
                 'student_id' => $student->id,
                 'type' => PermissionTypeEnum::PERMISSION->value,
                 'status' => PermissionStatusEnum::APPROVED->value,
-                'start_date' => '2026-01-' . str_pad((string) $i, 2, '0', STR_PAD_LEFT),
-                'end_date' => '2026-01-' . str_pad((string) $i, 2, '0', STR_PAD_LEFT),
-                'reason' => 'Izin ke-' . $i,
+                'start_date' => '2026-01-'.str_pad((string) $i, 2, '0', STR_PAD_LEFT),
+                'end_date' => '2026-01-'.str_pad((string) $i, 2, '0', STR_PAD_LEFT),
+                'reason' => 'Izin ke-'.$i,
             ]);
         }
 
         $repo = app(AttendancePermissionRepository::class);
-        $paginator = $repo->getWithConditionalPagination($student->id, new Request());
+        $paginator = $repo->getWithConditionalPagination($student->id, new Request);
 
         $this->assertSame(7, $paginator->total());
         $this->assertGreaterThan(5, $paginator->perPage());
@@ -107,10 +107,10 @@ class AttendancePermissionQueryBugTest extends TestCase
 
     public function test_m10_student_index_handles_invalid_status_without_value_error(): void
     {
-        $student = new Student();
+        $student = new Student;
         $student->id = 'stu-1';
 
-        $user = new User();
+        $user = new User;
         $user->id = 'user-stu-1';
         $user->setRelation('student', $student);
 
@@ -133,10 +133,10 @@ class AttendancePermissionQueryBugTest extends TestCase
 
     public function test_m10_student_index_filters_valid_permission_status_query(): void
     {
-        $student = new Student();
+        $student = new Student;
         $student->id = 'stu-1';
 
-        $user = new User();
+        $user = new User;
         $user->id = 'user-stu-1';
         $user->setRelation('student', $student);
 

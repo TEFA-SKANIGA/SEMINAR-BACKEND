@@ -6,10 +6,10 @@ use App\Contracts\Repositories\AttendancePermissionRepository;
 use App\Enums\PermissionStatusEnum;
 use App\Enums\UploadDiskEnum;
 use App\Models\AttendancePermission;
-use Illuminate\Http\Request;
 use App\Models\User;
-use App\Traits\UploadTrait;
 use App\Services\Counselor\CounselorService;
+use App\Traits\UploadTrait;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -18,6 +18,7 @@ class AttendancePermissionService
     use UploadTrait;
 
     private AttendancePermissionRepository $attendancePermissionRepository;
+
     private CounselorService $counselorService;
 
     public function __construct(AttendancePermissionRepository $attendancePermissionRepository, CounselorService $counselorService)
@@ -62,19 +63,21 @@ class AttendancePermissionService
     {
         return DB::transaction(function () use ($id, $user) {
             $permission = $this->attendancePermissionRepository->findForUpdate($id);
-    
+
             if ($permission->student_id !== $user->student->id) {
                 throw new \Exception('Data izin tidak ditemukan');
             }
-    
+
             $this->ensurePending($permission, 'Izin yang sudah diproses tidak dapat dihapus');
-    
+
             return $permission->delete();
         });
     }
 
-    public function showForStudent(User $user, string $id) {
+    public function showForStudent(User $user, string $id)
+    {
         $studentId = $user->student->id;
+
         return $this->attendancePermissionRepository->findByIdAndStudent($id, $studentId);
     }
 
@@ -96,7 +99,7 @@ class AttendancePermissionService
     public function approve(string $id, User $user)
     {
         $counselorId = $user->employee->id;
-        
+
         return DB::transaction(function () use ($id, $counselorId) {
             $permission = $this->attendancePermissionRepository->findForUpdate($id);
             $this->ensurePending($permission);
@@ -129,8 +132,8 @@ class AttendancePermissionService
             $this->ensurePending($permission);
 
             return $this->attendancePermissionRepository->markAsVerified(
-                $permission, 
-                PermissionStatusEnum::REJECTED, 
+                $permission,
+                PermissionStatusEnum::REJECTED,
                 $counselorId
             );
         });
@@ -138,7 +141,7 @@ class AttendancePermissionService
 
     // Private Helper
     private function ensurePending(
-        AttendancePermission $permission, 
+        AttendancePermission $permission,
         string $message = 'Izin ini sudah sdiproses sebelumnya'
     ) {
         if ($permission->status !== PermissionStatusEnum::PENDING) {

@@ -42,7 +42,7 @@ class LessonHourSeeder extends Seeder
 
         foreach ($hours as $hour) {
             $isLesson = $hour['is_lesson'];
-            
+
             if ($isLesson) {
                 $lessonCounter++;
                 $order = $lessonCounter;

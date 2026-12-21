@@ -9,6 +9,7 @@ class TapResultResource extends JsonResource
     public function toArray($request)
     {
         $data = is_array($this->resource) ? $this->resource : $this->resource->toArray();
+
         return [
             'status' => $data['status'] ?? null,
             'message' => $data['message'] ?? null,

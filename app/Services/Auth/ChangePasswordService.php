@@ -12,11 +12,11 @@ class ChangePasswordService
     {
         $user = Auth::user();
 
-        if (!$user) {
+        if (! $user) {
             throw new \Exception('User tidak terautentikasi', 401);
         }
 
-        if (!Hash::check($request->current_password, $user->password)) {
+        if (! Hash::check($request->current_password, $user->password)) {
             throw new \Exception('Password lama tidak sesuai', 422);
         }
 

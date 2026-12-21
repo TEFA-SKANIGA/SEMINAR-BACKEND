@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 class StudentDashboardService
 {
     private AttendanceRepository $attendanceRepository;
+
     private AttendancePermissionRepository $attendancePermissionRepository;
 
     public function __construct(AttendanceRepository $attendanceRepository, AttendancePermissionRepository $attendancePermissionRepository)
@@ -28,7 +29,7 @@ class StudentDashboardService
             'hadir' => (int) $attendance['hadir'],
             'telat' => (int) $attendance['telat'],
             'alpha' => (int) $attendance['alpha'],
-            'izin'  => $izin,
+            'izin' => $izin,
         ];
     }
 

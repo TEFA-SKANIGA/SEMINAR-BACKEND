@@ -18,9 +18,9 @@ class UpdateLessonSchedulesRequest extends ApiRequest
 
         return [
             'classroom_id' => 'sometimes|required|exists:classrooms,id',
-            'day' => 'sometimes|required|in:' . implode(',', DayEnum::values()),
+            'day' => 'sometimes|required|in:'.implode(',', DayEnum::values()),
             'subject_id' => 'sometimes|required|exists:subjects,id',
-            'teacher_id' => 'sometimes|required|exists:employees,id', 
+            'teacher_id' => 'sometimes|required|exists:employees,id',
             'lesson_hour_id' => 'sometimes|required|exists:lesson_hours,id',
         ];
     }

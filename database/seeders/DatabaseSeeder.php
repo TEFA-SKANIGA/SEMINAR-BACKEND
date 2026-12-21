@@ -12,18 +12,18 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $this->call([
-            //System
+            // System
             RoleSeeder::class,
             PermissionSeeder::class,
             UserSeeder::class,
-            //Data Master
+            // Data Master
             SchoolSeeder::class,
             ReligionSeeder::class,
             MajorSeeder::class,
             LevelClassSeeder::class,
             SubjectSeeder::class,
             RoleAccountSeeder::class,
-            //Data Dummy
+            // Data Dummy
             // EmployeeSeeder::class, //Data dummy
             // StudentSeeder::class, //Data dummy
             // SchoolYearSeeder::class, //Data dummy

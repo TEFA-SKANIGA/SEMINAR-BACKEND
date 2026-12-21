@@ -19,7 +19,7 @@ class RoleSeeder extends Seeder
                 ['name' => $role->value],
                 [
                     'id' => Str::uuid(),
-                    'guard_name' => 'web'
+                    'guard_name' => 'web',
                 ]
             );
         }

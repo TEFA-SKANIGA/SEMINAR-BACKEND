@@ -3,8 +3,8 @@
 namespace App\Services\Operator;
 
 use App\Contracts\Repositories\Operator\SchoolRepository;
-use App\Traits\UploadTrait;
 use App\Enums\UploadDiskEnum;
+use App\Traits\UploadTrait;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Arr;
 

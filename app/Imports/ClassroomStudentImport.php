@@ -14,18 +14,19 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
+use Maatwebsite\Excel\Concerns\SkipsOnFailure;
 use Maatwebsite\Excel\Concerns\ToCollection;
 use Maatwebsite\Excel\Concerns\WithHeadingRow;
 use Maatwebsite\Excel\Concerns\WithValidation;
-use Maatwebsite\Excel\Concerns\SkipsOnFailure;
 use Maatwebsite\Excel\Validators\Failure;
 use PhpOffice\PhpSpreadsheet\Shared\Date;
 
-class ClassroomStudentImport implements ToCollection, WithHeadingRow, WithValidation, SkipsOnFailure
+class ClassroomStudentImport implements SkipsOnFailure, ToCollection, WithHeadingRow, WithValidation
 {
-
     private array $groupedErrors = [];
+
     public int $importedCount = 0;
+
     private string $classroomId;
 
     public function __construct(string $classroomId)
@@ -37,12 +38,12 @@ class ClassroomStudentImport implements ToCollection, WithHeadingRow, WithValida
     {
         foreach ($failures as $failure) {
             foreach ($failure->errors() as $error) {
-                $key = $failure->attribute() . '|' . $error;
-                if (!isset($this->groupedErrors[$key])) {
+                $key = $failure->attribute().'|'.$error;
+                if (! isset($this->groupedErrors[$key])) {
                     $this->groupedErrors[$key] = [
-                        'kolom'   => $failure->attribute(),
+                        'kolom' => $failure->attribute(),
                         'message' => $error,
-                        'rows'    => [],
+                        'rows' => [],
                     ];
                 }
                 $this->groupedErrors[$key]['rows'][] = $failure->row();
@@ -134,19 +135,20 @@ class ClassroomStudentImport implements ToCollection, WithHeadingRow, WithValida
 
             DB::transaction(function () use ($row, $rowNumber) {
                 if (Student::where('nisn', $row['nisn'])->exists()) {
-                    $key = 'nisn_duplikat|' . $row['nisn'];
+                    $key = 'nisn_duplikat|'.$row['nisn'];
                     $this->groupedErrors[$key] = [
                         'kolom' => 'nisn',
                         'message' => "NISN {$row['nisn']} sudah terdaftar di sistem.",
                         'rows' => [$rowNumber],
                     ];
+
                     return;
                 }
 
-                $religion = Religion::whereRaw('LOWER(name) LIKE ?', ['%' . strtolower(trim($row['agama'])) . '%'])->first();
-                if (!$religion) {
-                    $key = 'agama_tidak_ditemukan|' . strtolower(trim($row['agama']));
-                    if (!isset($this->groupedErrors[$key])) {
+                $religion = Religion::whereRaw('LOWER(name) LIKE ?', ['%'.strtolower(trim($row['agama'])).'%'])->first();
+                if (! $religion) {
+                    $key = 'agama_tidak_ditemukan|'.strtolower(trim($row['agama']));
+                    if (! isset($this->groupedErrors[$key])) {
                         $this->groupedErrors[$key] = [
                             'kolom' => 'agama',
                             'message' => "Agama '{$row['agama']}' tidak ditemukan di database.",
@@ -154,6 +156,7 @@ class ClassroomStudentImport implements ToCollection, WithHeadingRow, WithValida
                         ];
                     }
                     $this->groupedErrors[$key]['rows'][] = $rowNumber;
+
                     return;
                 }
 
@@ -164,9 +167,9 @@ class ClassroomStudentImport implements ToCollection, WithHeadingRow, WithValida
                     default => null,
                 };
 
-                if (!$gender) {
-                    $key = 'gender_invalid|' . strtolower(trim($row['jenis_kelamin']));
-                    if (!isset($this->groupedErrors[$key])) {
+                if (! $gender) {
+                    $key = 'gender_invalid|'.strtolower(trim($row['jenis_kelamin']));
+                    if (! isset($this->groupedErrors[$key])) {
                         $this->groupedErrors[$key] = [
                             'kolom' => 'jenis_kelamin',
                             'message' => "Jenis kelamin '{$row['jenis_kelamin']}' tidak valid (harus L atau P).",
@@ -174,18 +177,19 @@ class ClassroomStudentImport implements ToCollection, WithHeadingRow, WithValida
                         ];
                     }
                     $this->groupedErrors[$key]['rows'][] = $rowNumber;
+
                     return;
                 }
 
-                $email = trim($row['nisn']) . '@skaniga.com';
+                $email = trim($row['nisn']).'@skaniga.com';
 
                 if (User::where('email', $email)->exists()) {
-                    $email = trim($row['nisn']) . '.' . Str::random(4) . '@skaniga.com';
+                    $email = trim($row['nisn']).'.'.Str::random(4).'@skaniga.com';
                 }
 
                 $user = User::create([
                     'name' => trim($row['nama']),
-                    'slug' => Str::slug(trim($row['nama'])) . '-' . Str::random(4),
+                    'slug' => Str::slug(trim($row['nama'])).'-'.Str::random(4),
                     'email' => $email,
                     'password' => Hash::make($row['nisn']),
                 ]);
@@ -202,8 +206,8 @@ class ClassroomStudentImport implements ToCollection, WithHeadingRow, WithValida
                     'address' => trim($row['alamat']),
                     'number_kk' => $this->nullableString($row['nomor_kk'] ?? null),
                     'number_akta' => $this->nullableString($row['nomor_akta'] ?? null),
-                    'order_child' => !empty($row['anak_ke']) ? (int) $row['anak_ke'] : null,
-                    'count_siblings' => !empty($row['jumlah_saudara']) ? (int) $row['jumlah_saudara'] : null,
+                    'order_child' => ! empty($row['anak_ke']) ? (int) $row['anak_ke'] : null,
+                    'count_siblings' => ! empty($row['jumlah_saudara']) ? (int) $row['jumlah_saudara'] : null,
                     'status' => StudentStatusEnum::ACTIVE->value,
                     'point' => 0,
                 ]);
@@ -228,11 +232,11 @@ class ClassroomStudentImport implements ToCollection, WithHeadingRow, WithValida
 
         return $value;
     }
-    
+
     private function nullableString(mixed $value): ?string
     {
         $value = trim((string) ($value ?? ''));
-    
+
         return $value === '' ? null : $value;
     }
 }

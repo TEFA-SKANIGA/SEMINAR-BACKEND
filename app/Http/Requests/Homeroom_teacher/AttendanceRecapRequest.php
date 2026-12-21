@@ -28,7 +28,7 @@ class AttendanceRecapRequest extends ApiRequest
             'date.date_format' => 'Format tanggal harus Y-m-d',
             'date.before_or_equal' => 'Tanggal tidak boleh melebihi hari ini',
             'status.string' => 'Status harus berupa teks',
-            'status.in' => 'Status harus salah satu dari: ' . implode(', ', AttendanceStatusEnum::values()),
+            'status.in' => 'Status harus salah satu dari: '.implode(', ', AttendanceStatusEnum::values()),
         ];
     }
 }

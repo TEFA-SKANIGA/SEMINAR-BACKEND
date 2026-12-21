@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\File;
 class RepositoryCommand extends Command
 {
     protected $signature = 'make:repository {name}';
+
     protected $description = 'Command to make a repository';
 
     public function handle()
@@ -15,7 +16,7 @@ class RepositoryCommand extends Command
         $name = $this->argument('name');
 
         $directory = app_path('Contracts/Repositories');
-        $filePath = $directory . '/' . $name . 'Repository.php';
+        $filePath = $directory.'/'.$name.'Repository.php';
 
         if (! File::exists($directory)) {
             File::makeDirectory($directory, 0755, true);
@@ -23,6 +24,7 @@ class RepositoryCommand extends Command
 
         if (File::exists($filePath)) {
             $this->error('Repository already exists!');
+
             return;
         }
 

@@ -16,15 +16,15 @@ class PromoteClassRequest extends ApiRequest
     {
         return [
             'homeroom_teacher_id' => [
-                'required', 
-                'uuid', 
+                'required',
+                'uuid',
                 'exists:employees,id',
                 function ($attribute, $value, $fail) {
                     $employee = Employee::find($value);
-                    if ($employee && !$employee->user->hasRole('homeroom_teacher')) {
+                    if ($employee && ! $employee->user->hasRole('homeroom_teacher')) {
                         $fail('Wali kelas yang dipilih tidak memiliki hak akses sebagai wali kelas.');
                     }
-                }
+                },
             ],
         ];
     }

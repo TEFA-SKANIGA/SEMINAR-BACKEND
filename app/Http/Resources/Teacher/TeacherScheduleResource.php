@@ -2,14 +2,14 @@
 
 namespace App\Http\Resources\Teacher;
 
+use App\Traits\Resources\FormatsTimeTrait;
+use App\Traits\Resources\HasEnumLabelsTrait;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
-use App\Traits\Resources\HasEnumLabelsTrait;
-use App\Traits\Resources\FormatsTimeTrait;
 
 class TeacherScheduleResource extends JsonResource
 {
-    use HasEnumLabelsTrait, FormatsTimeTrait;
+    use FormatsTimeTrait, HasEnumLabelsTrait;
 
     public function toArray(Request $request): array
     {

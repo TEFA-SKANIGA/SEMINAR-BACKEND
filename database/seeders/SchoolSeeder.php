@@ -2,11 +2,11 @@
 
 namespace Database\Seeders;
 
+use App\Enums\AccreditationEnum;
+use App\Enums\SchoolTypeEnum;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use App\Enums\SchoolTypeEnum;
-use App\Enums\AccreditationEnum;
 
 class SchoolSeeder extends Seeder
 {

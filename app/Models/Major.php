@@ -10,12 +10,16 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Major extends Model
 {
-    use HasFactory, HasUuids, HasManyClassrooms, SoftDeletes;
+    use HasFactory, HasManyClassrooms, HasUuids, SoftDeletes;
 
     public $incrementing = false;
+
     protected $keyType = 'string';
+
     protected $primaryKey = 'id';
+
     protected $table = 'majors';
+
     protected $fillable = [
         'name',
     ];

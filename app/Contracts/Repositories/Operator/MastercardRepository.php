@@ -5,6 +5,7 @@ namespace App\Contracts\Repositories\Operator;
 use App\Contracts\Interfaces\Operator\MastercardInterface;
 use App\Contracts\Repositories\BaseRepository;
 use App\Models\Mastercard;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
 
 /**
@@ -35,6 +36,7 @@ class MastercardRepository extends BaseRepository implements MastercardInterface
     public function update(mixed $id, array $data): mixed
     {
         $this->show($id)->update($data);
+
         return $this->show($id);
     }
 
@@ -66,5 +68,10 @@ class MastercardRepository extends BaseRepository implements MastercardInterface
     public function restore(mixed $id): bool
     {
         return $this->model->withTrashed()->findOrFail($id)->restore();
+    }
+
+    public function getAll(): Collection
+    {
+        return $this->model->query()->get();
     }
 }

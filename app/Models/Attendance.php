@@ -2,31 +2,35 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\SoftDeletes;
-use App\Enums\AttendanceStatusEnum;
 use App\Enums\AttendanceProofEnum;
+use App\Enums\AttendanceStatusEnum;
 use App\Traits\Models\BelongsToAttendancePermission;
 use App\Traits\Models\BelongsToClassroomStudents;
+use App\Traits\Models\BelongsToLessonSchedule;
 use App\Traits\Models\BelongsToRfid;
 use App\Traits\Models\BelongsToStudent;
 use App\Traits\Models\BelongsToSubject;
 use App\Traits\Models\BelongsToTeacher;
-use App\Traits\Models\BelongsToLessonSchedule;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Attendance extends Model
 {
-    use HasFactory, HasUuids, BelongsToStudent,
-    BelongsToSubject, BelongsToTeacher,
-    BelongsToLessonSchedule, BelongsToClassroomStudents,
-    BelongsToRfid, BelongsToAttendancePermission, SoftDeletes;
+    use BelongsToAttendancePermission, BelongsToClassroomStudents, BelongsToLessonSchedule,
+        BelongsToRfid, BelongsToStudent,
+        BelongsToSubject, BelongsToTeacher,
+        HasFactory, HasUuids, SoftDeletes;
 
     public $incrementing = false;
+
     protected $keyType = 'string';
+
     protected $primaryKey = 'id';
+
     protected $table = 'attendances';
+
     protected $fillable = [
         'classroom_student_id',
         'student_id',
@@ -87,7 +91,7 @@ class Attendance extends Model
     {
         return $query->whereIn('status', [
             AttendanceStatusEnum::PRESENT->value,
-            AttendanceStatusEnum::LATE->value
+            AttendanceStatusEnum::LATE->value,
         ]);
     }
 

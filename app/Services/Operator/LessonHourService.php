@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Services\Operator;
 
 use App\Contracts\Repositories\Operator\LessonHourRepository;
@@ -21,19 +22,19 @@ class LessonHourService
         return DB::transaction(function () use ($request) {
             $data = $request->validated();
 
-            if ($data["day"] instanceof \BackedEnum) {
-                $data["day"] = $data["day"]->value;
+            if ($data['day'] instanceof \BackedEnum) {
+                $data['day'] = $data['day']->value;
             }
 
             $this->validateTimeOverlap($data);
 
-            $data["order"] = 0;
-            $data["name"] = $this->generateName($data["is_lesson"], 0);
+            $data['order'] = 0;
+            $data['name'] = $this->generateName($data['is_lesson'], 0);
 
             $created = $this->lessonHourRepository->store($data);
             $this->reorderAndRenameByDayAndType(
-                $data["day"],
-                (bool) $data["is_lesson"],
+                $data['day'],
+                (bool) $data['is_lesson'],
             );
 
             return $this->lessonHourRepository->show($created->id);
@@ -56,8 +57,8 @@ class LessonHourService
             $this->validateTimeOverlap($data, $dayString, $id);
 
             $this->lessonHourRepository->update($id, [
-                "start" => $data["start"],
-                "end" => $data["end"],
+                'start' => $data['start'],
+                'end' => $data['end'],
             ]);
 
             $this->reorderAndRenameByDayAndType(
@@ -76,7 +77,7 @@ class LessonHourService
 
             if ($this->lessonHourRepository->isUsedInSchedules($id)) {
                 throw new \Exception(
-                    "Tidak dapat menghapus jam pelajaran karena sedang digunakan dalam jadwal",
+                    'Tidak dapat menghapus jam pelajaran karena sedang digunakan dalam jadwal',
                 );
             }
 
@@ -108,7 +109,7 @@ class LessonHourService
         ?string $excludeId = null,
     ): void {
         if ($day === null) {
-            $day = $data["day"];
+            $day = $data['day'];
 
             if ($day instanceof \BackedEnum) {
                 $day = $day->value;
@@ -118,13 +119,13 @@ class LessonHourService
         if (
             $this->lessonHourRepository->checkTimeOverlap(
                 $day,
-                $data["start"],
-                $data["end"],
+                $data['start'],
+                $data['end'],
                 $excludeId,
             )
         ) {
             throw new \Exception(
-                "Waktu jam pelajaran bertabrakan dengan jam pelajaran lainnya di hari yang sama",
+                'Waktu jam pelajaran bertabrakan dengan jam pelajaran lainnya di hari yang sama',
             );
         }
     }
@@ -140,15 +141,15 @@ class LessonHourService
     ): void {
         $hours = $this->lessonHourRepository
             ->getByDay($day)
-            ->where("is_lesson", $isLesson)
-            ->sortBy("start");
+            ->where('is_lesson', $isLesson)
+            ->sortBy('start');
 
         $order = 1;
         foreach ($hours as $hour) {
             $newName = $this->generateName($isLesson, $order);
             $this->lessonHourRepository->update($hour->id, [
-                "order" => $order,
-                "name" => $newName,
+                'order' => $order,
+                'name' => $newName,
             ]);
             $order++;
         }

@@ -7,13 +7,15 @@ use App\Contracts\Repositories\Operator\LessonScheduleRepository;
 use App\Contracts\Repositories\Operator\StudentRepository;
 use App\Enums\DayEnum;
 use App\Models\User;
-use Illuminate\Http\Request;
 use Carbon\Carbon;
+use Illuminate\Http\Request;
 
 class StudentService
 {
     private StudentRepository $studentRepository;
+
     private AttendanceRepository $attendanceRepository;
+
     private LessonScheduleRepository $lessonScheduleRepository;
 
     public function __construct(StudentRepository $studentRepository, AttendanceRepository $attendanceRepository, LessonScheduleRepository $lessonScheduleRepository)
@@ -26,12 +28,14 @@ class StudentService
     public function getClassroomInfo(User $user, Request $request): array
     {
         $studentId = $user->student->id;
+
         return $this->studentRepository->getClassroomInfo($studentId, 12);
     }
 
     public function getStudentHistory(User $user, Request $request)
     {
         $studentId = $user->student->id;
+
         return $this->attendanceRepository->getStudentHistory($studentId, 10);
     }
 
@@ -40,12 +44,12 @@ class StudentService
         $studentId = $user->student->id;
         $classroom = $this->studentRepository->getStudentActiveClassroom($studentId);
 
-        if (!$day) {
+        if (! $day) {
             $day = DayEnum::from(strtolower(Carbon::now()->format('l')))->value;
         }
 
-        if (!$classroom) {
-            throw new \Exception('Siswa ini tidak memiliki kelas aktif',400);
+        if (! $classroom) {
+            throw new \Exception('Siswa ini tidak memiliki kelas aktif', 400);
         }
 
         $schedules = $this->lessonScheduleRepository->getLessonScheduleClassroomAndDay($classroom->id, $day);
@@ -53,7 +57,7 @@ class StudentService
         return [
             'classroom' => $classroom,
             'day' => $day,
-            'schedules' => $schedules
+            'schedules' => $schedules,
         ];
     }
 }

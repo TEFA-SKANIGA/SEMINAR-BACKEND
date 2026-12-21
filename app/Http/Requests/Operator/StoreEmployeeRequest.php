@@ -2,12 +2,12 @@
 
 namespace App\Http\Requests\Operator;
 
-use Illuminate\Validation\Rule;
-use App\Models\User;
-use App\Models\Employee;
-use App\Enums\RoleEnum;
 use App\Enums\GenderEnum;
+use App\Enums\RoleEnum;
 use App\Http\Requests\ApiRequest;
+use App\Models\Employee;
+use App\Models\User;
+use Illuminate\Validation\Rule;
 
 class StoreEmployeeRequest extends ApiRequest
 {
@@ -27,7 +27,7 @@ class StoreEmployeeRequest extends ApiRequest
                 Rule::unique(User::class, 'email'),
             ],
             'image' => 'nullable|mimes:png,jpg,jpeg|max:1024',
-            'nip'   => [
+            'nip' => [
                 'required',
                 'string',
                 'max:18',
@@ -35,7 +35,7 @@ class StoreEmployeeRequest extends ApiRequest
             ],
             'nik' => 'nullable|string|max:16',
             'religion_id' => 'required|exists:religions,id',
-            'gender' => 'required|in:' . implode(',', GenderEnum::values()),
+            'gender' => 'required|in:'.implode(',', GenderEnum::values()),
             'birth_date' => 'required|date|before:today',
             'birth_place' => 'required|string|max:255',
             'address' => 'required|string|max:500',
@@ -44,8 +44,6 @@ class StoreEmployeeRequest extends ApiRequest
             'roles.*' => ['required', 'string', Rule::in(RoleEnum::values())],
         ];
     }
-
-
 
     public function messages(): array
     {

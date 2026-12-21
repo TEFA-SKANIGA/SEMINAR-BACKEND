@@ -3,30 +3,37 @@
 namespace App\Exports;
 
 use App\Enums\AttendanceStatusEnum;
-use Maatwebsite\Excel\Concerns\FromCollection;
-use Maatwebsite\Excel\Concerns\WithTitle;
-use Maatwebsite\Excel\Concerns\WithStyles;
-use Maatwebsite\Excel\Concerns\WithEvents;
-use Maatwebsite\Excel\Concerns\WithCustomStartCell;
-use Maatwebsite\Excel\Events\AfterSheet;
-use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
-use PhpOffice\PhpSpreadsheet\Style\Border;
-use PhpOffice\PhpSpreadsheet\Style\Fill;
-use PhpOffice\PhpSpreadsheet\Style\Alignment;
-use PhpOffice\PhpSpreadsheet\Style\Color;
 use Illuminate\Support\Collection;
+use Maatwebsite\Excel\Concerns\FromCollection;
+use Maatwebsite\Excel\Concerns\WithCustomStartCell;
+use Maatwebsite\Excel\Concerns\WithEvents;
+use Maatwebsite\Excel\Concerns\WithStyles;
+use Maatwebsite\Excel\Concerns\WithTitle;
+use Maatwebsite\Excel\Events\AfterSheet;
+use PhpOffice\PhpSpreadsheet\Style\Alignment;
+use PhpOffice\PhpSpreadsheet\Style\Border;
+use PhpOffice\PhpSpreadsheet\Style\Color;
+use PhpOffice\PhpSpreadsheet\Style\Fill;
+use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
-class AttendanceRecapExport implements FromCollection, WithTitle, WithStyles, WithEvents, WithCustomStartCell
+class AttendanceRecapExport implements FromCollection, WithCustomStartCell, WithEvents, WithStyles, WithTitle
 {
     protected array $recapData;
 
     private const COLOR_PRIMARY_BLUE = '1E40AF';
+
     private const COLOR_SECONDARY_BLUE = '3B82F6';
+
     private const COLOR_LIGHT_GRAY_BG = 'F8FAFC';
+
     private const COLOR_LIGHTER_GRAY_BG = 'F3F4F6';
+
     private const COLOR_BORDER = 'E2E8F0';
+
     private const COLOR_TEXT_DARK = '1F2937';
+
     private const COLOR_TEXT_GRAY = '6B7280';
+
     private const COLOR_WHITE = 'FFFFFF';
 
     public function __construct(array $recapData)
@@ -36,13 +43,13 @@ class AttendanceRecapExport implements FromCollection, WithTitle, WithStyles, Wi
 
     public function collection(): Collection
     {
-        $rows = new Collection();
+        $rows = new Collection;
 
         // Metadata
         $rows->push(['Tanggal', ':', $this->recapData['date'] ?? '-']);
         $rows->push(['Kelas', ':', $this->recapData['classroom']['name'] ?? '-']);
         $rows->push(['Tahun Ajaran', ':', $this->recapData['tahun_ajaran'] ?? '-']);
-        $rows->push(['Total Siswa', ':', (string)($this->recapData['total_students'] ?? 0)]);
+        $rows->push(['Total Siswa', ':', (string) ($this->recapData['total_students'] ?? 0)]);
         $rows->push(['']);
 
         // Summary
@@ -65,7 +72,7 @@ class AttendanceRecapExport implements FromCollection, WithTitle, WithStyles, Wi
                 $no++,
                 $student['nisn'] ?? '-',
                 $student['student_name'] ?? '-',
-                $this->translateStatus($student['status'] ?? 'absent')
+                $this->translateStatus($student['status'] ?? 'absent'),
             ]);
         }
 
@@ -94,12 +101,12 @@ class AttendanceRecapExport implements FromCollection, WithTitle, WithStyles, Wi
                 'font' => [
                     'name' => 'Calibri',
                     'size' => 11,
-                    'color' => ['rgb' => self::COLOR_TEXT_DARK]
+                    'color' => ['rgb' => self::COLOR_TEXT_DARK],
                 ],
                 'alignment' => [
                     'wrapText' => true,
                     'vertical' => Alignment::VERTICAL_CENTER,
-                ]
+                ],
             ],
         ];
     }
@@ -119,7 +126,7 @@ class AttendanceRecapExport implements FromCollection, WithTitle, WithStyles, Wi
                 $this->styleAttendanceTable($sheet);
                 $this->optimizeColumnWidths($sheet);
                 $this->configurePrintSettings($sheet);
-            }
+            },
         ];
     }
 
@@ -132,7 +139,7 @@ class AttendanceRecapExport implements FromCollection, WithTitle, WithStyles, Wi
                 'name' => 'Calibri',
                 'size' => 18,
                 'bold' => true,
-                'color' => ['rgb' => self::COLOR_WHITE]
+                'color' => ['rgb' => self::COLOR_WHITE],
             ],
             'alignment' => [
                 'horizontal' => Alignment::HORIZONTAL_CENTER,
@@ -141,8 +148,8 @@ class AttendanceRecapExport implements FromCollection, WithTitle, WithStyles, Wi
             ],
             'fill' => [
                 'fillType' => Fill::FILL_SOLID,
-                'startColor' => ['rgb' => self::COLOR_PRIMARY_BLUE]
-            ]
+                'startColor' => ['rgb' => self::COLOR_PRIMARY_BLUE],
+            ],
         ]);
         $sheet->getRowDimension(1)->setRowHeight(32);
 
@@ -153,7 +160,7 @@ class AttendanceRecapExport implements FromCollection, WithTitle, WithStyles, Wi
                 'name' => 'Calibri',
                 'size' => 14,
                 'bold' => true,
-                'color' => ['rgb' => self::COLOR_WHITE]
+                'color' => ['rgb' => self::COLOR_WHITE],
             ],
             'alignment' => [
                 'horizontal' => Alignment::HORIZONTAL_CENTER,
@@ -161,18 +168,18 @@ class AttendanceRecapExport implements FromCollection, WithTitle, WithStyles, Wi
             ],
             'fill' => [
                 'fillType' => Fill::FILL_SOLID,
-                'startColor' => ['rgb' => self::COLOR_SECONDARY_BLUE]
-            ]
+                'startColor' => ['rgb' => self::COLOR_SECONDARY_BLUE],
+            ],
         ]);
         $sheet->getRowDimension(2)->setRowHeight(28);
 
-        $sheet->setCellValue('A3', 'Tanggal: ' . ($this->recapData['date'] ?? 'N/A'));
+        $sheet->setCellValue('A3', 'Tanggal: '.($this->recapData['date'] ?? 'N/A'));
         $sheet->mergeCells('A3:D3');
         $sheet->getStyle('A3')->applyFromArray([
             'font' => [
                 'name' => 'Calibri',
                 'size' => 11,
-                'color' => ['rgb' => self::COLOR_WHITE]
+                'color' => ['rgb' => self::COLOR_WHITE],
             ],
             'alignment' => [
                 'horizontal' => Alignment::HORIZONTAL_CENTER,
@@ -180,8 +187,8 @@ class AttendanceRecapExport implements FromCollection, WithTitle, WithStyles, Wi
             ],
             'fill' => [
                 'fillType' => Fill::FILL_SOLID,
-                'startColor' => ['rgb' => self::COLOR_SECONDARY_BLUE]
-            ]
+                'startColor' => ['rgb' => self::COLOR_SECONDARY_BLUE],
+            ],
         ]);
         $sheet->getRowDimension(3)->setRowHeight(24);
 
@@ -189,14 +196,14 @@ class AttendanceRecapExport implements FromCollection, WithTitle, WithStyles, Wi
         $sheet->getStyle('A4:D4')->applyFromArray([
             'fill' => [
                 'fillType' => Fill::FILL_SOLID,
-                'startColor' => ['rgb' => self::COLOR_LIGHT_GRAY_BG]
+                'startColor' => ['rgb' => self::COLOR_LIGHT_GRAY_BG],
             ],
             'borders' => [
                 'bottom' => [
                     'borderStyle' => Border::BORDER_MEDIUM,
-                    'color' => ['rgb' => self::COLOR_SECONDARY_BLUE]
-                ]
-            ]
+                    'color' => ['rgb' => self::COLOR_SECONDARY_BLUE],
+                ],
+            ],
         ]);
         $sheet->getRowDimension(4)->setRowHeight(8);
         $sheet->getRowDimension(5)->setRowHeight(4);
@@ -213,7 +220,7 @@ class AttendanceRecapExport implements FromCollection, WithTitle, WithStyles, Wi
                 'font' => [
                     'bold' => true,
                     'size' => 11,
-                    'color' => ['rgb' => self::COLOR_TEXT_GRAY]
+                    'color' => ['rgb' => self::COLOR_TEXT_GRAY],
                 ],
                 'alignment' => [
                     'horizontal' => Alignment::HORIZONTAL_LEFT,
@@ -221,22 +228,22 @@ class AttendanceRecapExport implements FromCollection, WithTitle, WithStyles, Wi
                 ],
                 'fill' => [
                     'fillType' => Fill::FILL_SOLID,
-                    'startColor' => ['rgb' => self::COLOR_LIGHT_GRAY_BG]
-                ]
+                    'startColor' => ['rgb' => self::COLOR_LIGHT_GRAY_BG],
+                ],
             ]);
 
             $sheet->getStyle("B{$row}")->applyFromArray([
                 'alignment' => ['horizontal' => Alignment::HORIZONTAL_CENTER],
                 'fill' => [
                     'fillType' => Fill::FILL_SOLID,
-                    'startColor' => ['rgb' => self::COLOR_LIGHT_GRAY_BG]
-                ]
+                    'startColor' => ['rgb' => self::COLOR_LIGHT_GRAY_BG],
+                ],
             ]);
 
             $sheet->getStyle("C{$row}:D{$row}")->applyFromArray([
                 'font' => [
                     'size' => 11,
-                    'color' => ['rgb' => self::COLOR_TEXT_DARK]
+                    'color' => ['rgb' => self::COLOR_TEXT_DARK],
                 ],
                 'alignment' => [
                     'horizontal' => Alignment::HORIZONTAL_LEFT,
@@ -244,14 +251,14 @@ class AttendanceRecapExport implements FromCollection, WithTitle, WithStyles, Wi
                 ],
                 'fill' => [
                     'fillType' => Fill::FILL_SOLID,
-                    'startColor' => ['rgb' => self::COLOR_WHITE]
+                    'startColor' => ['rgb' => self::COLOR_WHITE],
                 ],
                 'borders' => [
                     'bottom' => [
                         'borderStyle' => Border::BORDER_HAIR,
-                        'color' => ['rgb' => self::COLOR_BORDER]
-                    ]
-                ]
+                        'color' => ['rgb' => self::COLOR_BORDER],
+                    ],
+                ],
             ]);
 
             $sheet->getRowDimension($row)->setRowHeight(22);
@@ -270,7 +277,7 @@ class AttendanceRecapExport implements FromCollection, WithTitle, WithStyles, Wi
                 'name' => 'Calibri',
                 'size' => 12,
                 'bold' => true,
-                'color' => ['rgb' => self::COLOR_SECONDARY_BLUE]
+                'color' => ['rgb' => self::COLOR_SECONDARY_BLUE],
             ],
             'alignment' => [
                 'horizontal' => Alignment::HORIZONTAL_LEFT,
@@ -279,9 +286,9 @@ class AttendanceRecapExport implements FromCollection, WithTitle, WithStyles, Wi
             'borders' => [
                 'bottom' => [
                     'borderStyle' => Border::BORDER_MEDIUM,
-                    'color' => ['rgb' => self::COLOR_SECONDARY_BLUE]
-                ]
-            ]
+                    'color' => ['rgb' => self::COLOR_SECONDARY_BLUE],
+                ],
+            ],
         ]);
         $sheet->getRowDimension(12)->setRowHeight(24);
 
@@ -296,7 +303,7 @@ class AttendanceRecapExport implements FromCollection, WithTitle, WithStyles, Wi
             $sheet->getStyle("A{$row}")->applyFromArray([
                 'font' => [
                     'size' => 11,
-                    'color' => ['rgb' => self::COLOR_TEXT_DARK]
+                    'color' => ['rgb' => self::COLOR_TEXT_DARK],
                 ],
                 'alignment' => [
                     'horizontal' => Alignment::HORIZONTAL_LEFT,
@@ -304,13 +311,13 @@ class AttendanceRecapExport implements FromCollection, WithTitle, WithStyles, Wi
                 ],
                 'fill' => [
                     'fillType' => Fill::FILL_SOLID,
-                    'startColor' => ['rgb' => self::COLOR_LIGHTER_GRAY_BG]
+                    'startColor' => ['rgb' => self::COLOR_LIGHTER_GRAY_BG],
                 ],
                 'borders' => [
                     'left' => ['borderStyle' => Border::BORDER_THIN, 'color' => ['rgb' => self::COLOR_BORDER]],
                     'top' => ['borderStyle' => Border::BORDER_THIN, 'color' => ['rgb' => self::COLOR_BORDER]],
-                    'bottom' => ['borderStyle' => Border::BORDER_THIN, 'color' => ['rgb' => self::COLOR_BORDER]]
-                ]
+                    'bottom' => ['borderStyle' => Border::BORDER_THIN, 'color' => ['rgb' => self::COLOR_BORDER]],
+                ],
             ]);
 
             $sheet->setCellValue("B{$row}", $value);
@@ -318,29 +325,29 @@ class AttendanceRecapExport implements FromCollection, WithTitle, WithStyles, Wi
                 'font' => [
                     'size' => 11,
                     'bold' => true,
-                    'color' => ['rgb' => self::COLOR_PRIMARY_BLUE]
+                    'color' => ['rgb' => self::COLOR_PRIMARY_BLUE],
                 ],
                 'alignment' => [
                     'horizontal' => Alignment::HORIZONTAL_CENTER,
                     'vertical' => Alignment::VERTICAL_CENTER,
-                    'numberFormat' => ['formatCode' => '0']
+                    'numberFormat' => ['formatCode' => '0'],
                 ],
                 'fill' => [
                     'fillType' => Fill::FILL_SOLID,
-                    'startColor' => ['rgb' => self::COLOR_LIGHTER_GRAY_BG]
+                    'startColor' => ['rgb' => self::COLOR_LIGHTER_GRAY_BG],
                 ],
                 'borders' => [
                     'right' => ['borderStyle' => Border::BORDER_THIN, 'color' => ['rgb' => self::COLOR_BORDER]],
                     'top' => ['borderStyle' => Border::BORDER_THIN, 'color' => ['rgb' => self::COLOR_BORDER]],
-                    'bottom' => ['borderStyle' => Border::BORDER_THIN, 'color' => ['rgb' => self::COLOR_BORDER]]
-                ]
+                    'bottom' => ['borderStyle' => Border::BORDER_THIN, 'color' => ['rgb' => self::COLOR_BORDER]],
+                ],
             ]);
 
             $sheet->getStyle("C{$row}:D{$row}")->applyFromArray([
                 'fill' => [
                     'fillType' => Fill::FILL_SOLID,
-                    'startColor' => ['rgb' => self::COLOR_WHITE]
-                ]
+                    'startColor' => ['rgb' => self::COLOR_WHITE],
+                ],
             ]);
 
             $sheet->getRowDimension($row)->setRowHeight(20);
@@ -356,7 +363,7 @@ class AttendanceRecapExport implements FromCollection, WithTitle, WithStyles, Wi
                 'name' => 'Calibri',
                 'size' => 12,
                 'bold' => true,
-                'color' => ['rgb' => self::COLOR_SECONDARY_BLUE]
+                'color' => ['rgb' => self::COLOR_SECONDARY_BLUE],
             ],
             'alignment' => [
                 'horizontal' => Alignment::HORIZONTAL_LEFT,
@@ -365,9 +372,9 @@ class AttendanceRecapExport implements FromCollection, WithTitle, WithStyles, Wi
             'borders' => [
                 'bottom' => [
                     'borderStyle' => Border::BORDER_MEDIUM,
-                    'color' => ['rgb' => self::COLOR_SECONDARY_BLUE]
-                ]
-            ]
+                    'color' => ['rgb' => self::COLOR_SECONDARY_BLUE],
+                ],
+            ],
         ]);
         $sheet->getRowDimension(19)->setRowHeight(24);
 
@@ -382,7 +389,7 @@ class AttendanceRecapExport implements FromCollection, WithTitle, WithStyles, Wi
                     'name' => 'Calibri',
                     'size' => 11,
                     'bold' => true,
-                    'color' => ['rgb' => self::COLOR_WHITE]
+                    'color' => ['rgb' => self::COLOR_WHITE],
                 ],
                 'alignment' => [
                     'horizontal' => Alignment::HORIZONTAL_CENTER,
@@ -391,14 +398,14 @@ class AttendanceRecapExport implements FromCollection, WithTitle, WithStyles, Wi
                 ],
                 'fill' => [
                     'fillType' => Fill::FILL_SOLID,
-                    'startColor' => ['rgb' => self::COLOR_PRIMARY_BLUE]
+                    'startColor' => ['rgb' => self::COLOR_PRIMARY_BLUE],
                 ],
                 'borders' => [
                     'allBorders' => [
                         'borderStyle' => Border::BORDER_THIN,
-                        'color' => ['rgb' => self::COLOR_PRIMARY_BLUE]
-                    ]
-                ]
+                        'color' => ['rgb' => self::COLOR_PRIMARY_BLUE],
+                    ],
+                ],
             ]);
         }
         $sheet->getRowDimension($headerRow)->setRowHeight(24);
@@ -417,7 +424,7 @@ class AttendanceRecapExport implements FromCollection, WithTitle, WithStyles, Wi
                 $sheet->getStyle($cellRef)->applyFromArray([
                     'font' => [
                         'size' => 10,
-                        'color' => ['rgb' => self::COLOR_TEXT_DARK]
+                        'color' => ['rgb' => self::COLOR_TEXT_DARK],
                     ],
                     'alignment' => [
                         'horizontal' => Alignment::HORIZONTAL_LEFT,
@@ -426,14 +433,14 @@ class AttendanceRecapExport implements FromCollection, WithTitle, WithStyles, Wi
                     ],
                     'fill' => [
                         'fillType' => Fill::FILL_SOLID,
-                        'startColor' => ['rgb' => $backgroundColor]
+                        'startColor' => ['rgb' => $backgroundColor],
                     ],
                     'borders' => [
                         'allBorders' => [
                             'borderStyle' => Border::BORDER_THIN,
-                            'color' => ['rgb' => self::COLOR_BORDER]
-                        ]
-                    ]
+                            'color' => ['rgb' => self::COLOR_BORDER],
+                        ],
+                    ],
                 ]);
             }
 
@@ -474,7 +481,7 @@ class AttendanceRecapExport implements FromCollection, WithTitle, WithStyles, Wi
 
     private function configurePrintSettings(Worksheet $sheet): void
     {
-        $sheet->getPageSetup()->setPrintArea('A1:D' . $sheet->getHighestRow());
+        $sheet->getPageSetup()->setPrintArea('A1:D'.$sheet->getHighestRow());
 
         $sheet->getPageSetup()->setFitToPage(true);
         $sheet->getPageSetup()->setFitToHeight(0);
@@ -486,7 +493,7 @@ class AttendanceRecapExport implements FromCollection, WithTitle, WithStyles, Wi
         $sheet->getPageMargins()->setBottom(0.75);
 
         $sheet->getHeaderFooter()->setOddHeader('&CAttendance Report - &D');
-        $sheet->getHeaderFooter()->setOddFooter('&LPage &P of &N&R' . date('Y-m-d H:i:s'));
+        $sheet->getHeaderFooter()->setOddFooter('&LPage &P of &N&R'.date('Y-m-d H:i:s'));
 
         $sheet->getPageSetup()->setOrientation('portrait');
         $sheet->getPageSetup()->setPaperSize(0);

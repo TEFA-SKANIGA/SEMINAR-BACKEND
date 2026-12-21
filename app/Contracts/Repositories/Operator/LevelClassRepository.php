@@ -37,4 +37,9 @@ class LevelClassRepository extends BaseRepository implements LevelClassInterface
     {
         return $this->show($id)->delete();
     }
+
+    public function findNextLevel(int $levelOrder): ?LevelClass
+    {
+        return $this->model->query()->where('level_order', '>', $levelOrder)->orderBy('level_order')->first();
+    }
 }

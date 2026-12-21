@@ -19,7 +19,7 @@ class UpdateEmailService
     {
         $user = Auth::user();
 
-        if (!$user) {
+        if (! $user) {
             throw new \Exception('User tidak terautentikasi', 401);
         }
 

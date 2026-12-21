@@ -30,7 +30,7 @@ class StudentSeeder extends Seeder
                 [
                     'id' => Str::uuid(),
                     'name' => $name,
-                    'slug' => Str::slug($name) . '-' . $i,
+                    'slug' => Str::slug($name).'-'.$i,
                     'password' => Hash::make($nisn),
                     'email_verified_at' => now(),
                 ]
@@ -50,9 +50,9 @@ class StudentSeeder extends Seeder
                     'gender' => $gender->value,
                     'birth_date' => now()->subYears(rand(15, 18))->format('Y-m-d'),
                     'birth_place' => $this->randomCity(),
-                    'address' => 'Jl. Pelajar No.' . $i . ', Kota Contoh',
-                    'number_kk' => '32' . str_pad($i, 14, '0', STR_PAD_LEFT),
-                    'number_akta' => 'AK' . str_pad($i, 11, '0', STR_PAD_LEFT),
+                    'address' => 'Jl. Pelajar No.'.$i.', Kota Contoh',
+                    'number_kk' => '32'.str_pad($i, 14, '0', STR_PAD_LEFT),
+                    'number_akta' => 'AK'.str_pad($i, 11, '0', STR_PAD_LEFT),
                     'order_child' => rand(1, 3),
                     'count_siblings' => rand(0, 4),
                 ]
@@ -78,6 +78,7 @@ class StudentSeeder extends Seeder
     private function randomCity(): string
     {
         $cities = ['Jakarta', 'Bandung', 'Surabaya', 'Yogyakkarta', 'Semarang'];
+
         return $cities[array_rand($cities)];
     }
 }

@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Traits\Models;
 
 use App\Models\ClassroomStudents;

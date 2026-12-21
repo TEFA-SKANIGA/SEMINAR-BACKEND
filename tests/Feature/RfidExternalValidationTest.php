@@ -44,8 +44,8 @@ class RfidExternalValidationTest extends TestCase
         $operator = User::create([
             'id' => (string) Str::uuid(),
             'name' => 'Operator Uji',
-            'slug' => 'operator-uji-' . Str::random(6),
-            'email' => 'operator.' . Str::random(6) . '@skaniga.com',
+            'slug' => 'operator-uji-'.Str::random(6),
+            'email' => 'operator.'.Str::random(6).'@skaniga.com',
             'password' => Hash::make('password123'),
         ]);
         $operator->assignRole(RoleEnum::SCHOOL->value);
@@ -65,8 +65,8 @@ class RfidExternalValidationTest extends TestCase
         $studentUser = User::create([
             'id' => (string) Str::uuid(),
             'name' => 'Siswa Uji',
-            'slug' => 'siswa-uji-' . Str::random(6),
-            'email' => 'siswa.' . Str::random(6) . '@skaniga.com',
+            'slug' => 'siswa-uji-'.Str::random(6),
+            'email' => 'siswa.'.Str::random(6).'@skaniga.com',
             'password' => Hash::make('password123'),
         ]);
         $studentUser->assignRole(RoleEnum::STUDENT->value);

@@ -2,25 +2,27 @@
 
 namespace App\Services\Operator;
 
+use App\Contracts\Repositories\Operator\MastercardRepository;
 use App\Contracts\Repositories\Operator\RfidRepository;
+use App\Enums\RfidStatusEnum;
+use App\Enums\StudentStatusEnum;
 use App\Http\Requests\Operator\StoreRfidRequest;
 use App\Http\Requests\Operator\UpdateRfidRequest;
 use App\Models\Rfid;
-use App\Models\Mastercard;
-use App\Enums\RfidStatusEnum;
-use App\Enums\StudentStatusEnum;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class RfidService
 {
     private RfidRepository $rfidRepository;
 
-    public function __construct(RfidRepository $rfidRepository)
-    {
+    public function __construct(
+        private readonly MastercardRepository $mastercardRepository,
+        RfidRepository $rfidRepository,
+    ) {
         $this->rfidRepository = $rfidRepository;
     }
 
@@ -31,26 +33,26 @@ class RfidService
 
     public function allCard(Request $request): Collection
     {
-        $students = Rfid::with(['student.user','student.classroomStudents.classroom'])
-        ->whereNotNull('student_id')->get()->map(function ($rfid) {
+        $students = $this->rfidRepository->getAssignedToStudents()->map(function ($rfid) {
             $student = $rfid->student;
             $activeClassroom = $student?->classroomStudents->where('status', StudentStatusEnum::ACTIVE->value)->first()?->classroom;
+
             return (object) [
-                'id'        => optional($student)->id,
-                'rfid'      => $rfid->rfid,
+                'id' => optional($student)->id,
+                'rfid' => $rfid->rfid,
                 'classroom' => $activeClassroom?->name ?? null,
-                'name'      => optional(optional($student)->user)->name,
-                'type'      => 'student',
+                'name' => optional(optional($student)->user)->name,
+                'type' => 'student',
             ];
         });
 
-        $mastercards = Mastercard::all()->map(function ($card) {
+        $mastercards = $this->mastercardRepository->getAll()->map(function ($card) {
             return (object) [
-                'id'        => $card->id,
-                'rfid'      => $card->rfid,
+                'id' => $card->id,
+                'rfid' => $card->rfid,
                 'classroom' => null,
-                'name'      => null,
-                'type'      => 'mastercard',
+                'name' => null,
+                'type' => 'mastercard',
             ];
         });
 
@@ -87,7 +89,7 @@ class RfidService
             $rfid = $this->rfidRepository->show($id);
             $data = $request->validated();
 
-            if (!is_null($rfid->student_id)) {
+            if (! is_null($rfid->student_id)) {
                 throw new \Exception('RFID ini sudah memiliki pengguna');
             }
             if ($this->rfidRepository->getByStudentId($data['student_id'])) {
@@ -102,6 +104,7 @@ class RfidService
     {
         return DB::transaction(function () use ($id) {
             $rfid = $this->rfidRepository->show($id);
+
             return $this->rfidRepository->unassignStudent($rfid->id);
         });
     }

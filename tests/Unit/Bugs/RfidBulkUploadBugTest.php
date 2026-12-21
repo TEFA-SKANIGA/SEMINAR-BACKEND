@@ -33,16 +33,16 @@ class RfidBulkUploadBugTest extends TestCase
     private function makeActiveRfid(string $rfidNumber, string $studentId = 'stu-1', string $rfidId = 'rfid-1'): Rfid
     {
         $user = new User(['name' => 'Ahmad Fauzi']);
-        $user->id = 'user-' . $studentId;
+        $user->id = 'user-'.$studentId;
 
         $cs = new ClassroomStudents([
             'classroom_id' => 'cls-1',
             'student_id' => $studentId,
             'status' => StudentStatusEnum::ACTIVE,
         ]);
-        $cs->id = 'cs-' . $studentId;
+        $cs->id = 'cs-'.$studentId;
 
-        $student = new Student();
+        $student = new Student;
         $student->id = $studentId;
         $student->setRelation('user', $user);
         $student->setRelation('classroomStudents', new EloquentCollection([$cs]));
@@ -112,7 +112,7 @@ class RfidBulkUploadBugTest extends TestCase
                 && $data['date'] === $payloadDate
                 && $data['checkin_time'] === '07:30:00'
                 && $data['status'] === AttendanceStatusEnum::ALPHA->value)
-            ->andReturn(new Attendance());
+            ->andReturn(new Attendance);
 
         // stu-2 tap 15:30:00 (>= checkout_start 15:00:00 pada 2025-02-10) -> harus terdeteksi checkout
         $attendanceRepo->shouldReceive('store')
@@ -122,7 +122,7 @@ class RfidBulkUploadBugTest extends TestCase
                 && $data['checkin_time'] === null
                 && $data['checkout_time'] === '15:30:00'
                 && $data['status'] === AttendanceStatusEnum::ALPHA->value)
-            ->andReturn(new Attendance());
+            ->andReturn(new Attendance);
 
         $lessonScheduleRepo = Mockery::mock(LessonScheduleRepository::class);
 
@@ -174,7 +174,7 @@ class RfidBulkUploadBugTest extends TestCase
             ->once()
             ->with('stu-2', $payloadDate)
             ->andReturn(null);
-        $attendanceRepo->shouldReceive('store')->once()->andReturn(new Attendance());
+        $attendanceRepo->shouldReceive('store')->once()->andReturn(new Attendance);
 
         $lessonScheduleRepo = Mockery::mock(LessonScheduleRepository::class);
 

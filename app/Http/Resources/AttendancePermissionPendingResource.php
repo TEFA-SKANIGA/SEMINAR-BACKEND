@@ -28,7 +28,7 @@ class AttendancePermissionPendingResource extends JsonResource
                 'label' => $this->type?->label(),
             ],
             'status' => [
-                'value' =>$this->status?->value,
+                'value' => $this->status?->value,
                 'label' => $this->status?->label(),
             ],
             'reason' => $this->reason,
@@ -41,13 +41,13 @@ class AttendancePermissionPendingResource extends JsonResource
             ->classroomStudents
             ->where('status', StudentStatusEnum::ACTIVE->value)
             ->first();
-    
-        if (!$activeClassroomStudent) {
+
+        if (! $activeClassroomStudent) {
             return ['message' => 'Siswa belum memiliki kelas aktif'];
         }
-    
+
         $activeClassroom = $activeClassroomStudent->classroom;
-    
+
         return [
             'id' => $activeClassroom->id,
             'name' => $activeClassroom->name,
