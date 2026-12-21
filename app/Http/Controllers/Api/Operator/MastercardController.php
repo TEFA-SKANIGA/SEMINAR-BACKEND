@@ -68,7 +68,7 @@ class MastercardController extends Controller
                 201
             );
         } catch (\Throwable $th) {
-            return ResponseHelper::error($th->getMessage());
+            return ResponseHelper::fromException($th, 400);
         }
     }
 
@@ -114,7 +114,7 @@ class MastercardController extends Controller
                 'Mastercard berhasil diperbarui'
             );
         } catch (\Throwable $th) {
-            return ResponseHelper::error($th->getMessage());
+            return ResponseHelper::fromException($th, 400);
         }
     }
 
@@ -133,7 +133,7 @@ class MastercardController extends Controller
             $this->mastercardService->delete($id);
             return ResponseHelper::success(null, 'Mastercard berhasil dihapus');
         } catch (\Throwable $th) {
-            return ResponseHelper::error($th->getMessage());
+            return ResponseHelper::fromException($th, 400);
         }
     }
 
@@ -158,7 +158,7 @@ class MastercardController extends Controller
                 return ResponseHelper::error('Mastercard tidak valid atau tidak ditemukan', 400);
             }
         } catch (\Throwable $th) {
-            return ResponseHelper::error($th->getMessage());
+            return ResponseHelper::fromException($th, 400);
         }
     }
 }

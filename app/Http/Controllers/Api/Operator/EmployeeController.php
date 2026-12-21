@@ -48,7 +48,7 @@ class EmployeeController extends Controller
                 'Daftar karyawan berhasil diambil'
             );
         } catch (\Throwable $th) {
-            return ResponseHelper::error($th->getMessage(), $th->getCode() ?: 500);
+            return ResponseHelper::fromException($th, 500);
         }
     }
 
@@ -83,7 +83,7 @@ class EmployeeController extends Controller
                 201
             );
         } catch (\Throwable $th) {
-            return ResponseHelper::error($th->getMessage(), $th->getCode() ?: 400);
+            return ResponseHelper::fromException($th, 400);
         }
     }
 
@@ -142,7 +142,7 @@ class EmployeeController extends Controller
                 'Data karyawan berhasil diperbarui'
             );
         } catch (\Throwable $th) {
-            return ResponseHelper::error($th->getMessage(), $th->getCode() ?: 400);
+            return ResponseHelper::fromException($th, 400);
         }
     }
 
@@ -165,7 +165,7 @@ class EmployeeController extends Controller
                 'Data karyawan berhasil dihapus'
             );
         } catch (\Throwable $th) {
-            return ResponseHelper::error($th->getMessage(), $th->getCode() ?: 400);
+            return ResponseHelper::fromException($th, 400);
         }
     }
 
@@ -207,7 +207,7 @@ class EmployeeController extends Controller
                 201
             );
         } catch (\Throwable $th) {
-            return ResponseHelper::error($th->getMessage(), $th->getCode() ?: 400);
+            return ResponseHelper::fromException($th, 400);
         }
     }
 }

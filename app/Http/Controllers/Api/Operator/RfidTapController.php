@@ -49,7 +49,7 @@ class RfidTapController extends Controller
             );
             return (new LogStudentTapResource($result))->response()->setStatusCode(200);
         } catch (\Throwable $e) {
-            return ResponseHelper::error($e->getMessage(), $e->getCode() ?: 500);
+            return ResponseHelper::fromException($e, 500);
         }
     }
 
@@ -81,7 +81,7 @@ class RfidTapController extends Controller
                 'History Tap RFID'
             );
         } catch (\Throwable $th) {
-            return ResponseHelper::error($th->getMessage(), $th->getCode() ?: 400);
+            return ResponseHelper::fromException($th, 400);
         }
     }
 }

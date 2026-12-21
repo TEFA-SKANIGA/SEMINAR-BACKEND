@@ -67,7 +67,7 @@ class AuthController extends Controller
 
             return ResponseHelper::success(new LoginResource($result), 'Login berhasil');
         } catch (\Throwable $th) {
-            return ResponseHelper::error($th->getMessage(), $th->getCode() ?: 400);
+            return ResponseHelper::fromException($th, 400);
         }
     }
 
@@ -87,7 +87,7 @@ class AuthController extends Controller
 
             return ResponseHelper::success(null, 'Logout berhasil');
         } catch (\Throwable $th) {
-            return ResponseHelper::error($th->getMessage(), $th->getCode() ?: 400);
+            return ResponseHelper::fromException($th, 400);
         }
     }
 
@@ -110,7 +110,7 @@ class AuthController extends Controller
 
             return ResponseHelper::success(null, 'Password berhasil diubah');
         } catch (\Throwable $th) {
-            return ResponseHelper::error($th->getMessage(), $th->getCode() ?: 400);
+            return ResponseHelper::fromException($th, 400);
         }
     }
 
@@ -133,7 +133,7 @@ class AuthController extends Controller
 
             return ResponseHelper::success(null, 'Password berhasil direset');
         } catch (\Throwable $th) {
-            return ResponseHelper::error($th->getMessage(), $th->getCode() ?: 400);
+            return ResponseHelper::fromException($th, 400);
         }
     }
 
@@ -156,7 +156,7 @@ class AuthController extends Controller
                 'Email berhasil diperbarui'
             );
         } catch (\Throwable $th) {
-            return ResponseHelper::error($th->getMessage(), $th->getCode() ?: 400);
+            return ResponseHelper::fromException($th, 400);
         }
     }
 
@@ -179,7 +179,7 @@ class AuthController extends Controller
                 'Foto profil berhasil diperbarui'
             );
         } catch (\Throwable $th) {
-            return ResponseHelper::error($th->getMessage(), $th->getCode() ?: 400);
+            return ResponseHelper::fromException($th, 400);
         }
     }
 
@@ -200,7 +200,7 @@ class AuthController extends Controller
                 'Profil berhasil diambil'
             );
         } catch (\Throwable $th) {
-            return ResponseHelper::error($th->getMessage(), $th->getCode() ?: 400);
+            return ResponseHelper::fromException($th, 400);
         }
     }
 }

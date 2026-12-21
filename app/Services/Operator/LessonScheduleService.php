@@ -48,12 +48,12 @@ class LessonScheduleService
             $request->validated()
         );
     
-        DB::transaction(function () use ($id, $data) {
+        return DB::transaction(function () use ($id, $data) {
             $this->validateScheduleConflict($data, $id);
             $this->lessonScheduleRepository->update($id, $data);
+
+            return $this->lessonScheduleRepository->show($id);
         });
-    
-        return $this->lessonScheduleRepository->show($id);
     }    
 
     public function show(string $id): LessonSchedule
@@ -79,11 +79,11 @@ class LessonScheduleService
     private function validateScheduleConflict(array $data, ?string $excludeId = null): void
     {
         if ($this->lessonScheduleRepository->checkClassroomConflict($data['classroom_id'], $data['day'], $data['lesson_hour_id'], $excludeId)) {
-            throw new Exception('Kelas sudah memiliki jadwal di hari dan jam yang sama.');
+            throw new Exception('Kelas sudah memiliki jadwal di hari dan jam yang sama.', 422);
         }
 
         if ($this->lessonScheduleRepository->checkTeacherConflict($data['teacher_id'], $data['day'], $data['lesson_hour_id'], $excludeId)) {
-            throw new Exception('Guru sudah memiliki jadwal mengajar di hari dan jam yang sama.');
+            throw new Exception('Guru sudah memiliki jadwal mengajar di hari dan jam yang sama.', 422);
         }
     }
 }

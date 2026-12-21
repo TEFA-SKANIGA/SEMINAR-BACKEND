@@ -34,7 +34,7 @@ class AttendanceRuleService
 
             $existing = $this->attendanceRuleRepository->getByDay($data['day']);
             if ($existing) {
-                throw new Exception('Aturan kehadiran untuk hari tersebut sudah ada');
+                throw new Exception('Aturan kehadiran untuk hari tersebut sudah ada', 409);
             }
 
             return $this->attendanceRuleRepository->store($data);
@@ -48,7 +48,7 @@ class AttendanceRuleService
             $existing = $this->attendanceRuleRepository->getByDay($day);
 
             if (!$existing) {
-                throw new Exception('Aturan kehadiran untuk hari tersebut tidak ditemukan');
+                throw new Exception('Aturan kehadiran untuk hari tersebut tidak ditemukan', 404);
             }
 
             if ($data['is_holiday'] ?? false) {
@@ -62,7 +62,7 @@ class AttendanceRuleService
 
                 if (empty($data['checkin_start']) || empty($data['checkin_end']) || 
                     empty($data['checkout_start']) || empty($data['checkout_end'])) {
-                    throw new Exception('Semua field waktu harus diisi ketika bukan hari libur');
+                    throw new Exception('Semua field waktu harus diisi ketika bukan hari libur', 422);
                 }
             }
 
@@ -80,15 +80,15 @@ class AttendanceRuleService
     private function validateTimeRanges(array $data): void
     {
         if ($data['checkin_end'] <= $data['checkin_start']) {
-            throw new Exception('Waktu akhir check-in harus setelah waktu mulai check-in');
+            throw new Exception('Waktu akhir check-in harus setelah waktu mulai check-in', 422);
         }
 
         if ($data['checkout_end'] <= $data['checkout_start']) {
-            throw new Exception('Waktu akhir check-out harus setelah waktu mulai check-out');
+            throw new Exception('Waktu akhir check-out harus setelah waktu mulai check-out', 422);
         }
 
         if ($data['checkout_start'] <= $data['checkin_end']) {
-            throw new Exception('Waktu mulai check-out harus setelah waktu akhir check-in');
+            throw new Exception('Waktu mulai check-out harus setelah waktu akhir check-in', 422);
         }
     }
 }

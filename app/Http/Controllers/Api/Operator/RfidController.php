@@ -48,7 +48,7 @@ class RfidController extends Controller
                 'List data RFID berhasil diambil'
             );
         } catch (\Throwable $th) {
-            return ResponseHelper::error($th->getMessage(), 500);
+            return ResponseHelper::fromException($th, 500);
         }
     }
 
@@ -74,7 +74,7 @@ class RfidController extends Controller
                 201
             );
         } catch (\Throwable $th) {
-            return ResponseHelper::error($th->getMessage(), $th->getCode() ?: 400);
+            return ResponseHelper::fromException($th, 400);
         }
     }
 
@@ -98,7 +98,7 @@ class RfidController extends Controller
                 'Data Siswa berhasil ditetapkan ke RFID'
             );
         } catch (\Throwable $th) {
-            return ResponseHelper::error($th->getMessage(), $th->getCode() ?: 400);
+            return ResponseHelper::fromException($th, 400);
         }
     }
 
@@ -121,7 +121,7 @@ class RfidController extends Controller
                 'Data Pengguna RFID berhasil dihapus, nomor RFID tetap tersimpan'
             );
         } catch (\Throwable $th) {
-            return ResponseHelper::error($th->getMessage(), $th->getCode() ?: 400);
+            return ResponseHelper::fromException($th, 400);
         }
     }
 
@@ -145,7 +145,7 @@ class RfidController extends Controller
                 'Data siswa yang tersedia berhasil diambil'
             );
         } catch (\Throwable $th) {
-            return ResponseHelper::error($th->getMessage(), 500);
+            return ResponseHelper::fromException($th, 500);
         }
     }
 
@@ -167,7 +167,7 @@ class RfidController extends Controller
                 'List data all RFID berhasil diambil'
             );
         } catch (\Throwable $th) {
-            return ResponseHelper::error($th->getMessage(), 500);
+            return ResponseHelper::fromException($th, 500);
         }
     }
 }

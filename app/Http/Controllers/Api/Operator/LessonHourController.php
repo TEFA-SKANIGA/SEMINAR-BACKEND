@@ -46,7 +46,7 @@ class LessonHourController extends Controller
                 201
             );
         } catch (\Throwable $th) {
-            return ResponseHelper::error($th->getMessage(), $th->getCode() ?: 400);
+            return ResponseHelper::fromException($th, 400);
         }
     }
 
@@ -71,7 +71,7 @@ class LessonHourController extends Controller
                 'Data jam pelajaran berhasil diperbarui'
             );
         } catch (\Throwable $th) {
-            return ResponseHelper::error($th->getMessage(), $th->getCode() ?: 400);
+            return ResponseHelper::fromException($th, 400);
         }
     }
 
@@ -94,7 +94,7 @@ class LessonHourController extends Controller
                 'Data jam pelajaran berhasil dihapus'
             );
         } catch (\Throwable $th) {
-            return ResponseHelper::error($th->getMessage(), $th->getCode() ?: 400);
+            return ResponseHelper::fromException($th, 400);
         }
     }
 

@@ -48,7 +48,7 @@ class LessonSchedulesController extends Controller
                 201
             );
         } catch (\Throwable $th) {
-            return ResponseHelper::error($th->getMessage(), $th->getCode() ?: 400);
+            return ResponseHelper::fromException($th, 400);
         }
     }
 
@@ -76,7 +76,7 @@ class LessonSchedulesController extends Controller
                 'Data Jadwal pelajaran berhasil diperbarui'
             );
         } catch (\Throwable $th) {
-            return ResponseHelper::error($th->getMessage(), $th->getCode() ?: 400);
+            return ResponseHelper::fromException($th, 400);
         }
     }
 
@@ -99,7 +99,7 @@ class LessonSchedulesController extends Controller
                 'Data Jadwal pelajaran berhasil dihapus'
             );
         } catch (\Throwable $th) {
-            return ResponseHelper::error($th->getMessage(), $th->getCode() ?: 400);
+            return ResponseHelper::fromException($th, 400);
         }
     }
 
@@ -123,7 +123,7 @@ class LessonSchedulesController extends Controller
                 'Data jadwal pelajaran kelas per hari berhasil diambil'
             );
         } catch (\Throwable $th) {
-            return ResponseHelper::error($th->getMessage(), $th->getCode() ?: 400);
+            return ResponseHelper::fromException($th, 400);
         }   
     }
 }

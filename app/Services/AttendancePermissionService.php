@@ -64,7 +64,7 @@ class AttendancePermissionService
             $permission = $this->attendancePermissionRepository->findForUpdate($id);
     
             if ($permission->student_id !== $user->student->id) {
-                throw new \Exception('Data izin tidak ditemukan');
+                throw new \Exception('Data izin tidak ditemukan', 404);
             }
     
             $this->ensurePending($permission, 'Izin yang sudah diproses tidak dapat dihapus');

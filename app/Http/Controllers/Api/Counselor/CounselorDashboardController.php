@@ -40,7 +40,7 @@ class CounselorDashboardController extends Controller
                 'Statistic attendance'
             );
         } catch (\Throwable $th) {
-            return ResponseHelper::error($th->getMessage(), $th->getCode() ?: 400);
+            return ResponseHelper::fromException($th, 400);
         }
     }
 
@@ -62,7 +62,7 @@ class CounselorDashboardController extends Controller
                 'Students with high alpha'
             );
         } catch (\Throwable $th) {
-            return ResponseHelper::error($th->getMessage(), $th->getCode() ?: 400);
+            return ResponseHelper::fromException($th, 400);
         }
     }
 }

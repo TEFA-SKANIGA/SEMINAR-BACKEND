@@ -65,11 +65,11 @@ class RfidService
             $data = $request->validated();
 
             if ($this->rfidRepository->getByRfidNumber($data['rfid'])) {
-                throw new \Exception('Nomor RFID sudah terdaftar');
+                throw new \Exception('Nomor RFID sudah terdaftar', 422);
             }
 
             if ($this->rfidRepository->getByStudentId($data['student_id'])) {
-                throw new \Exception('Siswa sudah memiliki kartu RFID');
+                throw new \Exception('Siswa sudah memiliki kartu RFID', 422);
             }
 
             $data['id'] = (string) Str::uuid();
@@ -88,10 +88,10 @@ class RfidService
             $data = $request->validated();
 
             if (!is_null($rfid->student_id)) {
-                throw new \Exception('RFID ini sudah memiliki pengguna');
+                throw new \Exception('RFID ini sudah memiliki pengguna', 422);
             }
             if ($this->rfidRepository->getByStudentId($data['student_id'])) {
-                throw new \Exception('Siswa sudah memiliki kartu RFID');
+                throw new \Exception('Siswa sudah memiliki kartu RFID', 422);
             }
 
             return $this->rfidRepository->assignStudent($rfid->id, $data['student_id']);

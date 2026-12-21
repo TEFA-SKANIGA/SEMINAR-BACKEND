@@ -66,7 +66,7 @@ class SchoolYearsController extends Controller
                 201
             );
         } catch (\Throwable $th) {
-            return ResponseHelper::error($th->getMessage(), 400);
+            return ResponseHelper::fromException($th, 400);
         }
     }
 
@@ -89,7 +89,7 @@ class SchoolYearsController extends Controller
                 'Data Tahun ajaran berhasil dihapus'
             );
         } catch (\Throwable $th) {
-            return ResponseHelper::error($th->getMessage(), $th->getCode() ?: 400);
+            return ResponseHelper::fromException($th, 400);
         }
     }
 
@@ -111,7 +111,7 @@ class SchoolYearsController extends Controller
                 'Data Tahun ajaran berhasil diaktifkan'
             );
         } catch (\Throwable $th) {
-            return ResponseHelper::error($th->getMessage(), 400);
+            return ResponseHelper::fromException($th, 400);
         }
     }
 

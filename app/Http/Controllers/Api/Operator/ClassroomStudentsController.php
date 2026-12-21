@@ -53,7 +53,7 @@ class ClassroomStudentsController extends Controller
                 'List data siswa kelas berhasil diambil'
             );
         } catch (\Throwable $th) {
-            return ResponseHelper::error($th->getMessage(), $th->getCode() ?: 400);
+            return ResponseHelper::fromException($th, 400);
         }
     }
 
@@ -78,7 +78,7 @@ class ClassroomStudentsController extends Controller
                 'Data siswa tersedia berhasil diambil'
             );
         } catch (\Throwable $th) {
-            return ResponseHelper::error($th->getMessage(), $th->getCode() ?: 400);
+            return ResponseHelper::fromException($th, 400);
         }
     }
 
@@ -102,7 +102,7 @@ class ClassroomStudentsController extends Controller
                 'Siswa berhasil ditambahkan ke kelas'
             );
         } catch (\Throwable $th) {
-            return ResponseHelper::error($th->getMessage(), $th->getCode() ?: 400);
+            return ResponseHelper::fromException($th, 400);
         }
     }
 
@@ -126,7 +126,7 @@ class ClassroomStudentsController extends Controller
                 'Siswa berhasil dihapus dari kelas'
             );
         } catch (\Throwable $th) {
-            return ResponseHelper::error($th->getMessage(), $th->getCode() ?: 400);
+            return ResponseHelper::fromException($th, 400);
         }
     }
 
@@ -188,7 +188,7 @@ class ClassroomStudentsController extends Controller
                 201
             );
         } catch (\Throwable $th) {
-            return ResponseHelper::error($th->getMessage(), $th->getCode() ?: 400);
+            return ResponseHelper::fromException($th, 400);
         }
     }
 }

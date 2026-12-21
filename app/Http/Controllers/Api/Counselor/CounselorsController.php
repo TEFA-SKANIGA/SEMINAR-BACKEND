@@ -52,7 +52,7 @@ class CounselorsController extends Controller
                 'Data izin berhasil diambil'
             );
         } catch (\Throwable $th) {
-            return ResponseHelper::error($th->getMessage(), $th->getCode() ?: 500);
+            return ResponseHelper::fromException($th, 500);
         }
     }
 
@@ -75,7 +75,7 @@ class CounselorsController extends Controller
                 'Detail izin berhasil diambil'
             );
         } catch (\Throwable $th) {
-            return ResponseHelper::error($th->getMessage(), $th->getCode() ?: 404);
+            return ResponseHelper::fromException($th, 404);
         }
     }
 
@@ -99,7 +99,7 @@ class CounselorsController extends Controller
                 'Data izin pending berhasil diambil'
             );
         } catch (\Throwable $th) {
-            return ResponseHelper::error($th->getMessage(), $th->getCode() ?: 500);
+            return ResponseHelper::fromException($th, 500);
         }
     }
 
@@ -122,7 +122,7 @@ class CounselorsController extends Controller
                 'Izin berhasil disetujui'
             );
         } catch (\Throwable $th) {
-            return ResponseHelper::error($th->getMessage(), $th->getCode() ?: 400);
+            return ResponseHelper::fromException($th, 400);
         }
     }
 
@@ -145,7 +145,7 @@ class CounselorsController extends Controller
                 'Izin berhasil ditolak'
             );
         } catch (\Throwable $th) {
-            return ResponseHelper::error($th->getMessage(), $th->getCode() ?: 400);
+            return ResponseHelper::fromException($th, 400);
         }
     }
 
@@ -172,7 +172,7 @@ class CounselorsController extends Controller
                 'pagination' => $data['pagination'],
             ], 'Monitoring kehadiran global berhasil diambil');
         } catch (\Throwable $th) {
-            return ResponseHelper::error($th->getMessage(), $th->getCode() ?: 500);
+            return ResponseHelper::fromException($th, 500);
         }
     }
 
@@ -194,7 +194,7 @@ class CounselorsController extends Controller
                 'Statistik kehadiran global berhasil diambil'
             );
         } catch (\Throwable $th) {
-            return ResponseHelper::error($th->getMessage(), $th->getCode() ?: 500);
+            return ResponseHelper::fromException($th, 500);
         }
     }
 
@@ -217,7 +217,7 @@ class CounselorsController extends Controller
                 'Statistik kehadiran bulanan berhasil diambil'
             );
         } catch (\Throwable $th) {
-            return ResponseHelper::error($th->getMessage(), $th->getCode() ?: 500);
+            return ResponseHelper::fromException($th, 500);
         }
     }
 }

@@ -77,6 +77,7 @@ class LessonHourService
             if ($this->lessonHourRepository->isUsedInSchedules($id)) {
                 throw new \Exception(
                     "Tidak dapat menghapus jam pelajaran karena sedang digunakan dalam jadwal",
+                    422,
                 );
             }
 
@@ -125,6 +126,7 @@ class LessonHourService
         ) {
             throw new \Exception(
                 "Waktu jam pelajaran bertabrakan dengan jam pelajaran lainnya di hari yang sama",
+                422,
             );
         }
     }

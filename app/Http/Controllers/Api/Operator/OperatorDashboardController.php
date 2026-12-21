@@ -42,7 +42,7 @@ class OperatorDashboardController extends Controller
                 'Counters dashboard'
             );
         } catch (\Throwable $th) {
-            return ResponseHelper::error($th->getMessage(), $th->getCode() ?: 400);
+            return ResponseHelper::fromException($th, 400);
         }
     }
 
@@ -64,7 +64,7 @@ class OperatorDashboardController extends Controller
                 'Aktivitas Tap RFID'
             );
         } catch (\Throwable $th) {
-            return ResponseHelper::error($th->getMessage(), $th->getCode() ?: 400);
+            return ResponseHelper::fromException($th, 400);
         }
     }
 
@@ -86,7 +86,7 @@ class OperatorDashboardController extends Controller
                 'Statistik kehadiran hari ini'
             );
         } catch (\Throwable $th) {
-            return ResponseHelper::error($th->getMessage(), $th->getCode() ?: 400);
+            return ResponseHelper::fromException($th, 400);
         }
     }
 
@@ -108,7 +108,7 @@ class OperatorDashboardController extends Controller
                 'Statistik kehadiran bulanan'
             );
         } catch (\Throwable $th) {
-            return ResponseHelper::error($th->getMessage(), $th->getCode() ?: 400);
+            return ResponseHelper::fromException($th, 400);
         }
     }
 }

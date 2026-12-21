@@ -45,7 +45,7 @@ class TeachersController extends Controller
                 'Jadwal mengajar hari ini berhasil diambil'
             );
         } catch (\Throwable $th) {
-            return ResponseHelper::error($th->getMessage(), $th->getCode() ?: 500);
+            return ResponseHelper::fromException($th, 500);
         }
     }
 
@@ -68,7 +68,7 @@ class TeachersController extends Controller
                 'Jadwal mengajar berhasil diambil'
             );
         } catch (\Throwable $th) {
-            return ResponseHelper::error($th->getMessage(), $th->getCode() ?: 500);
+            return ResponseHelper::fromException($th, 500);
         }
     }
 
@@ -90,7 +90,7 @@ class TeachersController extends Controller
                 'Daftar kelas mengajar hari ini berhasil diambil'
             );
         } catch (\Throwable $th) {
-            return ResponseHelper::error($th->getMessage(), $th->getCode() ?: 500);
+            return ResponseHelper::fromException($th, 500);
         }
     }
 
@@ -113,7 +113,7 @@ class TeachersController extends Controller
                 'Daftar kelas mengajar berhasil diambil'
             );
         } catch (\Throwable $th) {
-            return ResponseHelper::error($th->getMessage(), $th->getCode() ?: 500);
+            return ResponseHelper::fromException($th, 500);
         }
     }
 
@@ -140,7 +140,7 @@ class TeachersController extends Controller
                 'Data absensi kelas berhasil diambil'
             );
         } catch (\Throwable $th) {
-            return ResponseHelper::error($th->getMessage(), $th->getCode() ?: 500);
+            return ResponseHelper::fromException($th, 500);
         }
     }
 
@@ -171,7 +171,7 @@ class TeachersController extends Controller
                 201
             );
         } catch (\Throwable $th) {
-            return ResponseHelper::error($th->getMessage(), $th->getCode() ?: 500);
+            return ResponseHelper::fromException($th, 500);
         }
     }
 }

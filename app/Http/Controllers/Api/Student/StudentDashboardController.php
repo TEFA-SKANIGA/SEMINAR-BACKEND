@@ -41,7 +41,7 @@ class StudentDashboardController extends Controller
                 'Ringkasan absensi'
             );
         } catch (\Throwable $th) {
-            return ResponseHelper::error($th->getMessage(), $th->getCode() ?: 400);
+            return ResponseHelper::fromException($th, 400);
         }
     }
 
@@ -64,7 +64,7 @@ class StudentDashboardController extends Controller
                 'Statistik absensi bulanan'
             );
         } catch (\Throwable $th) {
-            return ResponseHelper::error($th->getMessage(), $th->getCode() ?: 400);
+            return ResponseHelper::fromException($th, 400);
         }
     }
 }

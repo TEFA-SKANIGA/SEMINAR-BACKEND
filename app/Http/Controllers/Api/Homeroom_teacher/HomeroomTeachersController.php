@@ -44,7 +44,7 @@ class HomeroomTeachersController extends Controller
                 'Header kelas berhasil diambil'
             );
         } catch (\Throwable $th) {
-            return ResponseHelper::error($th->getMessage(), $th->getCode() ?: 400);
+            return ResponseHelper::fromException($th, 400);
         }
     }
 
@@ -71,7 +71,7 @@ class HomeroomTeachersController extends Controller
                 'pagination' => $data['pagination'],
             ], 'Daftar kehadiran siswa berhasil diambil');
         } catch (\Throwable $th) {
-            return ResponseHelper::error($th->getMessage(), $th->getCode() ?: 400);
+            return ResponseHelper::fromException($th, 400);
         }
     }
 
@@ -100,7 +100,7 @@ class HomeroomTeachersController extends Controller
 
             return ResponseHelper::success($recap, 'Rekap absensi berhasil dibuat');
         } catch (\Throwable $th) {
-            return ResponseHelper::error($th->getMessage(), $th->getCode() ?: 400);
+            return ResponseHelper::fromException($th, 400);
         }
     }
 }

@@ -40,7 +40,7 @@ class HomeroomTeacherDashboardController extends Controller
                 'Statistic attendance today'
             );
         } catch (\Throwable $th) {
-            return ResponseHelper::error($th->getMessage(), $th->getCode() ?: 400);
+            return ResponseHelper::fromException($th, 400);
         }
     }
 
@@ -61,7 +61,7 @@ class HomeroomTeacherDashboardController extends Controller
                 'RFID logs today'
             );
         } catch (\Throwable $th) {
-            return ResponseHelper::error($th->getMessage(), $th->getCode() ?: 400);
+            return ResponseHelper::fromException($th, 400);
         }
     }
 }

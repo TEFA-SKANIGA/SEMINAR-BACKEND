@@ -69,7 +69,7 @@ class SubjectController extends Controller
                 201
             );
         } catch (\Throwable $th) {
-            return ResponseHelper::error($th->getMessage(), 500);
+            return ResponseHelper::fromException($th, 500);
         }
     }
 
@@ -118,7 +118,7 @@ class SubjectController extends Controller
                 'Data mata pelajaran berhasil diperbarui'
             );
         } catch (\Throwable $th) {
-            return ResponseHelper::error($th->getMessage(), 500);
+            return ResponseHelper::fromException($th, 500);
         }
     }
 
@@ -141,7 +141,7 @@ class SubjectController extends Controller
                 'Data mata pelajaran berhasil dihapus'
             );
         } catch (\Throwable $th) {
-            return ResponseHelper::error($th->getMessage(), 500);
+            return ResponseHelper::fromException($th, 500);
         }
     }
 }
