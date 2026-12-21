@@ -27,13 +27,7 @@
             "App\\": "app/",
             "Database\\Factories\\": "database/factories/",
             "Database\\Seeders\\": "database/seeders/"
-        },
-        "files": [
-            "app/Helpers/ResponseHelper.php",
-            "app/Helpers/ImageCompressing.php",
-            "app/Helpers/SemesterHelper.php",
-            "app/Helpers/TapHelper.php"
-        ]
+        }
     },
     "autoload-dev": {
         "psr-4": {
