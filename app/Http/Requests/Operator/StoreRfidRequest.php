@@ -21,10 +21,10 @@ class StoreRfidRequest extends ApiRequest
                 'min:7',
                 'max:15',
                 'unique:rfids,rfid',
-                new ValidRfidNumber(),
+                new ValidRfidNumber,
             ],
             'student_id' => 'required|exists:students,id',
-            'status' => 'sometimes|in:' . implode(',', RfidStatusEnum::values()),
+            'status' => 'sometimes|in:'.implode(',', RfidStatusEnum::values()),
         ];
     }
 
@@ -43,7 +43,7 @@ class StoreRfidRequest extends ApiRequest
 
     protected function prepareForValidation()
     {
-        if (!$this->has('status')) {
+        if (! $this->has('status')) {
             $this->merge([
                 'status' => RfidStatusEnum::ACTIVE->value,
             ]);

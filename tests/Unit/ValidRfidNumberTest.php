@@ -17,7 +17,7 @@ class ValidRfidNumberTest extends TestCase
 
         $validator = Validator::make(
             ['rfid' => '0012345678'],
-            ['rfid' => [new ValidRfidNumber()]]
+            ['rfid' => [new ValidRfidNumber]]
         );
 
         $this->assertFalse($validator->fails());
@@ -38,7 +38,7 @@ class ValidRfidNumberTest extends TestCase
 
         $validator = Validator::make(
             ['rfid' => '0012345678'],
-            ['rfid' => [new ValidRfidNumber()]]
+            ['rfid' => [new ValidRfidNumber]]
         );
 
         $this->assertFalse($validator->fails());
@@ -60,7 +60,7 @@ class ValidRfidNumberTest extends TestCase
 
         $validator = Validator::make(
             ['rfid' => '0012345678'],
-            ['rfid' => [new ValidRfidNumber()]]
+            ['rfid' => [new ValidRfidNumber]]
         );
 
         $this->assertTrue($validator->fails());
@@ -83,7 +83,7 @@ class ValidRfidNumberTest extends TestCase
 
         $validator = Validator::make(
             ['rfid' => '0012345678'],
-            ['rfid' => [new ValidRfidNumber()]]
+            ['rfid' => [new ValidRfidNumber]]
         );
 
         $this->assertTrue($validator->fails());
@@ -108,7 +108,7 @@ class ValidRfidNumberTest extends TestCase
 
         $validator = Validator::make(
             ['rfid' => '0012345678'],
-            ['rfid' => [new ValidRfidNumber()]]
+            ['rfid' => [new ValidRfidNumber]]
         );
 
         $this->assertTrue($validator->fails());

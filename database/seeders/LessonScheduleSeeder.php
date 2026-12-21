@@ -14,9 +14,13 @@ use Illuminate\Support\Str;
 class LessonScheduleSeeder extends Seeder
 {
     private const MAX_SUBJECTS_PER_TEACHER = 5;
+
     private const MAX_HOURS_PER_DAY = 10;
+
     private const MIN_HOURS_PER_DAY = 4;
+
     private const FILL_RATE = 1.0;
+
     private const MAX_SAME_SUBJECT_PER_DAY = 3;
 
     public function run(): void
@@ -65,7 +69,9 @@ class LessonScheduleSeeder extends Seeder
                     }
 
                     $subject = $this->selectSubjectForClassroom($subjects, $classroom);
-                    if (!$subject) continue;
+                    if (! $subject) {
+                        continue;
+                    }
 
                     $teacher = $this->findAvailableTeacher(
                         $teachers,
@@ -76,7 +82,9 @@ class LessonScheduleSeeder extends Seeder
                         $lessonHour->id
                     );
 
-                    if (!$teacher) continue;
+                    if (! $teacher) {
+                        continue;
+                    }
 
                     try {
                         LessonSchedule::firstOrCreate(
@@ -116,7 +124,9 @@ class LessonScheduleSeeder extends Seeder
 
         foreach ($priorities as $subjectName) {
             $subject = $subjects->firstWhere('name', $subjectName);
-            if ($subject) return $subject;
+            if ($subject) {
+                return $subject;
+            }
         }
 
         return $subjects->random();
@@ -153,7 +163,7 @@ class LessonScheduleSeeder extends Seeder
 
             $differentSubjectCount = count($stats['subjects']);
             if ($differentSubjectCount >= self::MAX_SUBJECTS_PER_TEACHER) {
-                if (!in_array($subjectId, $stats['subjects'])) {
+                if (! in_array($subjectId, $stats['subjects'])) {
                     continue;
                 }
             }
@@ -211,6 +221,7 @@ class LessonScheduleSeeder extends Seeder
             if ($a['priority'] === $b['priority']) {
                 return $a['daily_hours'] <=> $b['daily_hours'];
             }
+
             return $b['priority'] <=> $a['priority'];
         });
 
@@ -219,11 +230,11 @@ class LessonScheduleSeeder extends Seeder
 
     private function updateTeacherStats(&$teacherStats, $teacherId, $subjectId, $day)
     {
-        if (!in_array($subjectId, $teacherStats[$teacherId]['subjects'])) {
+        if (! in_array($subjectId, $teacherStats[$teacherId]['subjects'])) {
             $teacherStats[$teacherId]['subjects'][] = $subjectId;
         }
 
-        if (!isset($teacherStats[$teacherId]['daily_subjects'][$day])) {
+        if (! isset($teacherStats[$teacherId]['daily_subjects'][$day])) {
             $teacherStats[$teacherId]['daily_subjects'][$day] = [];
         }
         $teacherStats[$teacherId]['daily_subjects'][$day][] = $subjectId;

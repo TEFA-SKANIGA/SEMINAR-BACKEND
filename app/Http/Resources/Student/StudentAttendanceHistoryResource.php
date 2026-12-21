@@ -4,9 +4,9 @@ namespace App\Http\Resources\Student;
 
 use App\Enums\DayEnum;
 use App\Traits\Resources\HasEnumLabelsTrait;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
-use Carbon\Carbon;
 
 class StudentAttendanceHistoryResource extends JsonResource
 {
@@ -16,7 +16,7 @@ class StudentAttendanceHistoryResource extends JsonResource
     {
         $date = Carbon::parse($this->date)->timezone('Asia/Jakarta');
         $dayValue = strtolower($date->format('l'));
-    
+
         return [
             'day' => [
                 'value' => $dayValue,

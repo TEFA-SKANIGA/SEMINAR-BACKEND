@@ -2,14 +2,14 @@
 
 namespace App\Http\Controllers\Api\Operator;
 
+use App\Helpers\ResponseHelper;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Operator\CheckMastercardRequest;
+use App\Http\Requests\Operator\SearchRequest;
 use App\Http\Requests\Operator\StoreMastercardRequest;
 use App\Http\Requests\Operator\UpdateMastercardRequest;
 use App\Http\Resources\Operator\MastercardResource;
 use App\Services\Operator\MastercardService;
-use App\Helpers\ResponseHelper;
-use Illuminate\Http\Request;
 
 /**
  * @group Publik & Mesin RFID
@@ -31,14 +31,17 @@ class MastercardController extends Controller
      * Menampilkan daftar mastercard dengan paginasi dan pencarian nomor RFID.
      *
      * @unauthenticated
+     *
      * @queryParam search string Filter berdasarkan nomor RFID mastercard. Example: 001234
      * @queryParam page integer Nomor halaman. Example: 1
+     *
      * @response 200 {"status":true,"message":"List mastercard berhasil diambil","data":[{"id":"9d6f4b12-0000-4000-8000-000000000020","rfid":"0012345678","created_at":"2026-01-15 08:00:00","updated_at":"2026-01-15 08:00:00"}],"errors":null,"meta":{"current_page":1,"per_page":10,"total":1,"last_page":1}}
      */
-    public function index(Request $request)
+    public function index(SearchRequest $request)
     {
         try {
             $data = $this->mastercardService->getWithFilter($request);
+
             return ResponseHelper::pagination(
                 $data,
                 MastercardResource::class,
@@ -55,13 +58,16 @@ class MastercardController extends Controller
      * Mendaftarkan nomor RFID 10 digit sebagai mastercard (divalidasi terhadap API eksternal `ValidRfidNumber`).
      *
      * @unauthenticated
+     *
      * @bodyParam rfid string required Nomor RFID 10 digit angka unik. Example: 0012345678
+     *
      * @response 201 {"status":true,"message":"Mastercard berhasil ditambahkan","data":{"id":"9d6f4b12-0000-4000-8000-000000000020","rfid":"0012345678","created_at":"2026-01-15 08:00:00","updated_at":"2026-01-15 08:00:00"},"errors":null}
      */
     public function store(StoreMastercardRequest $request)
     {
         try {
             $data = $this->mastercardService->store($request);
+
             return ResponseHelper::success(
                 new MastercardResource($data),
                 'Mastercard berhasil ditambahkan',
@@ -78,7 +84,9 @@ class MastercardController extends Controller
      * Menampilkan detail satu mastercard berdasarkan ID.
      *
      * @unauthenticated
+     *
      * @urlParam mastercard string required UUID mastercard. Example: 9d6f4b12-0000-4000-8000-000000000020
+     *
      * @response 200 {"status":true,"message":"Detail mastercard berhasil diambil","data":{"id":"9d6f4b12-0000-4000-8000-000000000020","rfid":"0012345678","created_at":"2026-01-15 08:00:00","updated_at":"2026-01-15 08:00:00"},"errors":null}
      * @response 404 {"status":false,"message":"Mastercard tidak ditemukan","data":null,"errors":null}
      */
@@ -86,6 +94,7 @@ class MastercardController extends Controller
     {
         try {
             $data = $this->mastercardService->show($id);
+
             return ResponseHelper::success(
                 new MastercardResource($data),
                 'Detail mastercard berhasil diambil'
@@ -101,14 +110,18 @@ class MastercardController extends Controller
      * Memperbarui nomor RFID mastercard (10 digit angka unik).
      *
      * @unauthenticated
+     *
      * @urlParam mastercard string required UUID mastercard. Example: 9d6f4b12-0000-4000-8000-000000000020
+     *
      * @bodyParam rfid string required Nomor RFID 10 digit angka unik. Example: 0098765432
+     *
      * @response 200 {"status":true,"message":"Mastercard berhasil diperbarui","data":true,"errors":null}
      */
     public function update(UpdateMastercardRequest $request, string $id)
     {
         try {
             $data = $this->mastercardService->update($request, $id);
+
             return ResponseHelper::success(
                 new MastercardResource($data),
                 'Mastercard berhasil diperbarui'
@@ -124,13 +137,16 @@ class MastercardController extends Controller
      * Melakukan soft-delete data mastercard berdasarkan ID.
      *
      * @unauthenticated
+     *
      * @urlParam mastercard string required UUID mastercard. Example: 9d6f4b12-0000-4000-8000-000000000020
+     *
      * @response 200 {"status":true,"message":"Mastercard berhasil dihapus","data":null,"errors":null}
      */
     public function destroy(string $id)
     {
         try {
             $this->mastercardService->delete($id);
+
             return ResponseHelper::success(null, 'Mastercard berhasil dihapus');
         } catch (\Throwable $th) {
             return ResponseHelper::fromException($th, 400);
@@ -143,7 +159,9 @@ class MastercardController extends Controller
      * Memeriksa apakah nomor RFID terdaftar sebagai mastercard.
      *
      * @unauthenticated
+     *
      * @bodyParam rfid string required Nomor RFID mastercard. Example: 0012345678
+     *
      * @response 200 {"status":"success","message":"Mastercard valid","data":null,"errors":null}
      * @response 400 {"status":false,"message":"Mastercard tidak valid atau tidak ditemukan","data":null,"errors":null}
      */

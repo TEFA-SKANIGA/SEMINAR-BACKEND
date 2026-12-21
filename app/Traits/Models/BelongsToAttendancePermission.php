@@ -8,6 +8,6 @@ trait BelongsToAttendancePermission
 {
     public function attendancePermission()
     {
-        return $this->belongsTo(AttendancePermission::class,'overridden_by_permission_id');
+        return $this->belongsTo(AttendancePermission::class, 'overridden_by_permission_id');
     }
 }

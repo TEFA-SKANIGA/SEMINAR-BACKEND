@@ -4,25 +4,26 @@ namespace App\Services\Operator;
 
 use App\Contracts\Repositories\Operator\StudentRepository;
 use App\Contracts\Repositories\UserRepository;
-use App\Http\Requests\Operator\StoreStudentRequest;
-use App\Http\Requests\Operator\UpdateStudentRequest;
+use App\Enums\GenderEnum;
 use App\Enums\RoleEnum;
 use App\Enums\StudentStatusEnum;
 use App\Enums\UploadDiskEnum;
-use App\Enums\GenderEnum;
+use App\Http\Requests\Operator\StoreStudentRequest;
+use App\Http\Requests\Operator\UpdateStudentRequest;
 use App\Models\Student;
 use App\Traits\UploadTrait;
+use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
-use Illuminate\Http\Request;
-use Illuminate\Pagination\LengthAwarePaginator;
 
 class StudentService
 {
     use UploadTrait;
 
     private UserRepository $userRepository;
+
     private StudentRepository $studentRepository;
 
     public function __construct(UserRepository $userRepository, StudentRepository $studentRepository)
@@ -59,6 +60,7 @@ class StudentService
             $studentData['user_id'] = $user->id;
 
             $student = $this->studentRepository->store($studentData);
+
             return $this->studentRepository->show($student->id);
         });
     }
@@ -68,7 +70,7 @@ class StudentService
         $student = $this->studentRepository->show($id);
         $data = $request->validated();
 
-        return DB::transaction(function () use ($id, $request, $student, $data) { 
+        return DB::transaction(function () use ($id, $request, $student, $data) {
             $userData = [
                 'name' => $data['name'],
                 'slug' => Str::slug($data['name']),
@@ -124,6 +126,7 @@ class StudentService
         if ($oldFile) {
             $this->remove($oldFile);
         }
+
         return $this->upload(UploadDiskEnum::STUDENT->value, $file);
     }
 }

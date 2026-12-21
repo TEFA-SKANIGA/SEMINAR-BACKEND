@@ -18,6 +18,7 @@ class ClassroomStudentSeeder extends Seeder
 
         if ($classrooms->isEmpty() || $students->isEmpty()) {
             $this->command->error('Classrooms or Students not found');
+
             return;
         }
 
@@ -27,7 +28,9 @@ class ClassroomStudentSeeder extends Seeder
 
         foreach ($classrooms as $classroom) {
             for ($i = 0; $i < $studentsPerClass; $i++) {
-                if ($studentIndex >= $students->count()) break;
+                if ($studentIndex >= $students->count()) {
+                    break;
+                }
 
                 $student = $students[$studentIndex];
 

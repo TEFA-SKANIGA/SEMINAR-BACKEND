@@ -4,8 +4,8 @@ namespace App\Contracts\Repositories\Operator;
 
 use App\Contracts\Interfaces\Operator\ClassroomInterface;
 use App\Contracts\Repositories\BaseRepository;
-use App\Models\Classroom;
 use App\Enums\StudentStatusEnum;
+use App\Models\Classroom;
 use App\Traits\PaginationTrait;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
@@ -23,8 +23,8 @@ class ClassroomRepository extends BaseRepository implements ClassroomInterface
     {
         return $this->model->query()
             ->where(function ($q) {
-                $q->whereHas('schoolYear', fn($s) => $s->where('active', true))
-                  ->orWhereHas('classroomStudents', fn($cs) => $cs->where('status', StudentStatusEnum::ACTIVE->value));
+                $q->whereHas('schoolYear', fn ($s) => $s->where('active', true))
+                    ->orWhereHas('classroomStudents', fn ($cs) => $cs->where('status', StudentStatusEnum::ACTIVE->value));
             })
             ->with([
                 'major:id,name,code',
@@ -34,7 +34,7 @@ class ClassroomRepository extends BaseRepository implements ClassroomInterface
                 'classroomStudents' => function ($q) {
                     $q->where('status', StudentStatusEnum::ACTIVE->value)
                         ->with('student.user:id,name');
-                }
+                },
             ]);
     }
 
@@ -76,36 +76,30 @@ class ClassroomRepository extends BaseRepository implements ClassroomInterface
                     $q->where('name', 'like', "%{$request->search}%")
                         ->orWhereHas(
                             'major',
-                            fn($m) =>
-                            $m->where('name', 'like', "%{$request->search}%")
+                            fn ($m) => $m->where('name', 'like', "%{$request->search}%")
                                 ->orWhere('code', 'like', "%{$request->search}%")
                         )
                         ->orWhereHas(
                             'levelClass',
-                            fn($l) =>
-                            $l->where('name', 'like', "%{$request->search}%")
+                            fn ($l) => $l->where('name', 'like', "%{$request->search}%")
                         )
                         ->orWhereHas(
                             'homeroomTeacher.user',
-                            fn($t) =>
-                            $t->where('name', 'like', "%{$request->search}%")
+                            fn ($t) => $t->where('name', 'like', "%{$request->search}%")
                         );
                 });
             })
             ->when(
                 $request->major,
-                fn($q) =>
-                $q->whereHas('major', fn($m) => $m->where('code', $request->major))
+                fn ($q) => $q->whereHas('major', fn ($m) => $m->where('code', $request->major))
             )
             ->when(
                 $request->level_class,
-                fn($q) =>
-                $q->whereHas('levelClass', fn($l) => $l->where('name', $request->level_class))
+                fn ($q) => $q->whereHas('levelClass', fn ($l) => $l->where('name', $request->level_class))
             )
             ->when(
                 $request->school_year,
-                fn($q) =>
-                $q->whereHas('schoolYear', fn($s) => $s->where('name', $request->school_year))
+                fn ($q) => $q->whereHas('schoolYear', fn ($s) => $s->where('name', $request->school_year))
             )
             ->latest()
             ->paginate($pagination);
@@ -131,5 +125,33 @@ class ClassroomRepository extends BaseRepository implements ClassroomInterface
             $classroom->classroomStudents()
                 ->update(['status' => StudentStatusEnum::GRADUATED->value]);
         }
+    }
+
+    public function findForPromotion(string $id): Classroom
+    {
+        return $this->model->query()->with(['levelClass', 'schoolYear', 'major'])->findOrFail($id);
+    }
+
+    public function findByAttributes(array $attributes): ?Classroom
+    {
+        return $this->model->query()->where($attributes)->first();
+    }
+
+    public function hasHomeroomConflict(string $teacherId, string $schoolYearId, ?string $exceptId = null): bool
+    {
+        return $this->model->query()
+            ->where('homeroom_teacher_id', $teacherId)
+            ->where('school_year_id', $schoolYearId)
+            ->when($exceptId, fn ($query) => $query->where('id', '!=', $exceptId))
+            ->exists();
+    }
+
+    public function findActiveByHomeroomTeacher(string $teacherId): ?Classroom
+    {
+        return $this->model->query()
+            ->where('homeroom_teacher_id', $teacherId)
+            ->whereHas('schoolYear', fn ($query) => $query->where('active', true))
+            ->with(['major', 'levelClass', 'schoolYear'])
+            ->first();
     }
 }

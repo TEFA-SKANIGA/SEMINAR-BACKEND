@@ -12,9 +12,13 @@ class Mastercard extends Model
     use HasFactory, HasUuids, SoftDeletes;
 
     public $incrementing = false;
+
     protected $keyType = 'string';
+
     protected $primaryKey = 'id';
+
     protected $table = 'mastercards';
+
     protected $fillable = [
         'rfid',
     ];

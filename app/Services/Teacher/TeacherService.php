@@ -3,23 +3,24 @@
 namespace App\Services\Teacher;
 
 use App\Contracts\Repositories\AttendanceRepository;
-use App\Contracts\Repositories\Operator\LessonScheduleRepository;
 use App\Contracts\Repositories\Operator\ClassroomStudentsRepository;
+use App\Contracts\Repositories\Operator\LessonScheduleRepository;
 use App\Enums\AttendanceProofEnum;
 use App\Enums\AttendanceStatusEnum;
 use App\Enums\DayEnum;
 use App\Enums\StudentStatusEnum;
-use App\Http\Requests\Teacher\CrossCheckAttendanceRequest;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Http\Request;
 use App\Models\User;
 use Carbon\Carbon;
+use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 
 class TeacherService
 {
     private LessonScheduleRepository $lessonScheduleRepository;
+
     private ClassroomStudentsRepository $classroomStudentsRepository;
+
     private AttendanceRepository $attendanceRepository;
 
     public function __construct(LessonScheduleRepository $lessonScheduleRepository, AttendanceRepository $attendanceRepository, ClassroomStudentsRepository $classroomStudentsRepository)
@@ -61,7 +62,7 @@ class TeacherService
         $validDays = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday'];
         $day = strtolower($day);
 
-        if (!in_array($day, $validDays)) {
+        if (! in_array($day, $validDays)) {
             throw new \Exception('Invalid day. Use: monday, tuesday, wednesday, thursday, or friday', 400);
         }
 
@@ -98,8 +99,8 @@ class TeacherService
             'classroom.levelClass',
             'classroom.homeroomTeacher.user',
             'classroom.schoolYear',
-            'classroom.classroomStudents' => fn($q) => $q->where('status', StudentStatusEnum::ACTIVE->value),
-            'lessonHour'
+            'classroom.classroomStudents' => fn ($q) => $q->where('status', StudentStatusEnum::ACTIVE->value),
+            'lessonHour',
         ]);
 
         $date = $this->getDateFromDayName($day);
@@ -128,7 +129,7 @@ class TeacherService
                 return (object) [
                     'classroom' => $last->classroom,
                     'first_schedule' => $last,
-                    'date' => $date
+                    'date' => $date,
                 ];
             })
             ->values();
@@ -149,7 +150,7 @@ class TeacherService
         $validDays = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday'];
         $day = strtolower($day);
 
-        if (!in_array($day, $validDays)) {
+        if (! in_array($day, $validDays)) {
             throw new \Exception('Invalid day. Use: monday, tuesday, wednesday, thursday, or friday', 400);
         }
 
@@ -173,11 +174,11 @@ class TeacherService
             $lessonOrder
         );
 
-        if (!$schedule) {
+        if (! $schedule) {
             throw new \Exception('Jadwal mengajar tidak ditemukan', 404);
         }
 
-        $students = $this->classroomStudentsRepository->getByClassroomForAttendance((string)$classroomId, $request);
+        $students = $this->classroomStudentsRepository->getByClassroomForAttendance((string) $classroomId, $request);
 
         $students->getCollection()->transform(function ($classroomStudent) use ($date, $lessonOrder) {
             $student = $classroomStudent->student;
@@ -194,10 +195,10 @@ class TeacherService
                 'rfid_info' => $rfidAttendance ? [
                     'checkin_time' => $rfidAttendance->checkin_time,
                     'checkout_time' => $rfidAttendance->checkout_time,
-                    'status' => $rfidAttendance->status
+                    'status' => $rfidAttendance->status,
                 ] : null,
                 'is_locked' => $isLocked,
-                'current_status' => $currentStatus
+                'current_status' => $currentStatus,
             ];
         });
 
@@ -209,8 +210,8 @@ class TeacherService
 
         if ($hasSubmitted) {
             $now = Carbon::now();
-            $startTime = Carbon::parse($date . ' ' . $schedule->lessonHour->start);
-            $endTime = Carbon::parse($date . ' ' . $schedule->lessonHour->end);
+            $startTime = Carbon::parse($date.' '.$schedule->lessonHour->start);
+            $endTime = Carbon::parse($date.' '.$schedule->lessonHour->end);
             $canResubmit = $now->format('Y-m-d') === $date && $now->between($startTime, $endTime);
         }
 
@@ -225,8 +226,8 @@ class TeacherService
             'submission_status' => (object) [
                 'has_submitted' => $hasSubmitted,
                 'submitted_at' => $submittedAt,
-                'can_resubmit' => $canResubmit
-            ]
+                'can_resubmit' => $canResubmit,
+            ],
         ];
     }
 
@@ -240,16 +241,16 @@ class TeacherService
 
         $dayId = $this->getIndonesianDayFromDate($date);
         $day = DayEnum::translate($dayId);
-        
+
         $schedules = $this->lessonScheduleRepository
             ->getByTeacherAndDayWithLessonHour($teacherId, $day)
             ->where('classroom_id', $classroomId);
-    
-        if (!empty($data['lesson_schedule_id'])) {
+
+        if (! empty($data['lesson_schedule_id'])) {
             $schedules = $schedules->where('id', $data['lesson_schedule_id']);
         }
-    
-        if (!empty($data['lesson_order'])) {
+
+        if (! empty($data['lesson_order'])) {
             $schedules = $schedules->filter(
                 fn ($schedule) => optional($schedule->lessonHour)->order === (int) $data['lesson_order']
             );
@@ -262,7 +263,7 @@ class TeacherService
                 $studentId = $attendanceData['student_id'];
                 $status = $attendanceData['status'];
 
-                if (!$studentId || $studentId === 'NaN' || $studentId === 'null') {
+                if (! $studentId || $studentId === 'NaN' || $studentId === 'null') {
                     continue;
                 }
 
@@ -271,13 +272,16 @@ class TeacherService
                     $data['classroom_id']
                 );
 
-                if (!$classroomStudent) continue;
-
+                if (! $classroomStudent) {
+                    continue;
+                }
 
                 foreach ($schedules as $schedule) {
                     $lessonOrder = optional($schedule->lessonHour)->order;
 
-                    if ($lessonOrder === null) continue;
+                    if ($lessonOrder === null) {
+                        continue;
+                    }
 
                     $isLocked = $this->attendanceRepository->isAttendanceLocked(
                         $studentId,
@@ -285,7 +289,9 @@ class TeacherService
                         $lessonOrder
                     );
 
-                    if ($isLocked) continue;
+                    if ($isLocked) {
+                        continue;
+                    }
 
                     $attendance = $this->attendanceRepository->updateOrCreate(
                         [
@@ -296,13 +302,13 @@ class TeacherService
                         ],
                         [
                             'classroom_student_id' => $classroomStudent->id,
-                            'teacher_id'           => $teacherId,
-                            'lesson_schedule_id'   => $schedule->id,
-                            'subject_id'           => $data['subject_id'] ?? $schedule->subject_id,
-                            'status'               => $status,
-                            'proof'                => AttendanceProofEnum::CLASSROOM->value,
-                            'is_final'             => true,
-                            'updated_at'           => now()
+                            'teacher_id' => $teacherId,
+                            'lesson_schedule_id' => $schedule->id,
+                            'subject_id' => $data['subject_id'] ?? $schedule->subject_id,
+                            'status' => $status,
+                            'proof' => AttendanceProofEnum::CLASSROOM->value,
+                            'is_final' => true,
+                            'updated_at' => now(),
                         ]
                     );
                     $results[] = $attendance;
@@ -320,6 +326,7 @@ class TeacherService
     private function getIndonesianDayFromDate(string $date): string
     {
         $carbonDate = Carbon::parse($date)->locale('id');
+
         return strtolower($carbonDate->dayName);
     }
 

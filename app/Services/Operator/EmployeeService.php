@@ -4,11 +4,10 @@ namespace App\Services\Operator;
 
 use App\Contracts\Repositories\Operator\EmployeeRepository;
 use App\Contracts\Repositories\UserRepository;
+use App\Enums\GenderEnum;
+use App\Enums\UploadDiskEnum;
 use App\Http\Requests\Operator\StoreEmployeeRequest;
 use App\Http\Requests\Operator\UpdateEmployeeRequest;
-use App\Enums\RoleEnum;
-use App\Enums\UploadDiskEnum;
-use App\Enums\GenderEnum;
 use App\Imports\EmployeeImport;
 use App\Traits\UploadTrait;
 use Illuminate\Support\Facades\DB;
@@ -21,8 +20,9 @@ class EmployeeService
     use UploadTrait;
 
     private UserRepository $userRepository;
+
     private EmployeeRepository $employeeRepository;
-    
+
     public function __construct(UserRepository $userRepository, EmployeeRepository $employeeRepository)
     {
         $this->userRepository = $userRepository;
@@ -45,17 +45,17 @@ class EmployeeService
             }
 
             $user = $this->userRepository->store([
-                'id'       => (string) Str::uuid(),
-                'name'     => $data['name'],
-                'slug'     => Str::slug($data['name']),
-                'email'    => $data['email'],
+                'id' => (string) Str::uuid(),
+                'name' => $data['name'],
+                'slug' => Str::slug($data['name']),
+                'email' => $data['email'],
                 'password' => Hash::make($data['nip']),
             ]);
 
             $user->syncRoles($roles);
 
             $employee = $this->employeeRepository->store([
-                'id'      => (string) Str::uuid(),
+                'id' => (string) Str::uuid(),
                 'user_id' => $user->id,
                 ...collect($data)->except(['roles', 'name', 'email'])->toArray(),
             ]);
@@ -72,8 +72,8 @@ class EmployeeService
             $roles = $data['roles'];
 
             $updateData = [
-                'name'  => $data['name'],
-                'slug'  => Str::slug($data['name']),
+                'name' => $data['name'],
+                'slug' => Str::slug($data['name']),
                 'email' => $data['email'],
             ];
 
@@ -123,17 +123,18 @@ class EmployeeService
         if ($old) {
             $this->remove($old);
         }
+
         return $this->upload(UploadDiskEnum::TEACHER->value, $file);
     }
 
-        public function importEmployees(mixed $file): array
+    public function importEmployees(mixed $file): array
     {
 
         $storedPath = $file->store('imports/tmp', 'local');
-        $fullPath   = storage_path('app/' . $storedPath);
+        $fullPath = storage_path('app/'.$storedPath);
 
         try {
-            $import = new EmployeeImport();
+            $import = new EmployeeImport;
             Excel::import($import, $fullPath);
 
             return [
@@ -146,6 +147,4 @@ class EmployeeService
             }
         }
     }
-
-
 }

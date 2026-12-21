@@ -15,7 +15,7 @@ class StoreAttendanceRuleRequest extends ApiRequest
     public function rules(): array
     {
         return [
-            'day' => 'required|in:' . implode(',', DayEnum::values()),
+            'day' => 'required|in:'.implode(',', DayEnum::values()),
             'checkin_start' => 'required_if:is_holiday,false|nullable|date_format:H:i',
             'checkin_end' => 'required_if:is_holiday,false|nullable|date_format:H:i|after:checkin_start',
             'checkout_start' => 'required_if:is_holiday,false|nullable|date_format:H:i|after:checkin_end',

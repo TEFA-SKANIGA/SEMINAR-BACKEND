@@ -3,14 +3,14 @@
 namespace App\Http\Resources\Operator;
 
 use App\Enums\StudentStatusEnum;
-use App\Traits\Resources\ResolvesImageUrlTrait;
 use App\Traits\Resources\HasEnumLabelsTrait;
+use App\Traits\Resources\ResolvesImageUrlTrait;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 class StudentResource extends JsonResource
 {
-    use ResolvesImageUrlTrait, HasEnumLabelsTrait;
+    use HasEnumLabelsTrait, ResolvesImageUrlTrait;
 
     public function toArray(Request $request): array
     {
@@ -46,7 +46,7 @@ class StudentResource extends JsonResource
             ->where('status', StudentStatusEnum::ACTIVE->value)
             ->first();
 
-        if (!$activeClassroomStudent) {
+        if (! $activeClassroomStudent) {
             return ['message' => 'Siswa belum memiliki kelas aktif'];
         }
 
@@ -67,6 +67,7 @@ class StudentResource extends JsonResource
                 'rfid' => $this->rfid->rfid,
             ];
         }
+
         return ['message' => 'Siswa belum memiliki kartu RFID'];
     }
 }

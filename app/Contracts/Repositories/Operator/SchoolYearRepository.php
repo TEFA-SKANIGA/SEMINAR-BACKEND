@@ -76,4 +76,9 @@ class SchoolYearRepository extends BaseRepository implements SchoolYearInterface
             ->where('name', $name)
             ->first();
     }
+
+    public function findNextAfter(?string $name): ?SchoolYear
+    {
+        return $this->model->query()->where('name', '>', $name)->orderBy('name')->first();
+    }
 }

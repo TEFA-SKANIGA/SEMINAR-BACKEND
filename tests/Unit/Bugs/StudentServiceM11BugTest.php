@@ -159,10 +159,10 @@ class StudentServiceM11BugTest extends TestCase
     {
         Carbon::setTestNow(Carbon::parse('2026-12-14 08:00:00')); // Monday
 
-        $student = new Student();
+        $student = new Student;
         $student->id = 'student-uuid-1';
 
-        $user = new User();
+        $user = new User;
         $user->id = 'user-uuid-1';
         $user->setRelation('student', $student);
 
@@ -189,17 +189,17 @@ class StudentServiceM11BugTest extends TestCase
     {
         Carbon::setTestNow(Carbon::parse('2026-12-14 08:00:00')); // Carbon::now()->format('l') === 'Monday'
 
-        $student = new Student();
+        $student = new Student;
         $student->id = 'student-uuid-1';
 
-        $user = new User();
+        $user = new User;
         $user->id = 'user-uuid-1';
         $user->setRelation('student', $student);
 
         $classroom = new Classroom(['name' => 'X RPL 1']);
         $classroom->id = 'classroom-uuid-1';
 
-        $schedules = new EloquentCollection();
+        $schedules = new EloquentCollection;
 
         $studentRepository = Mockery::mock(StudentRepository::class);
         $studentRepository->shouldReceive('getStudentActiveClassroom')

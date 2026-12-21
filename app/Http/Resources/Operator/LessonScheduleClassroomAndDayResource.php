@@ -23,6 +23,7 @@ class LessonScheduleClassroomAndDayResource extends JsonResource
             ],
             'schedules' => $this['schedules']->map(function ($schedule) {
                 $hour = $schedule->lessonHour;
+
                 return [
                     'id' => $schedule->id,
                     'lesson_hour' => [

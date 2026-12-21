@@ -4,8 +4,8 @@ namespace Database\Seeders;
 
 use App\Models\Classroom;
 use App\Models\Employee;
-use App\Models\Major;
 use App\Models\LevelClass;
+use App\Models\Major;
 use App\Models\SchoolYear;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
@@ -13,6 +13,7 @@ use Illuminate\Support\Str;
 class ClassroomSeeder extends Seeder
 {
     private const CLASSES_PER_LEVEL = 3;
+
     private const TOTAL_CLASSES = 9;
 
     public function run(): void
@@ -21,20 +22,20 @@ class ClassroomSeeder extends Seeder
         $schoolYear = SchoolYear::where('active', true)->first();
         $levels = LevelClass::all();
 
-        $homeroomTeachers = Employee::whereHas('user.roles', function($q) {
+        $homeroomTeachers = Employee::whereHas('user.roles', function ($q) {
             $q->where('name', 'homeroom_teacher');
         })->get();
 
         $availableTeachers = [];
         foreach ($homeroomTeachers as $teacher) {
             $isAlreadyHomeroom = Classroom::where('homeroom_teacher_id', $teacher->id)->exists();
-            if (!$isAlreadyHomeroom) {
+            if (! $isAlreadyHomeroom) {
                 $availableTeachers[] = $teacher;
             }
         }
 
         if (count($availableTeachers) < self::TOTAL_CLASSES) {
-            $regularTeachers = Employee::whereHas('user.roles', function($q) {
+            $regularTeachers = Employee::whereHas('user.roles', function ($q) {
                 $q->where('name', 'teacher');
             })->whereDoesntHave('classroomsAsHomeroom')->get();
 
@@ -56,7 +57,7 @@ class ClassroomSeeder extends Seeder
                     $teacher = $availableTeachers[$teacherIndex];
                     $teacherIndex++;
 
-                    if (!$teacher->user->hasRole('homeroom_teacher')) {
+                    if (! $teacher->user->hasRole('homeroom_teacher')) {
                         $teacher->user->assignRole('homeroom_teacher');
                     }
 

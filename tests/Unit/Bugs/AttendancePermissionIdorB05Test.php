@@ -58,8 +58,8 @@ class AttendancePermissionIdorB05Test extends TestCase
         $user = User::create([
             'id' => (string) Str::uuid(),
             'name' => $name,
-            'slug' => Str::slug($name) . '-' . Str::random(6),
-            'email' => Str::slug($name) . '.' . Str::random(6) . '@skaniga.com',
+            'slug' => Str::slug($name).'-'.Str::random(6),
+            'email' => Str::slug($name).'.'.Str::random(6).'@skaniga.com',
             'password' => Hash::make('password123'),
         ]);
         $user->assignRole(RoleEnum::STUDENT->value);
@@ -80,10 +80,10 @@ class AttendancePermissionIdorB05Test extends TestCase
 
     public function test_b05_show_for_student_queries_repository_scoped_by_student_id(): void
     {
-        $student = new Student();
+        $student = new Student;
         $student->id = 'stu-owner-1';
 
-        $user = new User();
+        $user = new User;
         $user->id = 'user-owner-1';
         $user->setRelation('student', $student);
 
@@ -115,10 +115,10 @@ class AttendancePermissionIdorB05Test extends TestCase
 
     public function test_b05_show_for_student_returns_null_when_permission_belongs_to_another_student(): void
     {
-        $student = new Student();
+        $student = new Student;
         $student->id = 'stu-attacker-2';
 
-        $user = new User();
+        $user = new User;
         $user->id = 'user-attacker-2';
         $user->setRelation('student', $student);
 
@@ -188,7 +188,7 @@ class AttendancePermissionIdorB05Test extends TestCase
 
         Sanctum::actingAs($owner->user, ['*']);
 
-        $response = $this->getJson('/api/student/attendance-permissions/' . $permission->id);
+        $response = $this->getJson('/api/student/attendance-permissions/'.$permission->id);
 
         $response->assertOk()
             ->assertJsonPath('status', true)
@@ -220,7 +220,7 @@ class AttendancePermissionIdorB05Test extends TestCase
 
         Sanctum::actingAs($attacker->user, ['*']);
 
-        $response = $this->getJson('/api/student/attendance-permissions/' . $victimPermission->id);
+        $response = $this->getJson('/api/student/attendance-permissions/'.$victimPermission->id);
 
         $response->assertStatus(404)
             ->assertJsonPath('status', false)

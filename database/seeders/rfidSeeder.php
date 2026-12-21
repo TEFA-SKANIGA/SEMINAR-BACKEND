@@ -20,15 +20,16 @@ class RfidSeeder extends Seeder
 
         if ($students->count() === 0) {
             $this->command->warn('Tidak ada student tanpa RFID');
+
             return;
         }
 
         foreach ($students as $student) {
             Rfid::create([
-                'id'         => (string) Str::uuid(),
+                'id' => (string) Str::uuid(),
                 'student_id' => $student->id,
-                'rfid'       => $this->generateUniqueRfid(),
-                'status'     => RfidStatusEnum::ACTIVE->value,
+                'rfid' => $this->generateUniqueRfid(),
+                'status' => RfidStatusEnum::ACTIVE->value,
             ]);
         }
     }

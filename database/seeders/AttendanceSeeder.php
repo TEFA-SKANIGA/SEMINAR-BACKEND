@@ -4,7 +4,6 @@ namespace Database\Seeders;
 
 use App\Enums\AttendanceProofEnum;
 use App\Enums\AttendanceStatusEnum;
-use App\Models\ClassroomStudents;
 use App\Models\LessonSchedule;
 use App\Models\Student;
 use Carbon\Carbon;
@@ -24,7 +23,8 @@ class AttendanceSeeder extends Seeder
         }])->get();
 
         if ($students->isEmpty()) {
-            $this->command->error("Seeder Error: Tidak ada student di database!");
+            $this->command->error('Seeder Error: Tidak ada student di database!');
+
             return;
         }
 
@@ -93,13 +93,15 @@ class AttendanceSeeder extends Seeder
                         'updated_at' => now()->toDateTimeString(),
                     ]);
                 } catch (\Exception $e) {
-                    $this->command->error("RFID/Daily Status Insert Error for Student {$student->id}: " . $e->getMessage());
+                    $this->command->error("RFID/Daily Status Insert Error for Student {$student->id}: ".$e->getMessage());
                 }
 
                 $classroomStudent = $student->classroomStudents->first();
                 $classroom = $classroomStudent?->classroom;
 
-                if (!$classroom) continue;
+                if (! $classroom) {
+                    continue;
+                }
 
                 $schedules = LessonSchedule::with('lessonHour')
                     ->where('classroom_id', $classroom->id)
@@ -156,7 +158,7 @@ class AttendanceSeeder extends Seeder
                             'updated_at' => now()->toDateTimeString(),
                         ]);
                     } catch (\Exception $e) {
-                        $this->command->error("CrossCheck Insert Error for Student {$student->id}, Schedule {$schedule->id}: " . $e->getMessage());
+                        $this->command->error("CrossCheck Insert Error for Student {$student->id}, Schedule {$schedule->id}: ".$e->getMessage());
                     }
                 }
             }

@@ -2,10 +2,11 @@
 
 namespace App\Services\Counselor;
 
+use App\Contracts\Repositories\AttendanceRepository;
 use App\Models\User;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
-use App\Contracts\Repositories\AttendanceRepository;
 
 class CounselorDashboardService
 {
@@ -21,10 +22,11 @@ class CounselorDashboardService
         return $this->attendanceRepository->countTotalStatusToday(Carbon::today()->toDateString());
     }
 
-    public function getHighAlphaStudents(User $user, Request $request): \Illuminate\Database\Eloquent\Collection
+    public function getHighAlphaStudents(User $user, Request $request): Collection
     {
         $limit = $request->input('limit', 10);
         $threshold = 3;
+
         return $this->attendanceRepository->getStudentsWithHighAlpha($threshold, (int) $limit);
     }
 }

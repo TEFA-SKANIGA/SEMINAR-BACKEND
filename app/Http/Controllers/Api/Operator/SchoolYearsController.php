@@ -4,9 +4,9 @@ namespace App\Http\Controllers\Api\Operator;
 
 use App\Helpers\ResponseHelper;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Operator\SearchWithLimitRequest;
 use App\Http\Resources\Operator\SchoolYearResource;
 use App\Services\Operator\SchoolYearService;
-use Illuminate\Http\Request;
 
 /**
  * @group Operator - Tahun Ajaran & Semester
@@ -28,12 +28,14 @@ class SchoolYearsController extends Controller
      * Menampilkan daftar tahun ajaran dengan paginasi dan pencarian nama. Hanya dapat diakses oleh role `school_operator`.
      *
      * @authenticated
+     *
      * @queryParam search string Filter nama tahun ajaran. Example: 2025/2026
      * @queryParam limit integer Jumlah data per halaman (default: 12). Example: 12
      * @queryParam page integer Nomor halaman. Example: 1
+     *
      * @response 200 {"status":true,"message":"List data tahun ajaran berhasil diambil","data":[{"id":"9d6f4b12-0000-4000-8000-000000000100","name":"2025/2026","active":true}],"errors":null,"meta":{"current_page":1,"per_page":12,"total":1,"last_page":1}}
      */
-    public function index(Request $request)
+    public function index(SearchWithLimitRequest $request)
     {
         try {
             $data = $this->schoolYearService->paginate($request);
@@ -54,12 +56,14 @@ class SchoolYearsController extends Controller
      * Membuat tahun ajaran berikutnya secara otomatis (mis. dari `2025/2026` menjadi `2026/2027`) dan langsung mengaktifkannya. Tidak memerlukan body parameter. Hanya dapat diakses oleh role `school_operator`.
      *
      * @authenticated
+     *
      * @response 201 {"status":true,"message":"Data Tahun ajaran berhasil ditambahkan","data":{"id":"9d6f4b12-0000-4000-8000-000000000101","name":"2026/2027","active":true},"errors":null}
      */
     public function store()
     {
         try {
             $data = $this->schoolYearService->storeAuto();
+
             return ResponseHelper::success(
                 new SchoolYearResource($data),
                 'Data Tahun ajaran berhasil ditambahkan',
@@ -76,7 +80,9 @@ class SchoolYearsController extends Controller
      * Menghapus tahun ajaran non-aktif. Tahun ajaran yang sedang aktif tidak dapat dihapus (422). Hanya dapat diakses oleh role `school_operator`.
      *
      * @authenticated
+     *
      * @urlParam school_year string required UUID tahun ajaran. Example: 9d6f4b12-0000-4000-8000-000000000100
+     *
      * @response 200 {"status":true,"message":"Data Tahun ajaran berhasil dihapus","data":null,"errors":null}
      * @response 422 {"status":false,"message":"Tidak dapat menghapus tahun ajaran aktif","data":null,"errors":null}
      */
@@ -84,6 +90,7 @@ class SchoolYearsController extends Controller
     {
         try {
             $this->schoolYearService->delete($id);
+
             return ResponseHelper::success(
                 null,
                 'Data Tahun ajaran berhasil dihapus'
@@ -99,13 +106,16 @@ class SchoolYearsController extends Controller
      * Mengaktifkan satu tahun ajaran tertentu dan menonaktifkan tahun ajaran lainnya. Hanya dapat diakses oleh role `school_operator`.
      *
      * @authenticated
+     *
      * @urlParam id string required UUID tahun ajaran. Example: 9d6f4b12-0000-4000-8000-000000000101
+     *
      * @response 200 {"status":true,"message":"Data Tahun ajaran berhasil diaktifkan","data":null,"errors":null}
      */
     public function activate($id)
     {
         try {
             $this->schoolYearService->activate($id);
+
             return ResponseHelper::success(
                 null,
                 'Data Tahun ajaran berhasil diaktifkan'
@@ -121,6 +131,7 @@ class SchoolYearsController extends Controller
      * Mengembalikan tahun ajaran yang saat ini berstatus aktif. Hanya dapat diakses oleh role `school_operator`.
      *
      * @authenticated
+     *
      * @response 200 {"status":true,"message":"Data Tahun ajaran aktif berhasil diambil","data":{"id":"9d6f4b12-0000-4000-8000-000000000100","name":"2025/2026","active":true},"errors":null}
      */
     public function active()

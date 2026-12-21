@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers\Api\Operator;
 
+use App\Contracts\Repositories\Operator\MajorRepository;
 use App\Helpers\ResponseHelper;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Operator\MajorResource;
-use App\Contracts\Repositories\Operator\MajorRepository;
 
 /**
  * @group Operator - Sekolah & Master Data
@@ -27,6 +27,7 @@ class MajorController extends Controller
      * Menampilkan seluruh daftar jurusan/kompetensi keahlian. Hanya dapat diakses oleh role `school_operator`.
      *
      * @authenticated
+     *
      * @response 200 {"status":true,"message":"List data jurusan berhasil diambil","data":[{"id":"9d6f4b12-0000-4000-8000-000000000070","name":"Rekayasa Perangkat Lunak","code":"RPL"}],"errors":null}
      */
     public function index()

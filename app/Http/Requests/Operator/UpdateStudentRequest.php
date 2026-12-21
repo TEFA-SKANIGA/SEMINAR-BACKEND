@@ -2,11 +2,11 @@
 
 namespace App\Http\Requests\Operator;
 
-use Illuminate\Validation\Rule;
-use App\Models\Student;
-use App\Models\User;
 use App\Enums\GenderEnum;
 use App\Http\Requests\ApiRequest;
+use App\Models\Student;
+use App\Models\User;
+use Illuminate\Validation\Rule;
 
 class UpdateStudentRequest extends ApiRequest
 {
@@ -37,7 +37,7 @@ class UpdateStudentRequest extends ApiRequest
                 Rule::unique(Student::class, 'nisn')->ignore($studentId),
             ],
             'religion_id' => 'required|exists:religions,id',
-            'gender' => 'required|in:' . implode(',', GenderEnum::values()),
+            'gender' => 'required|in:'.implode(',', GenderEnum::values()),
             'birth_date' => 'required|date|before:today',
             'birth_place' => 'required|string|max:255',
             'address' => 'required|string|max:500',

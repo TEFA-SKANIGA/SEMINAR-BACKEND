@@ -8,18 +8,18 @@ class SemesterHelper
 {
     public static function getSemester(): array
     {
-        $month = intval(now()->format("n"));
+        $month = intval(now()->format('n'));
         $data = [];
 
         if ($month >= 7 && $month <= 12) {
             $data = [
-                "semester" => "Ganjil",
-                "month" => [7, 8, 9, 10, 11, 12],
+                'semester' => 'Ganjil',
+                'month' => [7, 8, 9, 10, 11, 12],
             ];
         } else {
             $data = [
-                "semester" => "Genap",
-                "month" => [1, 2, 3, 4, 5, 6],
+                'semester' => 'Genap',
+                'month' => [1, 2, 3, 4, 5, 6],
             ];
         }
 
@@ -28,11 +28,11 @@ class SemesterHelper
 
     public static function getSemesterLabel(?string $semester = null): string
     {
-        if (!$semester) {
-            $semester = self::getSemester()["semester"];
+        if (! $semester) {
+            $semester = self::getSemester()['semester'];
         }
 
-        return "Semester {$semester} " . self::getSchoolYear();
+        return "Semester {$semester} ".self::getSchoolYear();
     }
 
     public static function getSchoolYear(): string
@@ -48,9 +48,9 @@ class SemesterHelper
     {
         $semester = self::getSemester();
         Log::info(
-            "Semester aktif saat ini: {$semester["semester"]} (bulan: " .
-                implode(",", $semester["month"]) .
-                ")",
+            "Semester aktif saat ini: {$semester['semester']} (bulan: ".
+                implode(',', $semester['month']).
+                ')',
         );
     }
 }

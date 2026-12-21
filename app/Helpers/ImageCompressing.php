@@ -6,8 +6,7 @@ use Illuminate\Http\UploadedFile;
 
 class ImageCompressing
 {
-
-    public static function process($fileName, UploadedFile $request, String $targetPath, array $options = [])
+    public static function process($fileName, UploadedFile $request, string $targetPath, array $options = [])
     {
         $number = 1;
         $fileName = $options['name'] ?? $fileName.$number++;
@@ -26,7 +25,7 @@ class ImageCompressing
         return collect([
             ...$compressResult,
             ...$options,
-        ]);   
+        ]);
     }
 
     public static function processCompressImage(string $imagePath, array $options = [])
@@ -44,7 +43,7 @@ class ImageCompressing
         $filePath = public_path("storage/{$filename}");
         imagewebp($imageLayer, $filePath, $options['quality'] ?? 50);
 
-        if (!isset($options['duplicate']) || !$options['duplicate']) {
+        if (! isset($options['duplicate']) || ! $options['duplicate']) {
             unlink($options['original_uploaded_file']);
             $files = $filename;
         } else {

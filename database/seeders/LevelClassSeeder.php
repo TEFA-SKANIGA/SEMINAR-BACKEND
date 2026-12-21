@@ -18,8 +18,8 @@ class LevelClassSeeder extends Seeder
 
         foreach ($levels as $level) {
             LevelClass::firstOrCreate(
-                [   'name' => $level['name'],
-                    'id'          => Str::uuid(),
+                ['name' => $level['name'],
+                    'id' => Str::uuid(),
                     'level_order' => $level['level_order'],
                 ]
             );

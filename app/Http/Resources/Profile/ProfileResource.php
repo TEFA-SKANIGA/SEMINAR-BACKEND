@@ -19,7 +19,7 @@ class ProfileResource extends JsonResource
             'id' => $user->id,
             'name' => $user->name,
             'email' => $user->email,
-            'photo' => $profile?->image ? asset('storage/' . $profile->image) : null,
+            'photo' => $profile?->image ? asset('storage/'.$profile->image) : null,
             'profile_type' => $user->student ? 'student' : ($user->employee ? 'employee' : null),
             'gender' => [
                 'value' => $this->getEnumValue($profile?->gender),

@@ -6,8 +6,8 @@ use App\Contracts\Repositories\Operator\AttendanceRuleRepository;
 use App\Http\Requests\Operator\StoreAttendanceRuleRequest;
 use App\Http\Requests\Operator\UpdateAttendanceRuleByDayRequest;
 use App\Models\AttendanceRule;
-use Illuminate\Support\Facades\DB;
 use Exception;
+use Illuminate\Support\Facades\DB;
 
 class AttendanceRuleService
 {
@@ -17,6 +17,7 @@ class AttendanceRuleService
     {
         $this->attendanceRuleRepository = $attendanceRuleRepository;
     }
+
     public function index()
     {
         return $this->attendanceRuleRepository->get();
@@ -28,7 +29,7 @@ class AttendanceRuleService
 
             $data = $request->validated();
 
-            if (!($data['is_holiday'] ?? false)) {
+            if (! ($data['is_holiday'] ?? false)) {
                 $this->validateTimeRanges($data);
             }
 
@@ -47,7 +48,7 @@ class AttendanceRuleService
             $data = $request->validated();
             $existing = $this->attendanceRuleRepository->getByDay($day);
 
-            if (!$existing) {
+            if (! $existing) {
                 throw new Exception('Aturan kehadiran untuk hari tersebut tidak ditemukan', 404);
             }
 
@@ -60,13 +61,14 @@ class AttendanceRuleService
 
                 $this->validateTimeRanges($data);
 
-                if (empty($data['checkin_start']) || empty($data['checkin_end']) || 
+                if (empty($data['checkin_start']) || empty($data['checkin_end']) ||
                     empty($data['checkout_start']) || empty($data['checkout_end'])) {
                     throw new Exception('Semua field waktu harus diisi ketika bukan hari libur', 422);
                 }
             }
 
             $this->attendanceRuleRepository->update($existing->id, $data);
+
             return $existing->fresh();
         });
     }
@@ -74,6 +76,7 @@ class AttendanceRuleService
     public function getByDay(string $day): AttendanceRule
     {
         $data = $this->attendanceRuleRepository->getByDay($day);
+
         return $data;
     }
 

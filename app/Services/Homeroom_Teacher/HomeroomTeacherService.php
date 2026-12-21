@@ -3,18 +3,20 @@
 namespace App\Services\Homeroom_Teacher;
 
 use App\Contracts\Repositories\AttendanceRepository;
-use App\Contracts\Repositories\Operator\ClassroomStudentsRepository;
 use App\Contracts\Repositories\Operator\ClassroomRepository;
+use App\Contracts\Repositories\Operator\ClassroomStudentsRepository;
 use App\Enums\AttendanceStatusEnum;
 use App\Enums\RoleEnum;
-use Illuminate\Http\Request;
 use App\Models\User;
 use Carbon\Carbon;
+use Illuminate\Http\Request;
 
 class HomeroomTeacherService
 {
     private ClassroomRepository $classroomRepository;
+
     private ClassroomStudentsRepository $classroomStudentsRepository;
+
     private AttendanceRepository $attendanceRepository;
 
     public function __construct(
@@ -29,34 +31,29 @@ class HomeroomTeacherService
 
     public function getTeacherClassroom(User $teacher): ?array
     {
-        if (!$this->isHomeroomTeacher($teacher)) {
+        if (! $this->isHomeroomTeacher($teacher)) {
             return null;
         }
 
-        $teacher->loadMissing("employee");
+        $teacher->loadMissing('employee');
 
-        if (!$teacher->employee) {
+        if (! $teacher->employee) {
             return null;
         }
 
-        $classroom = $this->classroomRepository
-            ->getModel()
-            ->where("homeroom_teacher_id", $teacher->employee->id)
-            ->whereHas("schoolYear", fn($q) => $q->where("active", true))
-            ->with(["major", "levelClass", "schoolYear"])
-            ->first();
+        $classroom = $this->classroomRepository->findActiveByHomeroomTeacher($teacher->employee->id);
 
-        if (!$classroom) {
+        if (! $classroom) {
             return null;
         }
 
         return [
-            "id" => $classroom->id,
-            "name" => $classroom->name,
-            "major" => $classroom->major?->name,
-            "level_class" => $classroom->levelClass?->name,
-            "school_year" => $classroom->schoolYear?->name,
-            "total_students" => $this->classroomStudentsRepository->countActiveByClassroom(
+            'id' => $classroom->id,
+            'name' => $classroom->name,
+            'major' => $classroom->major?->name,
+            'level_class' => $classroom->levelClass?->name,
+            'school_year' => $classroom->schoolYear?->name,
+            'total_students' => $this->classroomStudentsRepository->countActiveByClassroom(
                 $classroom->id,
             ),
         ];
@@ -67,10 +64,10 @@ class HomeroomTeacherService
         $classroom = $this->requireClassroom($teacher);
 
         return [
-            "classroom_id" => $classroom["id"],
-            "classroom_name" => $classroom["name"],
-            "tahun_ajaran" => $classroom["school_year"],
-            "total_students" => $classroom["total_students"],
+            'classroom_id' => $classroom['id'],
+            'classroom_name' => $classroom['name'],
+            'tahun_ajaran' => $classroom['school_year'],
+            'total_students' => $classroom['total_students'],
         ];
     }
 
@@ -78,37 +75,37 @@ class HomeroomTeacherService
     {
         $classroom = $this->requireClassroom($teacher);
 
-        if ($classroom["total_students"] === 0) {
+        if ($classroom['total_students'] === 0) {
             return $this->emptyDailySummary($classroom, $date);
         }
 
         // Use RFID attendance for daily summary (most accurate for daily presence)
         $attendances = $this->attendanceRepository
-            ->getByClassroomAndDate($classroom["id"], $date)
-            ->where("attendance_type", "rfid");
+            ->getByClassroomAndDate($classroom['id'], $date)
+            ->where('attendance_type', 'rfid');
 
         $counters = $this->countAttendance(
-            $classroom["id"],
+            $classroom['id'],
             $date,
             $attendances,
         );
 
         $attended =
-            $counters["present"] +
-            $counters["late"] +
-            $counters["sick"] +
-            $counters["permission"];
+            $counters['present'] +
+            $counters['late'] +
+            $counters['sick'] +
+            $counters['permission'];
 
         return [
-            "date" => $date,
-            "day_name" => Carbon::parse($date)->translatedFormat("l"),
-            "classroom_id" => $classroom["id"],
-            "classroom_name" => $classroom["name"],
-            "tahun_ajaran" => $classroom["school_year"],
-            "total_students" => $classroom["total_students"],
+            'date' => $date,
+            'day_name' => Carbon::parse($date)->translatedFormat('l'),
+            'classroom_id' => $classroom['id'],
+            'classroom_name' => $classroom['name'],
+            'tahun_ajaran' => $classroom['school_year'],
+            'total_students' => $classroom['total_students'],
             ...$counters,
-            "percentage" => round(
-                ($attended / $classroom["total_students"]) * 100,
+            'percentage' => round(
+                ($attended / $classroom['total_students']) * 100,
                 2,
             ),
         ];
@@ -117,13 +114,13 @@ class HomeroomTeacherService
     public function getDailyAttendance(User $teacher, Request $request)
     {
         $classroom = $this->requireClassroom($teacher);
-        $date = $request->input("date", now()->format("Y-m-d"));
-        $search = $request->input("search");
-        $status = $request->input("status");
-        $perPage = $request->input("per_page", 10);
+        $date = $request->input('date', now()->format('Y-m-d'));
+        $search = $request->input('search');
+        $status = $request->input('status');
+        $perPage = $request->input('per_page', 10);
 
         $studentsPaginated = $this->classroomStudentsRepository->getByClassroomForDailyAttendance(
-            $classroom["id"],
+            $classroom['id'],
             $date,
             $search,
             $status,
@@ -132,20 +129,20 @@ class HomeroomTeacherService
 
         // Use RFID attendance for daily attendance list
         $attendances = $this->attendanceRepository
-            ->getByClassroomAndDate($classroom["id"], $date)
-            ->where("attendance_type", "rfid");
+            ->getByClassroomAndDate($classroom['id'], $date)
+            ->where('attendance_type', 'rfid');
 
         $students = $studentsPaginated->map(
-            fn($cs) => $this->mapStudentAttendance($cs, $date, $attendances),
+            fn ($cs) => $this->mapStudentAttendance($cs, $date, $attendances),
         );
 
         return [
-            "students" => $students->values(),
-            "pagination" => [
-                "current_page" => $studentsPaginated->currentPage(),
-                "per_page" => $studentsPaginated->perPage(),
-                "total" => $studentsPaginated->total(),
-                "last_page" => $studentsPaginated->lastPage(),
+            'students' => $students->values(),
+            'pagination' => [
+                'current_page' => $studentsPaginated->currentPage(),
+                'per_page' => $studentsPaginated->perPage(),
+                'total' => $studentsPaginated->total(),
+                'last_page' => $studentsPaginated->lastPage(),
             ],
         ];
     }
@@ -154,9 +151,9 @@ class HomeroomTeacherService
     {
         $classroom = $this->getTeacherClassroom($teacher);
 
-        if (!$classroom) {
+        if (! $classroom) {
             throw new \Exception(
-                "Anda tidak memiliki kelas sebagai wali kelas",
+                'Anda tidak memiliki kelas sebagai wali kelas',
                 404,
             );
         }
@@ -167,7 +164,7 @@ class HomeroomTeacherService
     private function isHomeroomTeacher(User $user): bool
     {
         return $user->roles->contains(
-            fn($role) => $role->name === RoleEnum::HOMEROOM_TEACHER->value,
+            fn ($role) => $role->name === RoleEnum::HOMEROOM_TEACHER->value,
         );
     }
 
@@ -177,11 +174,11 @@ class HomeroomTeacherService
         $attendances,
     ): array {
         $counters = [
-            "present" => 0,
-            "late" => 0,
-            "sick" => 0,
-            "permission" => 0,
-            "alpha" => 0,
+            'present' => 0,
+            'late' => 0,
+            'sick' => 0,
+            'permission' => 0,
+            'alpha' => 0,
         ];
 
         $students = $this->classroomStudentsRepository->getActiveStudentIds(
@@ -189,19 +186,20 @@ class HomeroomTeacherService
         );
 
         foreach ($students as $studentId) {
-            $attendance = $attendances->firstWhere("student_id", $studentId);
+            $attendance = $attendances->firstWhere('student_id', $studentId);
 
-            if (!$attendance) {
-                $counters["alpha"]++;
+            if (! $attendance) {
+                $counters['alpha']++;
+
                 continue;
             }
 
             match ($attendance->status) {
-                AttendanceStatusEnum::PRESENT => $counters["present"]++,
-                AttendanceStatusEnum::LATE => $counters["late"]++,
-                AttendanceStatusEnum::SICK => $counters["sick"]++,
-                AttendanceStatusEnum::LEAVE => $counters["permission"]++,
-                default => $counters["alpha"]++,
+                AttendanceStatusEnum::PRESENT => $counters['present']++,
+                AttendanceStatusEnum::LATE => $counters['late']++,
+                AttendanceStatusEnum::SICK => $counters['sick']++,
+                AttendanceStatusEnum::LEAVE => $counters['permission']++,
+                default => $counters['alpha']++,
             };
         }
 
@@ -213,24 +211,24 @@ class HomeroomTeacherService
         string $date,
         $attendances,
     ): ?array {
-        if (!$cs->student || !$cs->student->user) {
+        if (! $cs->student || ! $cs->student->user) {
             return null;
         }
 
         $studentId = $cs->student_id;
 
         $studentImage = $cs->student->image
-            ? asset("storage/" . $cs->student->image)
+            ? asset('storage/'.$cs->student->image)
             : null;
 
-        $attendance = $attendances->firstWhere("student_id", $studentId);
+        $attendance = $attendances->firstWhere('student_id', $studentId);
 
         return [
-            "student_image" => $studentImage,
-            "student_name" => $cs->student->user->name,
-            "nisn" => $cs->student->nisn,
-            "status" => $attendance?->status->value ?? "alpha",
-            "date" => $date,
+            'student_image' => $studentImage,
+            'student_name' => $cs->student->user->name,
+            'nisn' => $cs->student->nisn,
+            'status' => $attendance?->status->value ?? 'alpha',
+            'date' => $date,
         ];
     }
 
@@ -238,24 +236,24 @@ class HomeroomTeacherService
         User $teacher,
         Request $request,
     ): array {
-        $date = $request->input("date") ?: now()->format("Y-m-d");
-        $status = $request->input("status") ?: null;
+        $date = $request->input('date') ?: now()->format('Y-m-d');
+        $status = $request->input('status') ?: null;
         $classroom = $this->requireClassroom($teacher);
 
         $studentsCollection = $this->classroomStudentsRepository->getAllByClassroomForAttendanceRecap(
-            $classroom["id"],
+            $classroom['id'],
             $date,
             null,
             $status,
         );
 
         $attendances = $this->attendanceRepository
-            ->getByClassroomAndDate($classroom["id"], $date)
-            ->where("attendance_type", "rfid");
+            ->getByClassroomAndDate($classroom['id'], $date)
+            ->where('attendance_type', 'rfid');
 
         $students = $studentsCollection
             ->map(
-                fn($cs) => $this->mapStudentAttendance(
+                fn ($cs) => $this->mapStudentAttendance(
                     $cs,
                     $date,
                     $attendances,
@@ -265,40 +263,40 @@ class HomeroomTeacherService
             ->values();
 
         $counters = $this->countAttendance(
-            $classroom["id"],
+            $classroom['id'],
             $date,
             $attendances,
         );
 
         return [
-            "date" => $date,
-            "day_name" => Carbon::parse($date)->translatedFormat("l"),
-            "classroom" => [
-                "id" => $classroom["id"],
-                "name" => $classroom["name"],
+            'date' => $date,
+            'day_name' => Carbon::parse($date)->translatedFormat('l'),
+            'classroom' => [
+                'id' => $classroom['id'],
+                'name' => $classroom['name'],
             ],
-            "tahun_ajaran" => $classroom["school_year"],
-            "total_students" => $classroom["total_students"],
-            "attendance_summary" => $counters,
-            "students" => $students,
+            'tahun_ajaran' => $classroom['school_year'],
+            'total_students' => $classroom['total_students'],
+            'attendance_summary' => $counters,
+            'students' => $students,
         ];
     }
 
     private function emptyDailySummary(array $classroom, string $date): array
     {
         return [
-            "date" => $date,
-            "day_name" => Carbon::parse($date)->translatedFormat("l"),
-            "classroom_id" => $classroom["id"],
-            "classroom_name" => $classroom["name"],
-            "tahun_ajaran" => $classroom["school_year"],
-            "total_students" => 0,
-            "present" => 0,
-            "late" => 0,
-            "sick" => 0,
-            "permission" => 0,
-            "alpha" => 0,
-            "percentage" => 0,
+            'date' => $date,
+            'day_name' => Carbon::parse($date)->translatedFormat('l'),
+            'classroom_id' => $classroom['id'],
+            'classroom_name' => $classroom['name'],
+            'tahun_ajaran' => $classroom['school_year'],
+            'total_students' => 0,
+            'present' => 0,
+            'late' => 0,
+            'sick' => 0,
+            'permission' => 0,
+            'alpha' => 0,
+            'percentage' => 0,
         ];
     }
 }

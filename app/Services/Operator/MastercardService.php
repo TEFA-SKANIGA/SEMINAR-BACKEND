@@ -24,11 +24,12 @@ class MastercardService
     public function store(StoreMastercardRequest $request)
     {
         $data = $request->validated();
-        
+
         $trashed = $this->mastercardRepository->findTrashedByRfid($data['rfid']);
-        
+
         if ($trashed) {
             $this->mastercardRepository->restore($trashed->id);
+
             return $this->mastercardRepository->show($trashed->id);
         }
 
@@ -43,6 +44,7 @@ class MastercardService
     public function update(UpdateMastercardRequest $request, string $id)
     {
         $data = $request->validated();
+
         return $this->mastercardRepository->update($id, $data);
     }
 
@@ -54,6 +56,7 @@ class MastercardService
     public function checkRfid(string $rfid): bool
     {
         $mastercard = $this->mastercardRepository->findByRfid($rfid);
+
         return $mastercard !== null;
     }
 }

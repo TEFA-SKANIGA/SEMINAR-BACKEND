@@ -17,7 +17,7 @@ class LogStudentTapRequest extends ApiRequest
         return [
             'attendances' => 'required|array|min:1',
             'attendances.*.rfid' => 'required|string',
-            'attendances.*.type' => 'required|in:' . RoleEnum::STUDENT->value,
+            'attendances.*.type' => 'required|in:'.RoleEnum::STUDENT->value,
             'attendances.*.time' => 'required|date_format:H:i:s',
             'date' => 'required|date',
         ];
@@ -31,7 +31,7 @@ class LogStudentTapRequest extends ApiRequest
             'attendances.min' => 'Minimal 1 data absensi harus dikirim',
             'attendances.*.rfid.required' => 'Nomor RFID wajib diisi',
             'attendances.*.type.required' => 'Tipe pengguna wajib diisi',
-            'attendances.*.type.in' => 'Tipe pengguna tidak valid, harus: ' . RoleEnum::STUDENT->value,
+            'attendances.*.type.in' => 'Tipe pengguna tidak valid, harus: '.RoleEnum::STUDENT->value,
             'attendances.*.time.required' => 'Waktu absensi wajib diisi',
             'attendances.*.time.date_format' => 'Format waktu harus H:i:s',
             'date.required' => 'Tanggal absensi wajib diisi',

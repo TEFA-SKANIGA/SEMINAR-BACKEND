@@ -36,4 +36,9 @@ class UserRepository extends BaseRepository implements UserInterface
     {
         return $this->show($id)->delete();
     }
+
+    public function findByEmail(string $email): ?User
+    {
+        return $this->model->query()->where('email', $email)->first();
+    }
 }

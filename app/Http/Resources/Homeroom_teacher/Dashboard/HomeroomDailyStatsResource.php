@@ -7,7 +7,6 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 class HomeroomDailyStatsResource extends JsonResource
 {
-
     public function toArray(Request $request): array
     {
         $attendedCount = $this['present'] + $this['late'] + $this['permission'] + $this['sick'];

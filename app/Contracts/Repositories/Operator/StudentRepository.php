@@ -28,6 +28,7 @@ class StudentRepository extends BaseRepository implements StudentInterface
             'classroomStudents.classroom.schoolYear',
         ]);
     }
+
     public function get(): Collection
     {
         return $this->baseQuery()->get();
@@ -68,52 +69,42 @@ class StudentRepository extends BaseRepository implements StudentInterface
                 $query->where(function ($q) use ($search) {
                     $q->whereHas(
                         'user',
-                        fn($u) =>
-                        $u->where('name', 'LIKE', "%{$search}%")
+                        fn ($u) => $u->where('name', 'LIKE', "%{$search}%")
                     )
                         ->orWhere('nisn', 'LIKE', "%{$search}%")
                         ->orWhereHas(
                             'classroomStudents.classroom',
-                            fn($c) =>
-                            $c->where('name', 'LIKE', "%{$search}%")
+                            fn ($c) => $c->where('name', 'LIKE', "%{$search}%")
                         )
                         ->orWhereHas(
                             'classroomStudents.classroom.major',
-                            fn($m) =>
-                            $m->where('name', 'LIKE', "%{$search}%")
+                            fn ($m) => $m->where('name', 'LIKE', "%{$search}%")
                         )
                         ->orWhereHas(
                             'classroomStudents.classroom.schoolYear',
-                            fn($sy) =>
-                            $sy->where('name', 'LIKE', "%{$search}%")
+                            fn ($sy) => $sy->where('name', 'LIKE', "%{$search}%")
                         );
                 });
             })
             ->when(
                 $request->classroom,
-                fn($q) =>
-                $q->whereHas(
+                fn ($q) => $q->whereHas(
                     'classroomStudents.classroom',
-                    fn($c) =>
-                    $c->whereIn('name', explode(',', $request->classroom))
+                    fn ($c) => $c->whereIn('name', explode(',', $request->classroom))
                 )
             )
             ->when(
                 $request->major,
-                fn($q) =>
-                $q->whereHas(
+                fn ($q) => $q->whereHas(
                     'classroomStudents.classroom.major',
-                    fn($m) =>
-                    $m->whereIn('name', explode(',', $request->major))
+                    fn ($m) => $m->whereIn('name', explode(',', $request->major))
                 )
             )
             ->when(
                 $request->school_year,
-                fn($q) =>
-                $q->whereHas(
+                fn ($q) => $q->whereHas(
                     'classroomStudents.classroom.schoolYear',
-                    fn($sy) =>
-                    $sy->whereIn('name', explode(',', $request->school_year))
+                    fn ($sy) => $sy->whereIn('name', explode(',', $request->school_year))
                 )
             )
             ->latest()
@@ -125,7 +116,7 @@ class StudentRepository extends BaseRepository implements StudentInterface
         return $this->model->count();
     }
 
-    //Student
+    // Student
     public function getStudentActiveClassroom(string $studentId)
     {
         $classroomStudent = $this->model
@@ -142,9 +133,9 @@ class StudentRepository extends BaseRepository implements StudentInterface
                                     'major',
                                     'schoolYear',
                                 ]);
-                            }
+                            },
                         ]);
-                }
+                },
             ])
             ->firstOrFail()
             ->classroomStudents
@@ -170,17 +161,17 @@ class StudentRepository extends BaseRepository implements StudentInterface
                                     ->withCount([
                                         'classroomStudents as classroom_students_count' => function ($cs) {
                                             $cs->where('status', 'active');
-                                        }
+                                        },
                                     ]);
-                            }
+                            },
                         ]);
-                }
+                },
             ])
             ->findOrFail($studentId);
 
         $classroomStudent = $student->classroomStudents->first();
 
-        if (!$classroomStudent || !$classroomStudent->classroom) {
+        if (! $classroomStudent || ! $classroomStudent->classroom) {
             throw new \Exception('Student is not assigned to any active classroom', 404);
         }
 
@@ -191,28 +182,24 @@ class StudentRepository extends BaseRepository implements StudentInterface
             ->where('student_id', '!=', $student->id)
             ->with([
                 'student:id,nisn,user_id,image',
-                'student.user:id,name'
+                'student.user:id,name',
             ])
             ->paginate($perPage);
 
         return [
-            'student'    => $student,
-            'classroom'  => $classroom,
-            'classmates' => $classmates
+            'student' => $student,
+            'classroom' => $classroom,
+            'classmates' => $classmates,
         ];
     }
 
     /**
      * Update student image
-     *
-     * @param string $studentId
-     * @param string $imagePath
-     * @return bool
      */
     public function updateImage(string $studentId, string $imagePath): bool
     {
         return $this->model->where('id', $studentId)->update(['image' => $imagePath]);
     }
 
-    //Student Close
+    // Student Close
 }

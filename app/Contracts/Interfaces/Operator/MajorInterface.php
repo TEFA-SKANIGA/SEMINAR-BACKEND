@@ -8,7 +8,7 @@ use App\Contracts\Interfaces\Eloquent\ShowInterface;
 use App\Contracts\Interfaces\Eloquent\StoreInterface;
 use App\Contracts\Interfaces\Eloquent\UpdateInterface;
 
-interface MajorInterface extends GetInterface, StoreInterface, UpdateInterface, ShowInterface, DeleteInterface 
+interface MajorInterface extends DeleteInterface, GetInterface, ShowInterface, StoreInterface, UpdateInterface
 {
     // Define your methods here
 }

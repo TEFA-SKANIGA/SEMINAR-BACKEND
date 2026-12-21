@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers\Api\Operator;
 
+use App\Contracts\Repositories\Operator\LevelClassRepository;
 use App\Helpers\ResponseHelper;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Operator\LevelClassResource;
-use App\Contracts\Repositories\Operator\LevelClassRepository;
 
 /**
  * @group Operator - Sekolah & Master Data
@@ -27,6 +27,7 @@ class LevelClassController extends Controller
      * Menampilkan daftar tingkat kelas (mis. X, XI, XII) beserta urutan tingkatnya. Hanya dapat diakses oleh role `school_operator`.
      *
      * @authenticated
+     *
      * @response 200 {"status":true,"message":"List data tingkat kelas berhasil diambil","data":[{"id":"9d6f4b12-0000-4000-8000-000000000080","name":"X","level_order":1}],"errors":null}
      */
     public function index()

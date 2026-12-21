@@ -18,7 +18,7 @@ class LogStudentTapResource extends JsonResource
                 'saved' => $results['saved'] ?? 0,
                 'skipped' => $results['skipped'] ?? 0,
             ],
-            'details'   => $results['details'] ?? [],
+            'details' => $results['details'] ?? [],
         ];
     }
 }

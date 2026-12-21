@@ -15,7 +15,7 @@ class StoreLessonHourRequest extends ApiRequest
     public function rules(): array
     {
         return [
-            'day' => 'required|in:' . implode(',', DayEnum::values()),
+            'day' => 'required|in:'.implode(',', DayEnum::values()),
             'start' => 'required|date_format:H:i',
             'end' => 'required|date_format:H:i|after:start',
             'is_lesson' => 'required|boolean',

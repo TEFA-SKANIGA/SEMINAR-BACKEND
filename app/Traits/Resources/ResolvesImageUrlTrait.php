@@ -8,7 +8,7 @@ trait ResolvesImageUrlTrait
 {
     protected function resolveImageUrl(?string $path, string $default = 'storage/default_image/default.png'): string
     {
-        if (!$path) {
+        if (! $path) {
             return asset($default);
         }
 
@@ -17,7 +17,7 @@ trait ResolvesImageUrlTrait
         }
 
         if (Storage::disk('public')->exists($path)) {
-            return asset("storage/" . $path);
+            return asset('storage/'.$path);
         }
 
         if (file_exists(public_path($path))) {

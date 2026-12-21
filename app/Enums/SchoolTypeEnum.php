@@ -14,7 +14,7 @@ enum SchoolTypeEnum: string
     {
         return match ($this) {
             self::SD => 'SD',
-            self::SMP => 'SMP', 
+            self::SMP => 'SMP',
             self::SMA => 'SMA',
             self::SMK => 'SMK',
             self::MA => 'MA',

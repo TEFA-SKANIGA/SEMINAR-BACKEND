@@ -2,11 +2,12 @@
 
 namespace App\Http\Controllers\Api\Student;
 
-use App\Http\Controllers\Controller;
-use App\Services\Student\StudentDashboardService;
-use App\Http\Resources\Student\Dashboard\StudentAttendanceSummaryResource;
-use App\Http\Resources\Student\Dashboard\StudentAttendanceMonthlyResource;
 use App\Helpers\ResponseHelper;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Student\AttendanceMonthlyRequest;
+use App\Http\Resources\Student\Dashboard\StudentAttendanceMonthlyResource;
+use App\Http\Resources\Student\Dashboard\StudentAttendanceSummaryResource;
+use App\Services\Student\StudentDashboardService;
 use Illuminate\Http\Request;
 
 /**
@@ -29,6 +30,7 @@ class StudentDashboardController extends Controller
      * Menampilkan total jumlah `hadir`, `telat`, `izin`, dan `alpha` milik siswa yang login. Hanya dapat diakses oleh role `student`.
      *
      * @authenticated
+     *
      * @response 200 {"status":true,"message":"Ringkasan absensi","data":{"hadir":45,"telat":3,"izin":2,"alpha":1},"errors":null}
      */
     public function attendanceSummary(Request $request)
@@ -51,10 +53,12 @@ class StudentDashboardController extends Controller
      * Menampilkan rekap jumlah `hadir`, `telat`, dan `alpha` per bulan (1–12) pada tahun tertentu. Hanya dapat diakses oleh role `student`.
      *
      * @authenticated
+     *
      * @queryParam year integer Tahun kalender (default: tahun berjalan). Example: 2026
+     *
      * @response 200 {"status":true,"message":"Statistik absensi bulanan","data":[{"month":1,"label":"Januari","hadir":20,"telat":1,"alpha":0}],"errors":null}
      */
-    public function attendanceMonthly(Request $request)
+    public function attendanceMonthly(AttendanceMonthlyRequest $request)
     {
         try {
             $data = $this->studentDashboardService->getMonthlyAttendance($request->user(), $request);

@@ -61,9 +61,9 @@ class MediumBugM13Test extends TestCase
     {
         $user = User::create([
             'id' => (string) Str::uuid(),
-            'name' => 'User ' . $nip,
-            'slug' => 'user-' . $nip,
-            'email' => $nip . '@skaniga.com',
+            'name' => 'User '.$nip,
+            'slug' => 'user-'.$nip,
+            'email' => $nip.'@skaniga.com',
             'password' => Hash::make('password123'),
         ]);
         $user->assignRole($roleValue);

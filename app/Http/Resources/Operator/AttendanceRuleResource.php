@@ -2,9 +2,9 @@
 
 namespace App\Http\Resources\Operator;
 
+use App\Helpers\TapHelper;
 use App\Traits\Resources\HasEnumLabelsTrait;
 use Illuminate\Http\Resources\Json\JsonResource;
-use App\Helpers\TapHelper;
 
 class AttendanceRuleResource extends JsonResource
 {

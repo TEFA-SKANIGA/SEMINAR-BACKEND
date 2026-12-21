@@ -27,7 +27,7 @@ return new class extends Migration
             $table->string('number_akta')->nullable();
             $table->integer('order_child')->nullable();
             $table->integer('count_siblings')->nullable();
-            $table->enum('status', StudentStatusEnum::values()) ->default(StudentStatusEnum::ACTIVE->value);
+            $table->enum('status', StudentStatusEnum::values())->default(StudentStatusEnum::ACTIVE->value);
             $table->integer('point')->nullable();
             $table->softDeletes();
             $table->timestamps();

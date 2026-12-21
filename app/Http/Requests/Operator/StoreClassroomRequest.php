@@ -4,8 +4,8 @@ namespace App\Http\Requests\Operator;
 
 use App\Http\Requests\ApiRequest;
 use App\Models\Employee;
-use App\Models\Major;
 use App\Models\LevelClass;
+use App\Models\Major;
 use Illuminate\Support\Facades\DB;
 
 class StoreClassroomRequest extends ApiRequest
@@ -50,7 +50,7 @@ class StoreClassroomRequest extends ApiRequest
                     if ($exists) {
                         $fail('Nama kelas ini sudah ada untuk kombinasi jurusan, tingkatan, dan tahun ajaran yang sama');
                     }
-                }
+                },
             ],
             'major_id' => 'required|exists:majors,id',
             'level_class_id' => 'required|exists:level_classes,id',
@@ -60,7 +60,7 @@ class StoreClassroomRequest extends ApiRequest
                 'exists:employees,id',
                 function ($attribute, $value, $fail) {
                     $employee = Employee::find($value);
-                    if ($employee && !$employee->user->hasRole('homeroom_teacher')) {
+                    if ($employee && ! $employee->user->hasRole('homeroom_teacher')) {
                         $fail('Guru/Wali kelas yang dipilih tidak memiliki hak akses sebagai wali kelas.');
                     }
 
@@ -73,7 +73,7 @@ class StoreClassroomRequest extends ApiRequest
                     if ($exists) {
                         $fail('Guru ini sudah menjadi wali kelas di kelas lain pada tahun ajaran ini.');
                     }
-                }
+                },
             ],
         ];
     }

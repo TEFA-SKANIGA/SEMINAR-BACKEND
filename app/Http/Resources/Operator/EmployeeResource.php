@@ -2,14 +2,14 @@
 
 namespace App\Http\Resources\Operator;
 
-use App\Traits\Resources\ResolvesImageUrlTrait;
-use App\Traits\Resources\HasEnumLabelsTrait;
-use Illuminate\Http\Resources\Json\JsonResource;
 use App\Enums\RoleEnum;
+use App\Traits\Resources\HasEnumLabelsTrait;
+use App\Traits\Resources\ResolvesImageUrlTrait;
+use Illuminate\Http\Resources\Json\JsonResource;
 
 class EmployeeResource extends JsonResource
 {
-    use ResolvesImageUrlTrait, HasEnumLabelsTrait;
+    use HasEnumLabelsTrait, ResolvesImageUrlTrait;
 
     public function toArray($request): array
     {

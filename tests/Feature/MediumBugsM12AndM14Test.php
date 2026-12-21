@@ -70,12 +70,12 @@ class MediumBugsM12AndM14Test extends TestCase
         $february = (new DashboardMonthlyAttendanceChartResource([
             'month' => 2,
             'percentage' => 92.5,
-        ]))->toArray(new Request());
+        ]))->toArray(new Request);
 
         $april = (new DashboardMonthlyAttendanceChartResource([
             'month' => 4,
             'percentage' => 88.0,
-        ]))->toArray(new Request());
+        ]))->toArray(new Request);
 
         $this->assertSame('February', $february['month']);
         $this->assertSame(92.5, $february['attendance_percentage']);
@@ -151,7 +151,7 @@ class MediumBugsM12AndM14Test extends TestCase
             'student' => $student,
             'classroom' => $loadedClassroom,
             'classmates' => new LengthAwarePaginator([], 0, 10),
-        ]))->toArray(new Request());
+        ]))->toArray(new Request);
 
         $this->assertSame($homeroom->id, $payload['classroom']['homeroom_teacher']['id']);
         $this->assertSame('Wali M12', $payload['classroom']['homeroom_teacher']['name']);
@@ -165,7 +165,7 @@ class MediumBugsM12AndM14Test extends TestCase
         $row->setAttribute('total_alpha', 5);
         $row->setRelation('student', null);
 
-        $payload = (new CounselorHighAlphaStudentResource($row))->toArray(new Request());
+        $payload = (new CounselorHighAlphaStudentResource($row))->toArray(new Request);
 
         $this->assertNull($payload['id']);
         $this->assertSame('Unknown', $payload['name']);

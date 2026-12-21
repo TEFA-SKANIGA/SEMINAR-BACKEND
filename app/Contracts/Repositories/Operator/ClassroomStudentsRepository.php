@@ -8,8 +8,8 @@ use App\Enums\StudentStatusEnum;
 use App\Models\ClassroomStudents;
 use App\Models\Student;
 use App\Traits\PaginationTrait;
-use Illuminate\Http\Request;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 
@@ -69,7 +69,7 @@ class ClassroomStudentsRepository extends BaseRepository implements ClassroomStu
             ->count();
     }
 
-    public function getByClassroom(string $classroomId, Request $request = null): mixed
+    public function getByClassroom(string $classroomId, ?Request $request = null): mixed
     {
         $query = $this->model
             ->where('classroom_id', $classroomId)
@@ -79,9 +79,9 @@ class ClassroomStudentsRepository extends BaseRepository implements ClassroomStu
                     $q->select('id', 'nisn', 'gender', 'user_id', 'image')
                         ->with([
                             'user:id,name',
-                            'rfid:id,student_id,rfid'
+                            'rfid:id,student_id,rfid',
                         ]);
-                }
+                },
             ]);
 
         if ($request?->search) {
@@ -90,8 +90,7 @@ class ClassroomStudentsRepository extends BaseRepository implements ClassroomStu
                 $q->where('nisn', 'like', "%{$search}%")
                     ->orWhereHas(
                         'user',
-                        fn($u) =>
-                        $u->where('name', 'like', "%{$search}%")
+                        fn ($u) => $u->where('name', 'like', "%{$search}%")
                     );
             });
         }
@@ -114,8 +113,7 @@ class ClassroomStudentsRepository extends BaseRepository implements ClassroomStu
                 $q->where('nisn', 'like', "%{$search}%")
                     ->orWhereHas(
                         'user',
-                        fn($u) =>
-                        $u->where('name', 'like', "%{$search}%")
+                        fn ($u) => $u->where('name', 'like', "%{$search}%")
                     );
             });
         }
@@ -136,7 +134,7 @@ class ClassroomStudentsRepository extends BaseRepository implements ClassroomStu
                     ],
                     [
                         'status' => StudentStatusEnum::ACTIVE->value,
-                        'active_unique_guard' => $studentId
+                        'active_unique_guard' => $studentId,
                     ]
                 );
             }
@@ -150,7 +148,7 @@ class ClassroomStudentsRepository extends BaseRepository implements ClassroomStu
             ->where('student_id', $studentId)
             ->update([
                 'status' => StudentStatusEnum::INACTIVE->value,
-                'active_unique_guard' => null
+                'active_unique_guard' => null,
             ]);
     }
 
@@ -188,7 +186,7 @@ class ClassroomStudentsRepository extends BaseRepository implements ClassroomStu
             ->pluck('student_id');
     }
 
-    //Teacher
+    // Teacher
     public function getByClassroomForAttendance(string $classroomId, ?Request $request = null): LengthAwarePaginator
     {
         $query = $this->model
@@ -196,7 +194,7 @@ class ClassroomStudentsRepository extends BaseRepository implements ClassroomStu
             ->where('status', StudentStatusEnum::ACTIVE->value)
             ->with([
                 'student.user:id,name',
-                'student.rfid:id,student_id,rfid'
+                'student.rfid:id,student_id,rfid',
             ]);
 
         if ($request?->search) {
@@ -205,8 +203,7 @@ class ClassroomStudentsRepository extends BaseRepository implements ClassroomStu
                 $q->where('nisn', 'like', "%{$search}%")
                     ->orWhereHas(
                         'user',
-                        fn($u) =>
-                        $u->where('name', 'like', "%{$search}%")
+                        fn ($u) => $u->where('name', 'like', "%{$search}%")
                     );
             });
         }
@@ -225,7 +222,6 @@ class ClassroomStudentsRepository extends BaseRepository implements ClassroomStu
             ->first();
     }
 
-
     public function countActiveByClassroom(string $classroomId): int
     {
         return $this->model
@@ -234,9 +230,9 @@ class ClassroomStudentsRepository extends BaseRepository implements ClassroomStu
             ->count();
     }
 
-    //Teacher Close
+    // Teacher Close
 
-    //Homeroom Teacher
+    // Homeroom Teacher
 
     public function getByClassroomForDailyAttendance(string $classroomId, ?string $date = null, ?string $search = null, ?string $status = null, int $perPage = 10): LengthAwarePaginator
     {
@@ -310,9 +306,9 @@ class ClassroomStudentsRepository extends BaseRepository implements ClassroomStu
             ->get();
     }
 
-    //Homeroom Teacher Close
+    // Homeroom Teacher Close
 
-    //Counselor
+    // Counselor
     public function getActiveStudentClassroom(string $studentId): ?ClassroomStudents
     {
         return $this->model
@@ -359,5 +355,5 @@ class ClassroomStudentsRepository extends BaseRepository implements ClassroomStu
             ->paginate($perPage);
     }
 
-    //Counselor Close
+    // Counselor Close
 }

@@ -5,26 +5,29 @@ namespace App\Models;
 use App\Enums\GenderEnum;
 use App\Enums\StudentStatusEnum;
 use App\Traits\Models\BelongsToReligion;
-use App\Traits\Models\HasOneRfid;
 use App\Traits\Models\BelongsToUser;
-use App\Traits\Models\StudentHasManyClassroomStudents;
+use App\Traits\Models\HasOneRfid;
 use App\Traits\Models\StudentHasManyAttendances;
+use App\Traits\Models\StudentHasManyClassroomStudents;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Illuminate\Database\Eloquent\Concerns\HasUuids;
 
 class Student extends Model
 {
-
-    use HasFactory, HasUuids, BelongsToUser,
-    BelongsToReligion, StudentHasManyClassroomStudents,
-    StudentHasManyAttendances, HasOneRfid, SoftDeletes;
+    use BelongsToReligion, BelongsToUser, HasFactory,
+        HasOneRfid, HasUuids,
+        SoftDeletes, StudentHasManyAttendances, StudentHasManyClassroomStudents;
 
     public $incrementing = false;
+
     protected $keyType = 'string';
+
     protected $primaryKey = 'id';
+
     protected $table = 'students';
+
     protected $fillable = [
         'user_id',
         'image',
@@ -39,10 +42,11 @@ class Student extends Model
         'order_child',
         'count_siblings',
         'status',
-        'point'
+        'point',
     ];
+
     protected $casts = [
         'gender' => GenderEnum::class,
-        'status' => StudentStatusEnum::class
+        'status' => StudentStatusEnum::class,
     ];
 }

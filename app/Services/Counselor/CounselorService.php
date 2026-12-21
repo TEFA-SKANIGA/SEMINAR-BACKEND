@@ -3,19 +3,20 @@
 namespace App\Services\Counselor;
 
 use App\Contracts\Repositories\AttendanceRepository;
-use App\Contracts\Repositories\Operator\LessonScheduleRepository;
 use App\Contracts\Repositories\Operator\ClassroomStudentsRepository;
+use App\Contracts\Repositories\Operator\LessonScheduleRepository;
 use App\Enums\AttendanceStatusEnum;
 use App\Enums\PermissionTypeEnum;
-use Illuminate\Http\Request;
-use App\Models\User;
 use Carbon\Carbon;
+use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 
 class CounselorService
 {
     private AttendanceRepository $attendanceRepository;
+
     private LessonScheduleRepository $lessonScheduleRepository;
+
     private ClassroomStudentsRepository $classroomStudentsRepository;
 
     public function __construct(AttendanceRepository $attendanceRepository, LessonScheduleRepository $lessonScheduleRepository, ClassroomStudentsRepository $classroomStudentsRepository)
@@ -36,10 +37,10 @@ class CounselorService
         };
 
         $classroomStudent = $this->classroomStudentsRepository->getActiveStudentClassroom($studentId);
-        if (!$classroomStudent) {
+        if (! $classroomStudent) {
             throw ValidationException::withMessages([
-                    'student' => 'Siswa tidak memiliki kelas aktif, izin tidak dapat disetujui',
-                ]);
+                'student' => 'Siswa tidak memiliki kelas aktif, izin tidak dapat disetujui',
+            ]);
         }
 
         $classroomId = $classroomStudent->classroom_id;
@@ -91,13 +92,14 @@ class CounselorService
                 'terlambat' => round(($data['terlambat'] / $total) * 100, 2),
                 'izin' => round(($data['izin'] / $total) * 100, 2),
                 'alpha' => round(($data['alpha'] / $total) * 100, 2),
-            ]
+            ],
         ];
     }
 
     public function getMonthlyAttendanceStats(Request $request): array
     {
         $year = $request->input('year', Carbon::now()->year);
+
         return $this->attendanceRepository->countTotalStatusMonthly((int) $year);
     }
 

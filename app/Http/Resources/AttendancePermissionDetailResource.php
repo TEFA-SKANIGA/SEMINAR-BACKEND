@@ -9,7 +9,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 class AttendancePermissionDetailResource extends JsonResource
 {
-    use ResolvesImageUrlTrait, HasEnumLabelsTrait;
+    use HasEnumLabelsTrait, ResolvesImageUrlTrait;
 
     public function toArray($request)
     {
@@ -32,7 +32,7 @@ class AttendancePermissionDetailResource extends JsonResource
             ],
             'counselor' => $this->formatCounselor(),
             'status' => [
-                'value' =>$this->status?->value,
+                'value' => $this->status?->value,
                 'label' => $this->status?->label(),
             ],
             'reason' => $this->reason,
@@ -45,25 +45,25 @@ class AttendancePermissionDetailResource extends JsonResource
             ->classroomStudents
             ->where('status', StudentStatusEnum::ACTIVE->value)
             ->first();
-    
-        if (!$activeClassroomStudent) {
+
+        if (! $activeClassroomStudent) {
             return ['message' => 'Siswa belum memiliki kelas aktif'];
         }
-    
+
         $activeClassroom = $activeClassroomStudent->classroom;
-    
+
         return [
             'id' => $activeClassroom->id,
             'name' => $activeClassroom->name,
         ];
     }
-    
+
     private function formatCounselor(): array
     {
-        if (!$this->counselor_id) {
+        if (! $this->counselor_id) {
             return [
                 'message' => 'Menunggu verifikasi oleh konselor',
-                'status' => 'pending'
+                'status' => 'pending',
             ];
         }
 
@@ -71,6 +71,6 @@ class AttendancePermissionDetailResource extends JsonResource
             'id' => $this->counselor->id,
             'name' => $this->counselor->user?->name,
             'verified_at' => $this->verified_at?->format('d-M-Y'),
-        ];  
+        ];
     }
 }

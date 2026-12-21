@@ -2,17 +2,17 @@
 
 namespace App\Services\Operator;
 
+use App\Contracts\Repositories\Operator\ClassroomRepository;
 use App\Contracts\Repositories\Operator\ClassroomStudentsRepository;
-use App\Imports\ClassroomStudentImport;
-use App\Models\Classroom;
-use App\Models\LevelClass;
-use App\Models\SchoolYear;
+use App\Contracts\Repositories\Operator\LevelClassRepository;
+use App\Contracts\Repositories\Operator\SchoolYearRepository;
 use App\Enums\StudentStatusEnum;
-use Illuminate\Http\Request;
+use App\Imports\ClassroomStudentImport;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Illuminate\Support\Carbon;
 use Maatwebsite\Excel\Facades\Excel;
 use RuntimeException;
 
@@ -20,8 +20,12 @@ class ClassroomStudentsService
 {
     private ClassroomStudentsRepository $classroomStudentsRepository;
 
-    public function __construct(ClassroomStudentsRepository $classroomStudentsRepository)
-    {
+    public function __construct(
+        private readonly ClassroomRepository $classroomRepository,
+        private readonly SchoolYearRepository $schoolYearRepository,
+        private readonly LevelClassRepository $levelClassRepository,
+        ClassroomStudentsRepository $classroomStudentsRepository,
+    ) {
         $this->classroomStudentsRepository = $classroomStudentsRepository;
     }
 
@@ -58,13 +62,11 @@ class ClassroomStudentsService
     public function promoteClass(string $oldClassroomId, ?string $homeroomTeacherId = null): array
     {
         return DB::transaction(function () use ($oldClassroomId, $homeroomTeacherId) {
-            $sourceClassroom = Classroom::with(['levelClass', 'schoolYear', 'major'])->findOrFail($oldClassroomId);
+            $sourceClassroom = $this->classroomRepository->findForPromotion($oldClassroomId);
 
             $sourceSchoolYearName = $sourceClassroom->schoolYear?->name;
 
-            $targetSchoolYear = SchoolYear::where('name', '>', $sourceSchoolYearName)
-                ->orderBy('name')
-                ->first();
+            $targetSchoolYear = $this->schoolYearRepository->findNextAfter($sourceSchoolYearName);
 
             if (! $targetSchoolYear) {
                 throw new RuntimeException('Tahun ajaran berikutnya belum tersedia untuk promosi.', 422);
@@ -72,9 +74,7 @@ class ClassroomStudentsService
 
             $currentLevel = $sourceClassroom->levelClass;
 
-            $nextLevel = LevelClass::where('level_order', '>', $currentLevel->level_order)
-                ->orderBy('level_order')
-                ->first();
+            $nextLevel = $this->levelClassRepository->findNextLevel($currentLevel->level_order);
 
             if (! $nextLevel) {
                 throw new RuntimeException("Kelas {$currentLevel->name} adalah tingkat tertinggi, tidak dapat dinaikkan.", 422);
@@ -90,27 +90,27 @@ class ClassroomStudentsService
             $activeStudentIds = $activeStudents->pluck('id')->all();
 
             $newName = preg_replace(
-                '/^' . preg_quote($currentLevel->name, '/') . '\b/',
+                '/^'.preg_quote($currentLevel->name, '/').'\b/',
                 $nextLevel->name,
                 $sourceClassroom->name,
                 1
             );
 
-            $existingDestination = Classroom::where('level_class_id', $nextLevel->id)
-                ->where('major_id', $sourceClassroom->major_id)
-                ->where('school_year_id', $targetSchoolYear->id)
-                ->where('name', $newName)
-                ->first();
+            $existingDestination = $this->classroomRepository->findByAttributes([
+                'level_class_id' => $nextLevel->id,
+                'major_id' => $sourceClassroom->major_id,
+                'school_year_id' => $targetSchoolYear->id,
+                'name' => $newName,
+            ]);
 
             if ($homeroomTeacherId) {
-                $conflictQuery = Classroom::where('homeroom_teacher_id', $homeroomTeacherId)
-                    ->where('school_year_id', $targetSchoolYear->id);
+                $hasConflict = $this->classroomRepository->hasHomeroomConflict(
+                    $homeroomTeacherId,
+                    $targetSchoolYear->id,
+                    $existingDestination?->id,
+                );
 
-                if ($existingDestination) {
-                    $conflictQuery->where('id', '!=', $existingDestination->id);
-                }
-
-                if ($conflictQuery->exists()) {
+                if ($hasConflict) {
                     throw new RuntimeException('Guru ini sudah menjadi wali kelas di kelas lain pada tahun ajaran tujuan.', 422);
                 }
             }
@@ -121,10 +121,10 @@ class ClassroomStudentsService
                     $destinationClassroom->update(['homeroom_teacher_id' => $homeroomTeacherId]);
                 }
             } else {
-                $destinationClassroom = Classroom::create([
+                $destinationClassroom = $this->classroomRepository->store([
                     'id' => (string) Str::uuid(),
                     'name' => $newName,
-                    'slug' => Str::slug($newName) . '-' . Str::random(4),
+                    'slug' => Str::slug($newName).'-'.Str::random(4),
                     'level_class_id' => $nextLevel->id,
                     'major_id' => $sourceClassroom->major_id,
                     'school_year_id' => $targetSchoolYear->id,
@@ -183,7 +183,7 @@ class ClassroomStudentsService
     public function importStudents(string $classroomId, mixed $file): array
     {
         $storedPath = $file->store('imports/tmp', 'local');
-        $fullPath = storage_path('app/' . $storedPath);
+        $fullPath = storage_path('app/'.$storedPath);
 
         try {
             $import = new ClassroomStudentImport($classroomId);

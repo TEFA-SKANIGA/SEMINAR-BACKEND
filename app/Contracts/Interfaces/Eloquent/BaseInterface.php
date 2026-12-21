@@ -2,7 +2,7 @@
 
 namespace App\Contracts\Interfaces\Eloquent;
 
-interface BaseInterface extends GetInterface, StoreInterface, ShowInterface, UpdateInterface, DeleteInterface
+interface BaseInterface extends DeleteInterface, GetInterface, ShowInterface, StoreInterface, UpdateInterface
 {
     //
 }
