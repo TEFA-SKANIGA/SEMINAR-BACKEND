@@ -21,7 +21,7 @@ class UpdateSchoolRequest extends ApiRequest
         $schoolId = $school ? $school->id : null;
 
         return [
-            'logo' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:4096',
+            'logo' => 'nullable|image:allow_svg|mimes:jpeg,png,jpg,gif,svg|max:4096',
             'name' => 'sometimes|required|string|max:255',
             'principal_name' => 'sometimes|required|string|max:255',
             'npsn' => [
