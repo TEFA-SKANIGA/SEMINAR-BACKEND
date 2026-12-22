@@ -48,6 +48,21 @@ class ClassroomRepository extends BaseRepository implements ClassroomInterface
         return $this->model->create($data);
     }
 
+    public function findTrashedForCreate(array $data): ?Classroom
+    {
+        return $this->model->onlyTrashed()
+            ->where(function ($query) use ($data) {
+                $query->where('slug', $data['slug'])
+                    ->orWhere(function ($subQuery) use ($data) {
+                        $subQuery->where('level_class_id', $data['level_class_id'])
+                            ->where('major_id', $data['major_id'])
+                            ->where('school_year_id', $data['school_year_id'])
+                            ->where('name', $data['name']);
+                    });
+            })
+            ->first();
+    }
+
     public function show(mixed $id): Classroom
     {
         return $this->baseQuery()->findOrFail($id);

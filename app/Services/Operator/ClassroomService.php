@@ -29,10 +29,26 @@ class ClassroomService
             $major = $this->majorRepository->show($data['major_id']);
             $levelClass = $this->levelClassRepository->show($data['level_class_id']);
 
-            $number = trim($data['name']); 
+            $number = trim($data['name']);
             $data['name'] = sprintf('%s %s %s', strtoupper($levelClass->name), strtoupper($major->code), $number);
             $data['slug'] = strtoupper(sprintf('%s-%s-%s', $levelClass->name, $major->code, $number));
             $data['id'] = (string) Str::uuid();
+
+            $trashed = $this->classroomRepository->findTrashedForCreate($data);
+
+            if ($trashed) {
+                $trashed->restore();
+                $trashed->update([
+                    'name' => $data['name'],
+                    'slug' => $data['slug'],
+                    'major_id' => $data['major_id'],
+                    'level_class_id' => $data['level_class_id'],
+                    'school_year_id' => $data['school_year_id'],
+                    'homeroom_teacher_id' => $data['homeroom_teacher_id'] ?? null,
+                ]);
+
+                return $trashed->fresh();
+            }
 
             return $this->classroomRepository->store($data);
         });

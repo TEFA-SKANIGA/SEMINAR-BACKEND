@@ -5,8 +5,10 @@ namespace App\Contracts\Repositories;
 use App\Contracts\Interfaces\AttendanceInterface;
 use App\Enums\AttendanceStatusEnum;
 use App\Enums\AttendanceProofEnum;
+use App\Enums\AttendanceTypeEnum;
 use App\Enums\StudentStatusEnum;
 use App\Models\Attendance;
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
@@ -85,8 +87,7 @@ class AttendanceRepository extends BaseRepository implements AttendanceInterface
 
     public function getByDate(string $date): Collection
     {
-        return $this->model->query()
-            ->whereDate('date', $date)
+        return $this->applyDateFilter($this->model->query(), 'date', $date)
             ->latest()
             ->get();
     }
@@ -182,60 +183,47 @@ class AttendanceRepository extends BaseRepository implements AttendanceInterface
     //Teacher
     public function getByScheduleAndDate(string $lessonScheduleId, string $date): Collection
     {
-        return $this->model
-            ->where('lesson_schedule_id', $lessonScheduleId)
-            ->whereDate('date', $date)
-            ->get();
+        return $this->applyDateFilter(
+            $this->model->where('lesson_schedule_id', $lessonScheduleId),
+            'date',
+            $date
+        )->get();
     }
 
     public function getByStudentLesson(string $studentId, string $date, int $lessonOrder): ?Attendance
     {
-        return $this->model
-            ->where('student_id', $studentId)
-            ->whereDate('date', $date)
-            ->where('lesson_order', $lessonOrder)
-            ->first();
+        return $this->applyDateFilter(
+            $this->model->where('student_id', $studentId),
+            'date',
+            $date
+        )->where('lesson_order', $lessonOrder)->first();
     }
 
     public function getByClassroomAndDate(string $classroomId, string $date): Collection
     {
-        return $this->inClassroom($this->model->query(), $classroomId)
-            ->whereDate('date', $date)
-            ->final()
-            ->get();
-    }
-
-    public function getDailyInitialAttendances(string $date, string $classroomId = null): Collection
-    {
-        $query = $this->model
-            ->whereDate('date', $date)
-            ->where('attendance_type', 'initial');
-
-        if ($classroomId) {
-            $query->whereHas('classroomStudent', function ($q) use ($classroomId) {
-                $q->where('classroom_id', $classroomId);
-            });
-        }
-
-        return $query->get();
+        return $this->applyDateFilter(
+            $this->inClassroom($this->model->query(), $classroomId),
+            'date',
+            $date
+        )->final()->get();
     }
 
     public function getRFIDAttendanceByStudentAndDate(string $studentId, string $date): ?Attendance
     {
-        return $this->model
-            ->where('student_id', $studentId)
-            ->whereDate('date', $date)
-            ->where('attendance_type', 'rfid')
-            ->first();
+        return $this->applyDateFilter(
+            $this->model->where('student_id', $studentId),
+            'date',
+            $date
+        )->where('attendance_type', AttendanceTypeEnum::RFID->value)->first();
     }
 
     public function getFinalAttendancesForStudent(string $studentId, string $date): Collection
     {
-        return $this->model
-            ->where('student_id', $studentId)
-            ->whereDate('date', $date)
-            ->orderBy('lesson_order')
-            ->get();
+        return $this->applyDateFilter(
+            $this->model->where('student_id', $studentId),
+            'date',
+            $date
+        )->orderBy('lesson_order')->get();
     }
 
     public function lockAttendance(string $studentId, string $date, int $lessonOrder, string $status, string $permissionId, ?string $lessonScheduleId = null, ?string $subjectId = null, ?string $teacherId = null, ?string $classroomStudentId = null): Attendance
@@ -265,9 +253,11 @@ class AttendanceRepository extends BaseRepository implements AttendanceInterface
 
     public function isAttendanceLocked(string $studentId, string $date, int $lessonOrder): bool
     {
-        return $this->model
-            ->where('student_id', $studentId)
-            ->whereDate('date', $date)
+        return $this->applyDateFilter(
+            $this->model->where('student_id', $studentId),
+            'date',
+            $date
+        )
             ->where('lesson_order', $lessonOrder)
             ->where('is_locked', true)
             ->exists();
@@ -275,11 +265,13 @@ class AttendanceRepository extends BaseRepository implements AttendanceInterface
 
     public function getSubmissionInfo(string $lessonScheduleId, string $date, int $lessonOrder): ?Attendance
     {
-        return $this->model
-            ->where('lesson_schedule_id', $lessonScheduleId)
-            ->whereDate('date', $date)
+        return $this->applyDateFilter(
+            $this->model->where('lesson_schedule_id', $lessonScheduleId),
+            'date',
+            $date
+        )
             ->where('lesson_order', $lessonOrder)
-            ->where('attendance_type', 'cross_check')
+            ->where('attendance_type', AttendanceTypeEnum::CROSS_CHECK->value)
             ->orderByDesc('updated_at')
             ->first();
     }
@@ -289,9 +281,8 @@ class AttendanceRepository extends BaseRepository implements AttendanceInterface
     // Counselor
     public function countTotalStatusToday(string $date): array
     {
-        return $this->model
-            ->whereDate('date', $date)
-            ->where('attendance_type', 'rfid')
+        return $this->applyDateFilter($this->model->query(), 'date', $date)
+            ->where('attendance_type', AttendanceTypeEnum::RFID->value)
             ->final()
             ->selectRaw("
                 COUNT(DISTINCT CASE WHEN status = ? THEN student_id END) as hadir,
@@ -413,9 +404,12 @@ class AttendanceRepository extends BaseRepository implements AttendanceInterface
     // Homeroom Teacher
     public function getRFIDLogByClassroom(string $classroomId, string $date): Collection
     {
-        return $this->inClassroom($this->model->query(), $classroomId)
-            ->whereDate('date', $date)
-            ->where('attendance_type', 'rfid')
+        return $this->applyDateFilter(
+            $this->inClassroom($this->model->query(), $classroomId),
+            'date',
+            $date
+        )
+            ->where('attendance_type', AttendanceTypeEnum::RFID->value)
             ->final()
             ->with(['student.user'])
             ->orderByDesc('checkin_time')
@@ -426,17 +420,21 @@ class AttendanceRepository extends BaseRepository implements AttendanceInterface
     // Operator
     public function getRecentRfidActivities(int $limit = 10)
     {
-        return DB::table('attendances')
-            ->join('students', 'attendances.student_id', '=', 'students.id')
-            ->join('users', 'students.user_id', '=', 'users.id')
-            ->leftJoin('classroom_students', function ($join) {
-                $join->on('students.id', '=', 'classroom_students.student_id')
-                    ->where('classroom_students.status', '=', StudentStatusEnum::ACTIVE->value);
-            })
-            ->leftJoin('classrooms', 'classroom_students.classroom_id', '=', 'classrooms.id')
-            ->whereDate('attendances.date', now())
-            ->where('attendances.attendance_type', 'rfid')
+        return $this->applyDateFilter(
+            DB::table('attendances')
+                ->join('students', 'attendances.student_id', '=', 'students.id')
+                ->join('users', 'students.user_id', '=', 'users.id')
+                ->leftJoin('classroom_students', function ($join) {
+                    $join->on('students.id', '=', 'classroom_students.student_id')
+                        ->where('classroom_students.status', '=', StudentStatusEnum::ACTIVE->value);
+                })
+                ->leftJoin('classrooms', 'classroom_students.classroom_id', '=', 'classrooms.id'),
+            'attendances.date',
+            now()
+        )
+            ->where('attendances.attendance_type', AttendanceTypeEnum::RFID->value)
             ->where('attendances.is_final', true)
+            ->whereNull('attendances.deleted_at')
             ->groupBy('attendances.student_id', 'users.name', 'classrooms.name', 'attendances.status', 'attendances.checkin_time')
             ->orderByDesc('attendances.checkin_time')
             ->limit($limit)
@@ -456,8 +454,9 @@ class AttendanceRepository extends BaseRepository implements AttendanceInterface
             ->join('users', 'students.user_id', '=', 'users.id')
             ->leftJoin('classroom_students', 'attendances.classroom_student_id', '=', 'classroom_students.id')
             ->leftJoin('classrooms', 'classroom_students.classroom_id', '=', 'classrooms.id')
-            ->where('attendances.attendance_type', 'rfid')
-            ->where('attendances.is_final', true);
+            ->where('attendances.attendance_type', AttendanceTypeEnum::RFID->value)
+            ->where('attendances.is_final', true)
+            ->whereNull('attendances.deleted_at');
 
         if ($search) {
             $query->where(function ($q) use ($search) {
@@ -486,10 +485,10 @@ class AttendanceRepository extends BaseRepository implements AttendanceInterface
 
     public function getTodayAttendanceSummary()
     {
-        return DB::table('attendances')
-            ->whereDate('date', now())
-            ->where('attendance_type', 'rfid')
+        return $this->applyDateFilter(DB::table('attendances'), 'date', now())
+            ->where('attendance_type', AttendanceTypeEnum::RFID->value)
             ->where('is_final', true)
+            ->whereNull('deleted_at')
             ->selectRaw('
                  COUNT(DISTINCT CASE WHEN status = ? THEN student_id END) as present,
                  COUNT(DISTINCT CASE WHEN status = ? THEN student_id END) as late,
@@ -524,8 +523,9 @@ class AttendanceRepository extends BaseRepository implements AttendanceInterface
                 AttendanceStatusEnum::LATE->value,
             ])
             ->whereYear('date', $year)
-            ->where('attendance_type', 'rfid')
+            ->where('attendance_type', AttendanceTypeEnum::RFID->value)
             ->where('is_final', true)
+            ->whereNull('deleted_at')
             ->groupByRaw($month)
             ->orderBy('month')
             ->get();
@@ -551,6 +551,17 @@ class AttendanceRepository extends BaseRepository implements AttendanceInterface
     private function isSqlite(): bool
     {
         return DB::connection()->getDriverName() === 'sqlite';
+    }
+
+    private function applyDateFilter($query, string $column, mixed $date)
+    {
+        $dateString = Carbon::parse($date)->toDateString();
+
+        if ($this->isSqlite()) {
+            return $query->whereDate($column, $dateString);
+        }
+
+        return $query->where($column, $dateString);
     }
 
     private function monthExpr(): string
