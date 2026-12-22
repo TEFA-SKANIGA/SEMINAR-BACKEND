@@ -18,9 +18,15 @@ class ClassroomSeeder extends Seeder
 
     public function run(): void
     {
-        $major = Major::where('code', 'PPLG')->first();
-        $schoolYear = SchoolYear::where('active', true)->first();
-        $levels = LevelClass::all();
+        $major = Major::where('code', 'PPLG')->first() ?? Major::first();
+        $schoolYear = SchoolYear::where('active', true)->first() ?? SchoolYear::latest()->first();
+        $levels = LevelClass::orderBy('level_order')->get();
+
+        if (! $major || ! $schoolYear || $levels->isEmpty()) {
+            $this->command?->warn('ClassroomSeeder dilewati: Major, SchoolYear, atau LevelClass belum tersedia.');
+
+            return;
+        }
 
         $homeroomTeachers = Employee::whereHas('user.roles', function ($q) {
             $q->where('name', 'homeroom_teacher');
@@ -28,7 +34,9 @@ class ClassroomSeeder extends Seeder
 
         $availableTeachers = [];
         foreach ($homeroomTeachers as $teacher) {
-            $isAlreadyHomeroom = Classroom::where('homeroom_teacher_id', $teacher->id)->exists();
+            $isAlreadyHomeroom = Classroom::where('homeroom_teacher_id', $teacher->id)
+                ->where('school_year_id', $schoolYear->id)
+                ->exists();
             if (! $isAlreadyHomeroom) {
                 $availableTeachers[] = $teacher;
             }
@@ -37,7 +45,9 @@ class ClassroomSeeder extends Seeder
         if (count($availableTeachers) < self::TOTAL_CLASSES) {
             $regularTeachers = Employee::whereHas('user.roles', function ($q) {
                 $q->where('name', 'teacher');
-            })->whereDoesntHave('classroomsAsHomeroom')->get();
+            })->whereDoesntHave('classrooms', function ($q) use ($schoolYear) {
+                $q->where('school_year_id', $schoolYear->id);
+            })->get();
 
             $availableTeachers = array_merge(
                 $availableTeachers,
@@ -49,7 +59,22 @@ class ClassroomSeeder extends Seeder
 
         foreach ($levels as $level) {
             for ($i = 1; $i <= self::CLASSES_PER_LEVEL; $i++) {
-                $className = "{$level->name} PPLG {$i}";
+                $className = "{$level->name} {$major->code} {$i}";
+                $slug = strtoupper(Str::slug($className));
+
+                $existing = Classroom::where(function ($q) use ($level, $major, $schoolYear, $className, $slug) {
+                    $q->where('slug', $slug)
+                        ->orWhere(function ($sub) use ($level, $major, $schoolYear, $className) {
+                            $sub->where('level_class_id', $level->id)
+                                ->where('major_id', $major->id)
+                                ->where('school_year_id', $schoolYear->id)
+                                ->where('name', $className);
+                        });
+                })->first();
+
+                if ($existing) {
+                    continue;
+                }
 
                 if ($teacherIndex >= count($availableTeachers)) {
                     $homeroomTeacherId = null;
@@ -57,24 +82,22 @@ class ClassroomSeeder extends Seeder
                     $teacher = $availableTeachers[$teacherIndex];
                     $teacherIndex++;
 
-                    if (! $teacher->user->hasRole('homeroom_teacher')) {
+                    if ($teacher->user && ! $teacher->user->hasRole('homeroom_teacher')) {
                         $teacher->user->assignRole('homeroom_teacher');
                     }
 
                     $homeroomTeacherId = $teacher->id;
                 }
 
-                Classroom::updateOrCreate(
-                    ['name' => $className],
-                    [
-                        'id' => Str::uuid(),
-                        'slug' => Str::slug($className),
-                        'major_id' => $major->id,
-                        'level_class_id' => $level->id,
-                        'school_year_id' => $schoolYear->id,
-                        'homeroom_teacher_id' => $homeroomTeacherId,
-                    ]
-                );
+                Classroom::create([
+                    'id' => (string) Str::uuid(),
+                    'name' => $className,
+                    'slug' => $slug,
+                    'major_id' => $major->id,
+                    'level_class_id' => $level->id,
+                    'school_year_id' => $schoolYear->id,
+                    'homeroom_teacher_id' => $homeroomTeacherId,
+                ]);
             }
         }
     }

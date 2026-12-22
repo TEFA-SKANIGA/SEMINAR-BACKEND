@@ -13,8 +13,6 @@ use Illuminate\Support\Str;
 
 class EmployeeSeeder extends Seeder
 {
-    private const TOTAL_EMPLOYEES = 30;
-
     private const DISTRIBUTION = [
         'teacher_only' => [
             'roles' => ['teacher'],
@@ -99,9 +97,9 @@ class EmployeeSeeder extends Seeder
         $user = User::firstOrCreate(
             ['email' => $email],
             [
-                'id' => Str::uuid(),
+                'id' => (string) Str::uuid(),
                 'name' => $name,
-                'slug' => Str::slug($name),
+                'slug' => Str::slug($name).'-'.$index,
                 'password' => Hash::make($nip),
                 'email_verified_at' => now(),
             ]

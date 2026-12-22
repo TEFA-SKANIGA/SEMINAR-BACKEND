@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Console\Commands\DbSeedCommand;
 use App\Contracts\Interfaces\AttendanceInterface;
 use App\Contracts\Interfaces\AttendancePermissionInterface;
 use App\Contracts\Interfaces\Operator\AttendanceRuleInterface;
@@ -72,6 +73,10 @@ class AppServiceProvider extends ServiceProvider
         foreach ($this->register as $interface => $repository) {
             $this->app->bind($interface, $repository);
         }
+
+        $this->app->extend('command.seed', function ($command, $app) {
+            return new DbSeedCommand($app['db']);
+        });
     }
 
     public function boot(): void

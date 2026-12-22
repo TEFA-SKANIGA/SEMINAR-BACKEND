@@ -48,5 +48,6 @@ class Student extends Model
     protected $casts = [
         'gender' => GenderEnum::class,
         'status' => StudentStatusEnum::class,
+        'point' => 'integer',
     ];
 }

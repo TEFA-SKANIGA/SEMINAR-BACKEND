@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Enums\GenderEnum;
 use App\Enums\RoleEnum;
+use App\Enums\StudentStatusEnum;
 use App\Models\Religion;
 use App\Models\Student;
 use App\Models\User;
@@ -15,7 +16,8 @@ class StudentSeeder extends Seeder
 {
     public function run(): void
     {
-        $religion = Religion::where('name', 'Islam')->first();
+        $religion = Religion::where('name', 'Islam')->first()
+            ?? Religion::firstOrCreate(['name' => 'Islam'], ['id' => (string) Str::uuid()]);
 
         // Generate 270 students (~30 per class for 9 classes)
         for ($i = 1; $i <= 270; $i++) {
@@ -41,7 +43,7 @@ class StudentSeeder extends Seeder
             Student::firstOrCreate(
                 ['user_id' => $user->id],
                 [
-                    'id' => $user->id,
+                    'id' => (string) Str::uuid(),
                     'image' => $gender->value === GenderEnum::MALE->value
                         ? 'default_image/student-boy.png'
                         : 'default_image/student-girl.png',
@@ -55,6 +57,8 @@ class StudentSeeder extends Seeder
                     'number_akta' => 'AK'.str_pad($i, 11, '0', STR_PAD_LEFT),
                     'order_child' => rand(1, 3),
                     'count_siblings' => rand(0, 4),
+                    'status' => StudentStatusEnum::ACTIVE->value,
+                    'point' => 0,
                 ]
             );
         }

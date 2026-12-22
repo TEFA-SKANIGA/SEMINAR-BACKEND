@@ -7,6 +7,7 @@ use App\Enums\PermissionStatusEnum;
 use App\Enums\StudentStatusEnum;
 use App\Models\AttendancePermission;
 use App\Traits\PaginationTrait;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 
@@ -72,32 +73,43 @@ class AttendancePermissionRepository extends BaseRepository implements Attendanc
 
     public function getWithConditionalPagination(string $studentId, ?Request $request = null): LengthAwarePaginator
     {
-        $query = $this->baseQuery()
-            ->where('student_id', $studentId)
-            ->when($request && $request->start_date, function ($q) use ($request) {
-                $q->whereDate('start_date', '>=', $request->start_date);
-            })
-            ->when($request && $request->end_date, function ($q) use ($request) {
-                $q->whereDate('end_date', '<=', $request->end_date);
-            })
-            ->latest();
+        $query = $this->applyDateRangeFilters(
+            $this->baseQuery()->where('student_id', $studentId),
+            $request
+        )->latest();
 
         return $query->paginate();
     }
 
     public function getByStatus(string $studentId, string $status, ?Request $request = null): LengthAwarePaginator
     {
-        return $this->baseQuery()
-            ->where('student_id', $studentId)
-            ->where('status', $status)
-            ->when($request && $request->start_date, function ($q) use ($request) {
-                $q->whereDate('start_date', '>=', $request->start_date);
-            })
-            ->when($request && $request->end_date, function ($q) use ($request) {
-                $q->whereDate('end_date', '<=', $request->end_date);
-            })
+        return $this->applyDateRangeFilters(
+            $this->baseQuery()
+                ->where('student_id', $studentId)
+                ->where('status', $status),
+            $request
+        )
             ->latest()
             ->paginate($status === 'pending' ? 3 : 5);
+    }
+
+    private function applyDateRangeFilters($query, ?Request $request)
+    {
+        $isSqlite = $this->model->getConnection()->getDriverName() === 'sqlite';
+
+        return $query
+            ->when($request && $request->start_date, function ($q) use ($request, $isSqlite) {
+                $startDate = Carbon::parse($request->start_date)->toDateString();
+                $isSqlite
+                    ? $q->whereDate('start_date', '>=', $startDate)
+                    : $q->where('start_date', '>=', $startDate);
+            })
+            ->when($request && $request->end_date, function ($q) use ($request, $isSqlite) {
+                $endDate = Carbon::parse($request->end_date)->toDateString();
+                $isSqlite
+                    ? $q->whereDate('end_date', '<=', $endDate)
+                    : $q->where('end_date', '<=', $endDate);
+            });
     }
 
     public function getPending(): LengthAwarePaginator

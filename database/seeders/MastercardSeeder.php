@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\Mastercard;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Str;
 
 class MastercardSeeder extends Seeder
 {
@@ -25,7 +26,10 @@ class MastercardSeeder extends Seeder
         ];
 
         foreach ($mastercards as $card) {
-            Mastercard::create($card);
+            Mastercard::firstOrCreate(
+                ['rfid' => $card['rfid']],
+                ['id' => (string) Str::uuid()]
+            );
         }
     }
 }

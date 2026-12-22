@@ -37,6 +37,22 @@ class ClassroomService
             $data['slug'] = strtoupper(sprintf('%s-%s-%s', $levelClass->name, $major->code, $number));
             $data['id'] = (string) Str::uuid();
 
+            $trashed = $this->classroomRepository->findTrashedForCreate($data);
+
+            if ($trashed) {
+                $trashed->restore();
+                $trashed->update([
+                    'name' => $data['name'],
+                    'slug' => $data['slug'],
+                    'major_id' => $data['major_id'],
+                    'level_class_id' => $data['level_class_id'],
+                    'school_year_id' => $data['school_year_id'],
+                    'homeroom_teacher_id' => $data['homeroom_teacher_id'] ?? null,
+                ]);
+
+                return $trashed->fresh();
+            }
+
             return $this->classroomRepository->store($data);
         });
     }

@@ -8,6 +8,7 @@ use App\Enums\StudentStatusEnum;
 use App\Models\ClassroomStudents;
 use App\Models\Student;
 use App\Traits\PaginationTrait;
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -253,13 +254,13 @@ class ClassroomStudentsRepository extends BaseRepository implements ClassroomStu
         if ($status && $date) {
             if ($status === 'alpha') {
                 $query->whereDoesntHave('attendances', function ($q) use ($date) {
-                    $q->whereDate('date', $date)
+                    $this->applyAttendanceDateFilter($q, $date)
                         ->where('attendance_type', 'rfid')
                         ->where('is_final', true);
                 });
             } else {
                 $query->whereHas('attendances', function ($q) use ($date, $status) {
-                    $q->whereDate('date', $date)
+                    $this->applyAttendanceDateFilter($q, $date)
                         ->where('attendance_type', 'rfid')
                         ->where('status', $status)
                         ->where('is_final', true);
@@ -290,12 +291,12 @@ class ClassroomStudentsRepository extends BaseRepository implements ClassroomStu
         if ($status && $date) {
             if ($status === 'alpha') {
                 $query->whereDoesntHave('student.attendances', function ($q) use ($date) {
-                    $q->whereDate('date', $date)
+                    $this->applyAttendanceDateFilter($q, $date)
                         ->where('attendance_type', 'rfid');
                 });
             } else {
                 $query->whereHas('student.attendances', function ($q) use ($date, $status) {
-                    $q->whereDate('date', $date)
+                    $this->applyAttendanceDateFilter($q, $date)
                         ->where('attendance_type', 'rfid')
                         ->where('status', $status);
                 });
@@ -337,13 +338,13 @@ class ClassroomStudentsRepository extends BaseRepository implements ClassroomStu
         if ($status && $date) {
             if ($status === 'alpha') {
                 $query->whereDoesntHave('student.attendances', function ($q) use ($date) {
-                    $q->whereDate('date', $date)
+                    $this->applyAttendanceDateFilter($q, $date)
                         ->where('attendance_type', 'rfid')
                         ->where('is_final', true);
                 });
             } else {
                 $query->whereHas('student.attendances', function ($q) use ($date, $status) {
-                    $q->whereDate('date', $date)
+                    $this->applyAttendanceDateFilter($q, $date)
                         ->where('attendance_type', 'rfid')
                         ->where('status', $status)
                         ->where('is_final', true);
@@ -356,4 +357,15 @@ class ClassroomStudentsRepository extends BaseRepository implements ClassroomStu
     }
 
     // Counselor Close
+
+    private function applyAttendanceDateFilter($query, string $date)
+    {
+        $dateString = Carbon::parse($date)->toDateString();
+
+        if ($this->model->getConnection()->getDriverName() === 'sqlite') {
+            return $query->whereDate('date', $dateString);
+        }
+
+        return $query->where('date', $dateString);
+    }
 }

@@ -22,5 +22,6 @@ class Major extends Model
 
     protected $fillable = [
         'name',
+        'code',
     ];
 }

@@ -2,15 +2,15 @@
 
 namespace App\Models;
 
-use App\Traits\Models\BelongsToClassroom;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class LevelClass extends Model
 {
-    use BelongsToClassroom, HasFactory, HasUuids, SoftDeletes;
+    use HasFactory, HasUuids, SoftDeletes;
 
     public $incrementing = false;
 
@@ -24,4 +24,9 @@ class LevelClass extends Model
         'name',
         'level_order',
     ];
+
+    public function classrooms(): HasMany
+    {
+        return $this->hasMany(Classroom::class, 'level_class_id');
+    }
 }

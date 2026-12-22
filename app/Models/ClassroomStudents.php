@@ -34,4 +34,16 @@ class ClassroomStudents extends Model
     protected $casts = [
         'status' => StudentStatusEnum::class,
     ];
+
+    protected static function booted(): void
+    {
+        static::deleting(function (self $membership): void {
+            if (! $membership->isForceDeleting()) {
+                $membership->forceFill([
+                    'status' => \App\Enums\StudentStatusEnum::INACTIVE->value,
+                    'active_unique_guard' => null,
+                ])->saveQuietly();
+            }
+        });
+    }
 }

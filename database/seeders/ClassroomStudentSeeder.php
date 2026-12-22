@@ -13,18 +13,29 @@ class ClassroomStudentSeeder extends Seeder
 {
     public function run(): void
     {
-        $classrooms = Classroom::all();
-        $students = Student::all();
+        $classrooms = Classroom::whereHas('schoolYear', fn ($q) => $q->where('active', true))->get();
+        if ($classrooms->isEmpty()) {
+            $classrooms = Classroom::all();
+        }
 
-        if ($classrooms->isEmpty() || $students->isEmpty()) {
-            $this->command->error('Classrooms or Students not found');
+        $students = Student::whereDoesntHave('classroomStudents', function ($q) {
+            $q->where('status', StudentStatusEnum::ACTIVE->value);
+        })->get();
+
+        if ($classrooms->isEmpty()) {
+            $this->command?->warn('ClassroomStudentSeeder dilewati: Classrooms tidak ditemukan');
 
             return;
         }
 
+        if ($students->isEmpty()) {
+            return;
+        }
+
+        $now = now()->toDateTimeString();
         $classroomStudentData = [];
         $studentIndex = 0;
-        $studentsPerClass = ceil($students->count() / $classrooms->count());
+        $studentsPerClass = (int) ceil($students->count() / $classrooms->count());
 
         foreach ($classrooms as $classroom) {
             for ($i = 0; $i < $studentsPerClass; $i++) {
@@ -35,15 +46,20 @@ class ClassroomStudentSeeder extends Seeder
                 $student = $students[$studentIndex];
 
                 $classroomStudentData[] = [
-                    'id' => Str::uuid(),
+                    'id' => (string) Str::uuid(),
                     'classroom_id' => $classroom->id,
                     'student_id' => $student->id,
                     'status' => StudentStatusEnum::ACTIVE->value,
                     'active_unique_guard' => $student->id,
+                    'created_at' => $now,
+                    'updated_at' => $now,
                 ];
                 $studentIndex++;
             }
         }
-        ClassroomStudents::insert($classroomStudentData);
+
+        foreach (array_chunk($classroomStudentData, 100) as $chunk) {
+            ClassroomStudents::insert($chunk);
+        }
     }
 }

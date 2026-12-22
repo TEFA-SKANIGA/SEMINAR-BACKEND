@@ -115,9 +115,9 @@ class LessonScheduleSeeder extends Seeder
         $level = $classroom->levelClass->name;
 
         $priorityMap = [
-            'X' => ['Matematika', 'Bahasa Indonesia', 'Bahasa Inggris', 'Pend. Pancasila'],
+            'X' => ['Matematika', 'Bahasa Indonesia', 'Bahasa Inggris', 'PPKN'],
             'XI' => ['Produktif PPLG', 'Matematika', 'Bahasa Inggris', 'PKK'],
-            'XII' => ['Produktif PPLG', 'Praktik PPLG', 'Matematika', 'Bahasa Inggris'],
+            'XII' => ['Produktif PPLG', 'Matematika', 'Bahasa Inggris', 'PKK'],
         ];
 
         $priorities = $priorityMap[$level] ?? [];
@@ -150,9 +150,7 @@ class LessonScheduleSeeder extends Seeder
                 continue;
             }
 
-            // Perbaiki query untuk menggunakan teacher_id
-            $hasClassConflict = LessonSchedule::where('teacher_id', $teacherId)
-                ->where('classroom_id', $classroomId)
+            $hasClassConflict = LessonSchedule::where('classroom_id', $classroomId)
                 ->where('day', $day)
                 ->where('lesson_hour_id', $lessonHourId)
                 ->exists();
