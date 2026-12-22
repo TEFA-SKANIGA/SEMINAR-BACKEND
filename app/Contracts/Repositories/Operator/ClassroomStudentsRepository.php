@@ -223,6 +223,25 @@ class ClassroomStudentsRepository extends BaseRepository implements ClassroomStu
             ->first();
     }
 
+    /**
+     * Batch-load active classroom memberships for a classroom keyed by student_id.
+     *
+     * @param  array<int, string>  $studentIds
+     */
+    public function getByStudentsAndClassroom(array $studentIds, string $classroomId): Collection
+    {
+        if ($studentIds === []) {
+            return new Collection;
+        }
+
+        return $this->model
+            ->whereIn('student_id', $studentIds)
+            ->where('classroom_id', $classroomId)
+            ->where('status', StudentStatusEnum::ACTIVE->value)
+            ->get()
+            ->keyBy('student_id');
+    }
+
     public function countActiveByClassroom(string $classroomId): int
     {
         return $this->model

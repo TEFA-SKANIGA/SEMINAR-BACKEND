@@ -94,10 +94,10 @@ class TeacherCrossCheckBugTest extends TestCase
         $classroomStudent->id = 'cs-1';
 
         $classroomStudentsRepo = Mockery::mock(ClassroomStudentsRepository::class);
-        $classroomStudentsRepo->shouldReceive('getByStudentAndClassroom')
+        $classroomStudentsRepo->shouldReceive('getByStudentsAndClassroom')
             ->once()
-            ->with('stu-1', 'cls-1')
-            ->andReturn($classroomStudent);
+            ->with(['stu-1'], 'cls-1')
+            ->andReturn(new EloquentCollection(['stu-1' => $classroomStudent]));
 
         $savedAttendance = new Attendance([
             'student_id' => 'stu-1',
@@ -108,10 +108,10 @@ class TeacherCrossCheckBugTest extends TestCase
         ]);
 
         $attendanceRepo = Mockery::mock(AttendanceRepository::class);
-        $attendanceRepo->shouldReceive('isAttendanceLocked')
+        $attendanceRepo->shouldReceive('getLockedLessonOrdersByStudentsAndDate')
             ->once()
-            ->with('stu-1', '2026-12-14', 2)
-            ->andReturn(false);
+            ->with(['stu-1'], '2026-12-14', [2])
+            ->andReturn([]);
 
         $attendanceRepo->shouldReceive('updateOrCreate')
             ->once()
@@ -171,16 +171,16 @@ class TeacherCrossCheckBugTest extends TestCase
         $classroomStudent->id = 'cs-1';
 
         $classroomStudentsRepo = Mockery::mock(ClassroomStudentsRepository::class);
-        $classroomStudentsRepo->shouldReceive('getByStudentAndClassroom')
+        $classroomStudentsRepo->shouldReceive('getByStudentsAndClassroom')
             ->once()
-            ->with('stu-1', 'cls-1')
-            ->andReturn($classroomStudent);
+            ->with(['stu-1'], 'cls-1')
+            ->andReturn(new EloquentCollection(['stu-1' => $classroomStudent]));
 
         $attendanceRepo = Mockery::mock(AttendanceRepository::class);
-        $attendanceRepo->shouldReceive('isAttendanceLocked')
+        $attendanceRepo->shouldReceive('getLockedLessonOrdersByStudentsAndDate')
             ->once()
-            ->with('stu-1', '2026-12-14', 1)
-            ->andReturn(false);
+            ->with(['stu-1'], '2026-12-14', [1])
+            ->andReturn([]);
 
         $attendanceRepo->shouldReceive('updateOrCreate')
             ->once()
@@ -233,16 +233,16 @@ class TeacherCrossCheckBugTest extends TestCase
         $classroomStudent->id = 'cs-1';
 
         $classroomStudentsRepo = Mockery::mock(ClassroomStudentsRepository::class);
-        $classroomStudentsRepo->shouldReceive('getByStudentAndClassroom')
+        $classroomStudentsRepo->shouldReceive('getByStudentsAndClassroom')
             ->once()
-            ->with('stu-1', 'cls-1')
-            ->andReturn($classroomStudent);
+            ->with(['stu-1'], 'cls-1')
+            ->andReturn(new EloquentCollection(['stu-1' => $classroomStudent]));
 
         $attendanceRepo = Mockery::mock(AttendanceRepository::class);
-        $attendanceRepo->shouldReceive('isAttendanceLocked')
+        $attendanceRepo->shouldReceive('getLockedLessonOrdersByStudentsAndDate')
             ->once()
-            ->with('stu-1', '2026-12-14', 2)
-            ->andReturn(true);
+            ->with(['stu-1'], '2026-12-14', [2])
+            ->andReturn(['stu-1|2' => true]);
         $attendanceRepo->shouldNotReceive('updateOrCreate');
 
         $request = $this->makeCrossCheckRequest([

@@ -142,10 +142,47 @@ class RfidRepository extends BaseRepository implements RfidInterface
             ->first();
     }
 
+    /**
+     * Batch-load active RFID cards with student, user, and active classroom membership keyed by rfid.
+     *
+     * @param  array<int, string>  $rfidNumbers
+     */
+    public function getActiveByRfidNumbers(array $rfidNumbers): Collection
+    {
+        if ($rfidNumbers === []) {
+            return new Collection;
+        }
+
+        return $this->model->query()
+            ->with([
+                'student' => function ($q) {
+                    $q->select(['id', 'user_id'])
+                        ->with([
+                            'user:id,name',
+                            'classroomStudents' => fn ($cs) => $cs
+                                ->select(['id', 'student_id', 'classroom_id', 'status'])
+                                ->where('status', StudentStatusEnum::ACTIVE->value),
+                        ]);
+                },
+            ])
+            ->whereIn('rfid', $rfidNumbers)
+            ->where('status', RfidStatusEnum::ACTIVE->value)
+            ->get()
+            ->keyBy('rfid');
+    }
+
     public function getAssignedToStudents(): Collection
     {
         return $this->model->query()
-            ->with(['student.user', 'student.classroomStudents.classroom'])
+            ->select(['id', 'rfid', 'student_id'])
+            ->with([
+                'student:id,user_id',
+                'student.user:id,name',
+                'student.classroomStudents' => fn ($q) => $q
+                    ->select(['id', 'student_id', 'classroom_id', 'status'])
+                    ->where('status', StudentStatusEnum::ACTIVE->value)
+                    ->with('classroom:id,name'),
+            ])
             ->whereNotNull('student_id')
             ->get();
     }

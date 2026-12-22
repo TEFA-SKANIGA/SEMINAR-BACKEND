@@ -72,6 +72,6 @@ class MastercardRepository extends BaseRepository implements MastercardInterface
 
     public function getAll(): Collection
     {
-        return $this->model->query()->get();
+        return $this->model->query()->get(['id', 'rfid']);
     }
 }

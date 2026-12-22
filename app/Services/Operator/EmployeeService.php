@@ -31,81 +31,112 @@ class EmployeeService
 
     public function store(StoreEmployeeRequest $request)
     {
-        return DB::transaction(function () use ($request) {
-            $data = $request->validated();
-            $roles = $data['roles'];
+        $data = $request->validated();
+        $roles = $data['roles'];
+        $uploadedPath = null;
 
-            if ($request->hasFile('image')) {
-                $data['image'] = $this->upload(
-                    UploadDiskEnum::TEACHER->value,
-                    $request->file('image')
-                );
-            } else {
-                $data['image'] = ($data['gender'] === GenderEnum::MALE->value) ? 'default_image/teacher-boy.png' : 'default_image/teacher-girl.png';
+        if ($request->hasFile('image')) {
+            $uploadedPath = $this->upload(
+                UploadDiskEnum::TEACHER->value,
+                $request->file('image')
+            );
+            $data['image'] = $uploadedPath;
+        } else {
+            $data['image'] = ($data['gender'] === GenderEnum::MALE->value) ? 'default_image/teacher-boy.png' : 'default_image/teacher-girl.png';
+        }
+
+        try {
+            return DB::transaction(function () use ($data, $roles) {
+                $user = $this->userRepository->store([
+                    'id' => (string) Str::uuid(),
+                    'name' => $data['name'],
+                    'slug' => Str::slug($data['name']),
+                    'email' => $data['email'],
+                    'password' => Hash::make($data['nip']),
+                ]);
+
+                $user->syncRoles($roles);
+
+                $employee = $this->employeeRepository->store([
+                    'id' => (string) Str::uuid(),
+                    'user_id' => $user->id,
+                    ...collect($data)->except(['roles', 'name', 'email'])->toArray(),
+                ]);
+
+                return $this->employeeRepository->show($employee->id);
+            });
+        } catch (\Throwable $e) {
+            if ($uploadedPath) {
+                $this->remove($uploadedPath);
             }
 
-            $user = $this->userRepository->store([
-                'id' => (string) Str::uuid(),
-                'name' => $data['name'],
-                'slug' => Str::slug($data['name']),
-                'email' => $data['email'],
-                'password' => Hash::make($data['nip']),
-            ]);
-
-            $user->syncRoles($roles);
-
-            $employee = $this->employeeRepository->store([
-                'id' => (string) Str::uuid(),
-                'user_id' => $user->id,
-                ...collect($data)->except(['roles', 'name', 'email'])->toArray(),
-            ]);
-
-            return $this->employeeRepository->show($employee->id);
-        });
+            throw $e;
+        }
     }
 
     public function update(string $id, UpdateEmployeeRequest $request)
     {
-        return DB::transaction(function () use ($id, $request) {
-            $employee = $this->employeeRepository->show($id);
-            $data = $request->validated();
-            $roles = $data['roles'];
+        $employee = $this->employeeRepository->show($id);
+        $data = $request->validated();
+        $roles = $data['roles'];
+        $oldImage = null;
+        $uploadedPath = null;
 
-            $updateData = [
-                'name' => $data['name'],
-                'slug' => Str::slug($data['name']),
-                'email' => $data['email'],
-            ];
+        if ($request->hasFile('image')) {
+            $uploadedPath = $this->upload(UploadDiskEnum::TEACHER->value, $request->file('image'));
+            $data['image'] = $uploadedPath;
+            $oldImage = $employee->image;
+        }
 
-            $this->userRepository->update($employee->user_id, $updateData);
+        try {
+            $updated = DB::transaction(function () use ($id, $employee, $data, $roles) {
+                $updateData = [
+                    'name' => $data['name'],
+                    'slug' => Str::slug($data['name']),
+                    'email' => $data['email'],
+                ];
 
-            $user = $this->userRepository->show($employee->user_id);
-            $user->syncRoles($roles);
+                $this->userRepository->update($employee->user_id, $updateData);
 
-            if ($request->hasFile('image')) {
-                $data['image'] = $this->handleUpload($employee->image, $request->file('image'));
+                $user = $this->userRepository->show($employee->user_id);
+                $user->syncRoles($roles);
+
+                $this->employeeRepository->update($id, collect($data)->except(['roles', 'name', 'email'])->toArray());
+
+                return $this->employeeRepository->show($id);
+            });
+        } catch (\Throwable $e) {
+            if ($uploadedPath) {
+                $this->remove($uploadedPath);
             }
 
-            $this->employeeRepository->update($id, collect($data)->except(['roles', 'name', 'email'])->toArray());
+            throw $e;
+        }
 
-            return $this->employeeRepository->show($id);
-        });
+        if ($oldImage && $oldImage !== $uploadedPath) {
+            $this->remove($oldImage);
+        }
+
+        return $updated;
     }
 
     public function delete(string $id): bool
     {
-        return DB::transaction(function () use ($id) {
+        $imageToDelete = DB::transaction(function () use ($id) {
             $employee = $this->employeeRepository->show($id);
-
-            if ($employee->image) {
-                $this->remove($employee->image);
-            }
+            $image = $employee->image;
 
             $this->employeeRepository->delete($employee->id);
             $this->userRepository->delete($employee->user_id);
 
-            return true;
+            return $image;
         });
+
+        if ($imageToDelete) {
+            $this->remove($imageToDelete);
+        }
+
+        return true;
     }
 
     public function show(string $id)
@@ -116,15 +147,6 @@ class EmployeeService
     public function getWithFilter($request)
     {
         return $this->employeeRepository->search($request);
-    }
-
-    private function handleUpload(?string $old, $file)
-    {
-        if ($old) {
-            $this->remove($old);
-        }
-
-        return $this->upload(UploadDiskEnum::TEACHER->value, $file);
     }
 
     public function importEmployees(mixed $file): array

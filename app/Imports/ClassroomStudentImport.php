@@ -56,6 +56,19 @@ class ClassroomStudentImport implements SkipsOnFailure, ToCollection, WithHeadin
         return array_values($this->groupedErrors);
     }
 
+    private function addGroupedError(string $key, string $column, string $message, int $rowNumber): void
+    {
+        if (! isset($this->groupedErrors[$key])) {
+            $this->groupedErrors[$key] = [
+                'kolom' => $column,
+                'message' => $message,
+                'rows' => [],
+            ];
+        }
+
+        $this->groupedErrors[$key]['rows'][] = $rowNumber;
+    }
+
     public function rules(): array
     {
         return [
@@ -130,63 +143,84 @@ class ClassroomStudentImport implements SkipsOnFailure, ToCollection, WithHeadin
 
     public function collection(Collection $rows): void
     {
+        $religions = Religion::all(['id', 'name']);
+
+        $nisns = $rows
+            ->pluck('nisn')
+            ->map(fn ($value) => trim((string) $value))
+            ->filter()
+            ->unique()
+            ->values()
+            ->all();
+
+        $existingNisns = $nisns === []
+            ? []
+            : Student::whereIn('nisn', $nisns)->pluck('nisn')->flip()->all();
+
+        $candidateEmails = collect($nisns)
+            ->map(fn ($nisn) => $nisn.'@skaniga.com')
+            ->all();
+
+        $existingEmails = $candidateEmails === []
+            ? []
+            : User::whereIn('email', $candidateEmails)->pluck('email')->flip()->all();
+
         foreach ($rows as $index => $row) {
             $rowNumber = $index + 2;
+            $nisn = trim((string) $row['nisn']);
+            $agamaInput = trim((string) $row['agama']);
+            $genderRaw = trim((string) $row['jenis_kelamin']);
 
-            DB::transaction(function () use ($row, $rowNumber) {
-                if (Student::where('nisn', $row['nisn'])->exists()) {
-                    $key = 'nisn_duplikat|'.$row['nisn'];
-                    $this->groupedErrors[$key] = [
-                        'kolom' => 'nisn',
-                        'message' => "NISN {$row['nisn']} sudah terdaftar di sistem.",
-                        'rows' => [$rowNumber],
-                    ];
+            if (isset($existingNisns[$nisn])) {
+                $this->addGroupedError(
+                    'nisn_duplikat|'.$nisn,
+                    'nisn',
+                    "NISN {$row['nisn']} sudah terdaftar di sistem.",
+                    $rowNumber
+                );
 
-                    return;
-                }
+                continue;
+            }
 
-                $religion = Religion::whereRaw('LOWER(name) LIKE ?', ['%'.strtolower(trim($row['agama'])).'%'])->first();
-                if (! $religion) {
-                    $key = 'agama_tidak_ditemukan|'.strtolower(trim($row['agama']));
-                    if (! isset($this->groupedErrors[$key])) {
-                        $this->groupedErrors[$key] = [
-                            'kolom' => 'agama',
-                            'message' => "Agama '{$row['agama']}' tidak ditemukan di database.",
-                            'rows' => [],
-                        ];
-                    }
-                    $this->groupedErrors[$key]['rows'][] = $rowNumber;
+            $agamaLower = mb_strtolower($agamaInput);
+            $religion = $religions->first(
+                fn ($item) => $agamaLower !== '' && str_contains(mb_strtolower($item->name), $agamaLower)
+            );
+            if (! $religion) {
+                $this->addGroupedError(
+                    'agama_tidak_ditemukan|'.$agamaLower,
+                    'agama',
+                    "Agama '{$row['agama']}' tidak ditemukan di database.",
+                    $rowNumber
+                );
 
-                    return;
-                }
+                continue;
+            }
 
-                $genderInput = strtoupper(trim($row['jenis_kelamin']));
-                $gender = match ($genderInput) {
-                    'L' => GenderEnum::MALE->value,
-                    'P' => GenderEnum::FEMALE->value,
-                    default => null,
-                };
+            $genderInput = strtoupper($genderRaw);
+            $gender = match ($genderInput) {
+                'L' => GenderEnum::MALE->value,
+                'P' => GenderEnum::FEMALE->value,
+                default => null,
+            };
 
-                if (! $gender) {
-                    $key = 'gender_invalid|'.strtolower(trim($row['jenis_kelamin']));
-                    if (! isset($this->groupedErrors[$key])) {
-                        $this->groupedErrors[$key] = [
-                            'kolom' => 'jenis_kelamin',
-                            'message' => "Jenis kelamin '{$row['jenis_kelamin']}' tidak valid (harus L atau P).",
-                            'rows' => [],
-                        ];
-                    }
-                    $this->groupedErrors[$key]['rows'][] = $rowNumber;
+            if (! $gender) {
+                $this->addGroupedError(
+                    'gender_invalid|'.mb_strtolower($genderRaw),
+                    'jenis_kelamin',
+                    "Jenis kelamin '{$row['jenis_kelamin']}' tidak valid (harus L atau P).",
+                    $rowNumber
+                );
 
-                    return;
-                }
+                continue;
+            }
 
-                $email = trim($row['nisn']).'@skaniga.com';
+            $email = $nisn.'@skaniga.com';
+            if (isset($existingEmails[$email]) || User::where('email', $email)->exists()) {
+                $email = $nisn.'.'.Str::random(4).'@skaniga.com';
+            }
 
-                if (User::where('email', $email)->exists()) {
-                    $email = trim($row['nisn']).'.'.Str::random(4).'@skaniga.com';
-                }
-
+            DB::transaction(function () use ($row, $nisn, $religion, $gender, $email) {
                 $user = User::create([
                     'name' => trim($row['nama']),
                     'slug' => Str::slug(trim($row['nama'])).'-'.Str::random(4),
@@ -197,7 +231,7 @@ class ClassroomStudentImport implements SkipsOnFailure, ToCollection, WithHeadin
 
                 $student = Student::create([
                     'user_id' => $user->id,
-                    'nisn' => trim($row['nisn']),
+                    'nisn' => $nisn,
                     'religion_id' => $religion->id,
                     'gender' => $gender,
                     'image' => ($gender === GenderEnum::MALE->value) ? 'default_image/student-boy.png' : 'default_image/student-girl.png',
@@ -221,6 +255,9 @@ class ClassroomStudentImport implements SkipsOnFailure, ToCollection, WithHeadin
 
                 $this->importedCount++;
             });
+
+            $existingNisns[$nisn] = true;
+            $existingEmails[$email] = true;
         }
     }
 

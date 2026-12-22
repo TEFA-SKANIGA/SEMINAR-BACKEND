@@ -11,6 +11,7 @@ use App\Models\Attendance;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection as SupportCollection;
 use Illuminate\Support\Facades\DB;
 
 class AttendanceRepository extends BaseRepository implements AttendanceInterface
@@ -191,6 +192,29 @@ class AttendanceRepository extends BaseRepository implements AttendanceInterface
         )->get();
     }
 
+    /**
+     * Get schedule IDs that already have cross-check attendance on the given date.
+     *
+     * @param  array<int, string>  $scheduleIds
+     * @return array<int, string>
+     */
+    public function getCrossCheckedScheduleIdsByDate(array $scheduleIds, string $date): array
+    {
+        if ($scheduleIds === []) {
+            return [];
+        }
+
+        return $this->applyDateFilter(
+            $this->model->whereIn('lesson_schedule_id', $scheduleIds),
+            'date',
+            $date
+        )
+            ->where('attendance_type', AttendanceTypeEnum::CROSS_CHECK->value)
+            ->distinct()
+            ->pluck('lesson_schedule_id')
+            ->all();
+    }
+
     public function getByStudentLesson(string $studentId, string $date, int $lessonOrder): ?Attendance
     {
         return $this->applyDateFilter(
@@ -198,6 +222,28 @@ class AttendanceRepository extends BaseRepository implements AttendanceInterface
             'date',
             $date
         )->where('lesson_order', $lessonOrder)->first();
+    }
+
+    /**
+     * Batch-load the first matching attendance per student for a date and lesson order.
+     *
+     * @param  array<int, string>  $studentIds
+     */
+    public function getByStudentsLesson(array $studentIds, string $date, int $lessonOrder): SupportCollection
+    {
+        if ($studentIds === []) {
+            return collect();
+        }
+
+        return $this->applyDateFilter(
+            $this->model->whereIn('student_id', $studentIds),
+            'date',
+            $date
+        )
+            ->where('lesson_order', $lessonOrder)
+            ->get()
+            ->groupBy('student_id')
+            ->map(fn ($items) => $items->first());
     }
 
     public function getByClassroomAndDate(string $classroomId, string $date): Collection
@@ -216,6 +262,27 @@ class AttendanceRepository extends BaseRepository implements AttendanceInterface
             'date',
             $date
         )->where('attendance_type', AttendanceTypeEnum::RFID->value)->first();
+    }
+
+    /**
+     * Batch-load RFID attendance records keyed by student_id for a date.
+     *
+     * @param  array<int, string>  $studentIds
+     */
+    public function getRFIDAttendancesByStudentsAndDate(array $studentIds, string $date): SupportCollection
+    {
+        if ($studentIds === []) {
+            return collect();
+        }
+
+        return $this->applyDateFilter(
+            $this->model->whereIn('student_id', $studentIds),
+            'date',
+            $date
+        )
+            ->where('attendance_type', AttendanceTypeEnum::RFID->value)
+            ->get()
+            ->keyBy('student_id');
     }
 
     public function getFinalAttendancesForStudent(string $studentId, string $date): Collection
@@ -270,6 +337,31 @@ class AttendanceRepository extends BaseRepository implements AttendanceInterface
             ->where('lesson_order', $lessonOrder)
             ->where('is_locked', true)
             ->exists();
+    }
+
+    /**
+     * Batch-load locked (student_id|lesson_order) keys for a date.
+     *
+     * @param  array<int, string>  $studentIds
+     * @param  array<int, int>  $lessonOrders
+     * @return array<string, true>
+     */
+    public function getLockedLessonOrdersByStudentsAndDate(array $studentIds, string $date, array $lessonOrders): array
+    {
+        if ($studentIds === [] || $lessonOrders === []) {
+            return [];
+        }
+
+        return $this->applyDateFilter(
+            $this->model->whereIn('student_id', $studentIds),
+            'date',
+            $date
+        )
+            ->whereIn('lesson_order', $lessonOrders)
+            ->where('is_locked', true)
+            ->get(['student_id', 'lesson_order'])
+            ->mapWithKeys(fn ($row) => [$row->student_id.'|'.$row->lesson_order => true])
+            ->all();
     }
 
     public function getSubmissionInfo(string $lessonScheduleId, string $date, int $lessonOrder): ?Attendance
@@ -356,9 +448,13 @@ class AttendanceRepository extends BaseRepository implements AttendanceInterface
         ];
     }
 
-    public function getMonthlyAttendanceSummaryPerStudent(int $month, int $year): Collection
+    /**
+     * @param  array<int, string>  $studentIds
+     */
+    public function getMonthlyAttendanceSummaryPerStudent(int $month, int $year, array $studentIds = []): Collection
     {
         return $this->model->query()
+            ->when($studentIds !== [], fn ($q) => $q->whereIn('student_id', $studentIds))
             ->whereMonth('date', $month)
             ->whereYear('date', $year)
             ->where('attendance_type', 'rfid')

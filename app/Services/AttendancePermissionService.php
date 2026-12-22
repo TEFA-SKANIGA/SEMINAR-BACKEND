@@ -142,7 +142,7 @@ class AttendancePermissionService
     // Private Helper
     private function ensurePending(
         AttendancePermission $permission,
-        string $message = 'Izin ini sudah sdiproses sebelumnya'
+        string $message = 'Izin ini sudah diproses sebelumnya'
     ) {
         if ($permission->status !== PermissionStatusEnum::PENDING) {
             throw ValidationException::withMessages(['student' => $message]);

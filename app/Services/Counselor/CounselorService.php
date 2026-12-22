@@ -48,14 +48,15 @@ class CounselorService
 
         $start = Carbon::parse($startDate);
         $end = Carbon::parse($endDate);
+        $schedulesByDay = [];
 
         while ($start->lte($end)) {
             $date = $start->format('Y-m-d');
-            $dayName = strtolower($start->locale('id')->dayName);
             $dayEnglish = strtolower($start->locale('en')->dayName);
-            $schedules = $this->lessonScheduleRepository->getLessonScheduleClassroomAndDay($classroomId, $dayEnglish);
+            $schedulesByDay[$dayEnglish] ??= $this->lessonScheduleRepository
+                ->getLessonScheduleClassroomAndDay($classroomId, $dayEnglish);
 
-            foreach ($schedules as $schedule) {
+            foreach ($schedulesByDay[$dayEnglish] as $schedule) {
                 $this->attendanceRepository->lockAttendance(
                     studentId: $studentId,
                     date: $date,
@@ -117,9 +118,18 @@ class CounselorService
         $studentsPaginated = $this->classroomStudentsRepository
             ->getGlobalDailyAttendance($date, $search, $status, $perPage);
 
-        $monthlySummaries = $this->attendanceRepository
-            ->getMonthlyAttendanceSummaryPerStudent($month, $year)
-            ->keyBy('student_id');
+        $studentIds = $studentsPaginated->getCollection()
+            ->pluck('student_id')
+            ->filter()
+            ->unique()
+            ->values()
+            ->all();
+
+        $monthlySummaries = $studentIds === []
+            ? collect()
+            : $this->attendanceRepository
+                ->getMonthlyAttendanceSummaryPerStudent($month, $year, $studentIds)
+                ->keyBy('student_id');
 
         $students = $studentsPaginated->map(function ($cs) use ($monthlySummaries) {
             $studentId = $cs->student_id;

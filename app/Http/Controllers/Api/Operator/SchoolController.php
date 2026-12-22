@@ -70,6 +70,10 @@ class SchoolController extends Controller
         try {
             $school = $this->schoolService->get()->first();
 
+            if (! $school) {
+                return ResponseHelper::notFound('Data Sekolah tidak ditemukan');
+            }
+
             $data = $this->schoolService->update($school->id, $request->validated());
 
             return ResponseHelper::success(

@@ -37,78 +37,110 @@ class StudentService
         $data = $request->validated();
         $data['status'] = StudentStatusEnum::ACTIVE->value;
 
+        $uploadedPath = null;
         if ($request->hasFile('image') && $request->file('image')->isValid()) {
-            $data['image'] = $this->upload(UploadDiskEnum::STUDENT->value, $request->file('image'));
+            $uploadedPath = $this->upload(UploadDiskEnum::STUDENT->value, $request->file('image'));
+            $data['image'] = $uploadedPath;
         } else {
             $data['image'] = ($data['gender'] === GenderEnum::MALE->value) ? 'default_image/student-boy.png' : 'default_image/student-girl.png';
         }
 
-        return DB::transaction(function () use ($data) {
-            $userData = [
-                'id' => (string) Str::uuid(),
-                'name' => $data['name'],
-                'slug' => Str::slug($data['name']),
-                'email' => $data['email'],
-                'password' => Hash::make($data['nisn']),
-            ];
+        try {
+            return DB::transaction(function () use ($data) {
+                $userData = [
+                    'id' => (string) Str::uuid(),
+                    'name' => $data['name'],
+                    'slug' => Str::slug($data['name']),
+                    'email' => $data['email'],
+                    'password' => Hash::make($data['nisn']),
+                ];
 
-            $user = $this->userRepository->store($userData);
-            $user->assignRole(RoleEnum::STUDENT->value);
+                $user = $this->userRepository->store($userData);
+                $user->assignRole(RoleEnum::STUDENT->value);
 
-            $studentData = collect($data)->except(['name', 'email'])->toArray();
-            $studentData['id'] = (string) Str::uuid();
-            $studentData['user_id'] = $user->id;
+                $studentData = collect($data)->except(['name', 'email'])->toArray();
+                $studentData['id'] = (string) Str::uuid();
+                $studentData['user_id'] = $user->id;
 
-            $student = $this->studentRepository->store($studentData);
+                $student = $this->studentRepository->store($studentData);
 
-            return $this->studentRepository->show($student->id);
-        });
+                return $this->studentRepository->show($student->id);
+            });
+        } catch (\Throwable $e) {
+            if ($uploadedPath) {
+                $this->remove($uploadedPath);
+            }
+
+            throw $e;
+        }
     }
 
     public function update(string $id, UpdateStudentRequest $request): Student
     {
         $student = $this->studentRepository->show($id);
         $data = $request->validated();
+        $oldImage = null;
+        $uploadedPath = null;
 
-        return DB::transaction(function () use ($id, $request, $student, $data) {
-            $userData = [
-                'name' => $data['name'],
-                'slug' => Str::slug($data['name']),
-                'email' => $data['email'],
-            ];
+        if ($request->hasFile('image') && $request->file('image')->isValid()) {
+            $uploadedPath = $this->upload(UploadDiskEnum::STUDENT->value, $request->file('image'));
+            $oldImage = $student->image;
+        }
 
-            if (isset($data['nisn']) && $data['nisn'] !== $student->nisn) {
-                $userData['password'] = Hash::make($data['nisn']);
+        try {
+            $updated = DB::transaction(function () use ($id, $student, $data, $uploadedPath) {
+                $userData = [
+                    'name' => $data['name'],
+                    'slug' => Str::slug($data['name']),
+                    'email' => $data['email'],
+                ];
+
+                if (isset($data['nisn']) && $data['nisn'] !== $student->nisn) {
+                    $userData['password'] = Hash::make($data['nisn']);
+                }
+
+                $this->userRepository->update($student->user_id, $userData);
+
+                $studentData = collect($data)->except(['name', 'email', 'role'])->toArray();
+
+                if ($uploadedPath) {
+                    $studentData['image'] = $uploadedPath;
+                }
+
+                $this->studentRepository->update($student->id, $studentData);
+
+                return $this->studentRepository->show($id);
+            });
+        } catch (\Throwable $e) {
+            if ($uploadedPath) {
+                $this->remove($uploadedPath);
             }
 
-            $this->userRepository->update($student->user_id, $userData);
+            throw $e;
+        }
 
-            $studentData = collect($data)->except(['name', 'email', 'role'])->toArray();
+        if ($oldImage && $oldImage !== $uploadedPath) {
+            $this->remove($oldImage);
+        }
 
-            if ($request->hasFile('image') && $request->file('image')->isValid()) {
-                $studentData['image'] = $this->handleUpload($student->image, $request->file('image'));
-            }
-
-            $this->studentRepository->update($student->id, $studentData);
-
-            return $this->studentRepository->show($id);
-        });
+        return $updated;
     }
 
     public function delete(string $id): bool
     {
         $student = $this->studentRepository->show($id);
+        $imageToDelete = $student->image;
 
-        return DB::transaction(function () use ($student) {
-            if ($student->image) {
-                $this->remove($student->image);
-            }
-
+        DB::transaction(function () use ($student) {
             $this->studentRepository->delete($student->id);
             $this->userRepository->delete($student->user_id);
-
-            return true;
         });
+
+        if ($imageToDelete) {
+            $this->remove($imageToDelete);
+        }
+
+        return true;
     }
 
     public function show(string $id): Student
@@ -119,14 +151,5 @@ class StudentService
     public function getWithFilter(Request $request): LengthAwarePaginator
     {
         return $this->studentRepository->search($request);
-    }
-
-    private function handleUpload(?string $oldFile, object $file): string
-    {
-        if ($oldFile) {
-            $this->remove($oldFile);
-        }
-
-        return $this->upload(UploadDiskEnum::STUDENT->value, $file);
     }
 }

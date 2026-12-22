@@ -7,6 +7,7 @@ use App\Contracts\Repositories\Operator\StudentRepository;
 use App\Http\Requests\Profile\UpdatePhotoRequest;
 use App\Traits\UploadTrait;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class UpdatePhotoService
 {
@@ -46,15 +47,25 @@ class UpdatePhotoService
             array_filter([$student?->image, $employee?->image]),
         );
 
-        foreach ($oldImages as $oldImage) {
-            $this->remove($oldImage);
+        try {
+            DB::transaction(function () use ($student, $employee, $photoPath) {
+                if ($student) {
+                    $this->studentRepository->updateImage($student->id, $photoPath);
+                }
+                if ($employee) {
+                    $this->employeeRepository->updateImage($employee->id, $photoPath);
+                }
+            });
+        } catch (\Throwable $e) {
+            $this->remove($photoPath);
+
+            throw $e;
         }
 
-        if ($student) {
-            $this->studentRepository->updateImage($student->id, $photoPath);
-        }
-        if ($employee) {
-            $this->employeeRepository->updateImage($employee->id, $photoPath);
+        foreach ($oldImages as $oldImage) {
+            if ($oldImage !== $photoPath) {
+                $this->remove($oldImage);
+            }
         }
     }
 }

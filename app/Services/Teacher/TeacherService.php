@@ -43,17 +43,7 @@ class TeacherService
 
         $schedules = $this->lessonScheduleRepository->getByTeacherAndDayWithLessonHour($teacherId, $day);
 
-        foreach ($schedules as $schedule) {
-            $hasCrossCheck = $this->attendanceRepository
-                ->getByScheduleAndDate($schedule->id, $date)
-                ->where('attendance_type', 'cross_check')
-                ->isNotEmpty();
-
-            $schedule->has_cross_checked = $hasCrossCheck;
-            $schedule->can_cross_check = $schedule->lessonHour->order >= 1;
-        }
-
-        return $schedules;
+        return $this->attachCrossCheckFlags($schedules, $date);
     }
 
     public function getScheduleByDay(User $user, Request $request, string $day): Collection
@@ -73,17 +63,7 @@ class TeacherService
 
         $schedules = $this->lessonScheduleRepository->getByTeacherAndDayWithLessonHour($teacherId, $dayCode);
 
-        foreach ($schedules as $schedule) {
-            $hasCrossCheck = $this->attendanceRepository
-                ->getByScheduleAndDate($schedule->id, $date)
-                ->where('attendance_type', 'cross_check')
-                ->isNotEmpty();
-
-            $schedule->has_cross_checked = $hasCrossCheck;
-            $schedule->can_cross_check = $schedule->lessonHour->order >= 1;
-        }
-
-        return $schedules;
+        return $this->attachCrossCheckFlags($schedules, $date);
     }
 
     /* =====================================================
@@ -105,9 +85,18 @@ class TeacherService
 
         $date = $this->getDateFromDayName($day);
 
-        return $schedules
-            ->groupBy('classroom_id')
-            ->map(function ($group) use ($date) {
+        $grouped = $schedules->groupBy('classroom_id');
+        $lastScheduleIds = $grouped
+            ->map(fn ($group) => $group->sortBy('lessonHour.order')->last()->id)
+            ->values()
+            ->all();
+
+        $crossCheckedLookup = array_flip(
+            $this->attendanceRepository->getCrossCheckedScheduleIdsByDate($lastScheduleIds, $date)
+        );
+
+        return $grouped
+            ->map(function ($group) use ($date, $crossCheckedLookup) {
                 $sorted = $group->sortBy('lessonHour.order');
                 $first = $sorted->first();
                 $last = $sorted->last();
@@ -117,12 +106,7 @@ class TeacherService
                     $orderDisplay = "{$first->lessonHour->order} - {$last->lessonHour->order}";
                 }
 
-                $hasCrossCheck = $this->attendanceRepository
-                    ->getByScheduleAndDate($last->id, $date)
-                    ->where('attendance_type', 'cross_check')
-                    ->isNotEmpty();
-
-                $last->has_cross_checked = $hasCrossCheck;
+                $last->has_cross_checked = isset($crossCheckedLookup[$last->id]);
                 $last->can_cross_check = $last->lessonHour?->order >= 1;
                 $last->lesson_order_display = $orderDisplay;
 
@@ -180,10 +164,14 @@ class TeacherService
 
         $students = $this->classroomStudentsRepository->getByClassroomForAttendance((string) $classroomId, $request);
 
-        $students->getCollection()->transform(function ($classroomStudent) use ($date, $lessonOrder) {
+        $studentIds = $students->getCollection()->pluck('student_id')->filter()->values()->all();
+        $existingAttendances = $this->attendanceRepository->getByStudentsLesson($studentIds, $date, (int) $lessonOrder);
+        $rfidAttendances = $this->attendanceRepository->getRFIDAttendancesByStudentsAndDate($studentIds, $date);
+
+        $students->getCollection()->transform(function ($classroomStudent) use ($existingAttendances, $rfidAttendances) {
             $student = $classroomStudent->student;
-            $existingAttendance = $this->attendanceRepository->getByStudentLesson($student->id, $date, $lessonOrder);
-            $rfidAttendance = $this->attendanceRepository->getRFIDAttendanceByStudentAndDate($student->id, $date);
+            $existingAttendance = $existingAttendances->get($student->id);
+            $rfidAttendance = $rfidAttendances->get($student->id);
             $currentStatus = $existingAttendance?->status?->value ?? null;
             $isLocked = $existingAttendance?->is_locked ?? false;
 
@@ -259,6 +247,31 @@ class TeacherService
         return DB::transaction(function () use ($data, $teacherId, $schedules, $date) {
             $results = [];
 
+            $validStudentIds = collect($data['attendances'])
+                ->pluck('student_id')
+                ->filter(fn ($id) => $id && $id !== 'NaN' && $id !== 'null')
+                ->unique()
+                ->values()
+                ->all();
+
+            $lessonOrders = $schedules
+                ->map(fn ($schedule) => optional($schedule->lessonHour)->order)
+                ->filter(fn ($order) => $order !== null)
+                ->unique()
+                ->values()
+                ->all();
+
+            $classroomStudents = $this->classroomStudentsRepository->getByStudentsAndClassroom(
+                $validStudentIds,
+                $data['classroom_id']
+            );
+
+            $lockedMap = $this->attendanceRepository->getLockedLessonOrdersByStudentsAndDate(
+                $validStudentIds,
+                $date,
+                $lessonOrders
+            );
+
             foreach ($data['attendances'] as $attendanceData) {
                 $studentId = $attendanceData['student_id'];
                 $status = $attendanceData['status'];
@@ -267,10 +280,7 @@ class TeacherService
                     continue;
                 }
 
-                $classroomStudent = $this->classroomStudentsRepository->getByStudentAndClassroom(
-                    $studentId,
-                    $data['classroom_id']
-                );
+                $classroomStudent = $classroomStudents->get($studentId);
 
                 if (! $classroomStudent) {
                     continue;
@@ -283,13 +293,7 @@ class TeacherService
                         continue;
                     }
 
-                    $isLocked = $this->attendanceRepository->isAttendanceLocked(
-                        $studentId,
-                        $date,
-                        $lessonOrder
-                    );
-
-                    if ($isLocked) {
+                    if (isset($lockedMap[$studentId.'|'.$lessonOrder])) {
                         continue;
                     }
 
@@ -322,6 +326,23 @@ class TeacherService
     /* =====================================================
      |  PRIVATE HELPERS
      ===================================================== */
+
+    private function attachCrossCheckFlags(Collection $schedules, string $date): Collection
+    {
+        $crossCheckedLookup = array_flip(
+            $this->attendanceRepository->getCrossCheckedScheduleIdsByDate(
+                $schedules->pluck('id')->all(),
+                $date
+            )
+        );
+
+        foreach ($schedules as $schedule) {
+            $schedule->has_cross_checked = isset($crossCheckedLookup[$schedule->id]);
+            $schedule->can_cross_check = $schedule->lessonHour->order >= 1;
+        }
+
+        return $schedules;
+    }
 
     private function getIndonesianDayFromDate(string $date): string
     {

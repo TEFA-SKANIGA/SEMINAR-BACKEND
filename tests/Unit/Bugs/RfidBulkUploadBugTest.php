@@ -91,18 +91,19 @@ class RfidBulkUploadBugTest extends TestCase
         $ruleRepo->shouldReceive('getByDay')->once()->with('monday')->andReturn($rule);
 
         $rfidRepo = Mockery::mock(RfidRepository::class);
-        $rfidRepo->shouldReceive('getActiveByRfidNumber')->once()->with('0000000001')->andReturn($rfid1);
-        $rfidRepo->shouldReceive('getActiveByRfidNumber')->once()->with('0000000002')->andReturn($rfid2);
+        $rfidRepo->shouldReceive('getActiveByRfidNumbers')
+            ->once()
+            ->with(['0000000001', '0000000002'])
+            ->andReturn(new EloquentCollection([
+                '0000000001' => $rfid1,
+                '0000000002' => $rfid2,
+            ]));
 
         $attendanceRepo = Mockery::mock(AttendanceRepository::class);
-        $attendanceRepo->shouldReceive('getRFIDAttendanceByStudentAndDate')
+        $attendanceRepo->shouldReceive('getRFIDAttendancesByStudentsAndDate')
             ->once()
-            ->with('stu-1', $payloadDate)
-            ->andReturn(null);
-        $attendanceRepo->shouldReceive('getRFIDAttendanceByStudentAndDate')
-            ->once()
-            ->with('stu-2', $payloadDate)
-            ->andReturn(null);
+            ->with(['stu-1', 'stu-2'], $payloadDate)
+            ->andReturn(collect());
 
         // stu-1 tap 07:30:00 (> 07:15 + 10 menit pada 2025-02-10) -> harus alpha (bukan hadir!)
         $attendanceRepo->shouldReceive('store')
@@ -158,19 +159,21 @@ class RfidBulkUploadBugTest extends TestCase
         $ruleRepo->shouldReceive('getByDay')->once()->with('monday')->andReturn($rule);
 
         $rfidRepo = Mockery::mock(RfidRepository::class);
-        $rfidRepo->shouldReceive('getActiveByRfidNumber')->once()->with('0000000001')->andReturn($rfidExisting);
-        $rfidRepo->shouldReceive('getActiveByRfidNumber')->once()->with('9999999999')->andReturn(null);
-        $rfidRepo->shouldReceive('getActiveByRfidNumber')->once()->with('0000000002')->andReturn($rfidNew);
+        $rfidRepo->shouldReceive('getActiveByRfidNumbers')
+            ->once()
+            ->with(['0000000001', '9999999999', '0000000002'])
+            ->andReturn(new EloquentCollection([
+                '0000000001' => $rfidExisting,
+                '0000000002' => $rfidNew,
+            ]));
 
         $attendanceRepo = Mockery::mock(AttendanceRepository::class);
-        $attendanceRepo->shouldReceive('getRFIDAttendanceByStudentAndDate')
+        $attendanceRepo->shouldReceive('getRFIDAttendancesByStudentsAndDate')
             ->once()
-            ->with('stu-1', $payloadDate)
-            ->andReturn($existingAttendance);
-        $attendanceRepo->shouldReceive('getRFIDAttendanceByStudentAndDate')
-            ->once()
-            ->with('stu-2', $payloadDate)
-            ->andReturn(null);
+            ->with(['stu-1', 'stu-2'], $payloadDate)
+            ->andReturn(collect([
+                'stu-1' => $existingAttendance,
+            ]));
         $attendanceRepo->shouldReceive('store')->once()->andReturn(new Attendance);
 
         $service = new RfidTapService($rfidRepo, $attendanceRepo, $ruleRepo);
@@ -221,18 +224,22 @@ class RfidBulkUploadBugTest extends TestCase
         $ruleRepo->shouldReceive('getByDay')->once()->with('monday')->andReturn($rule);
 
         $rfidRepo = Mockery::mock(RfidRepository::class);
-        $rfidRepo->shouldReceive('getActiveByRfidNumber')->once()->with('0000000001')->andReturn($rfidLocked);
-        $rfidRepo->shouldReceive('getActiveByRfidNumber')->once()->with('0000000002')->andReturn($rfidUnlocked);
+        $rfidRepo->shouldReceive('getActiveByRfidNumbers')
+            ->once()
+            ->with(['0000000001', '0000000002'])
+            ->andReturn(new EloquentCollection([
+                '0000000001' => $rfidLocked,
+                '0000000002' => $rfidUnlocked,
+            ]));
 
         $attendanceRepo = Mockery::mock(AttendanceRepository::class);
-        $attendanceRepo->shouldReceive('getRFIDAttendanceByStudentAndDate')
+        $attendanceRepo->shouldReceive('getRFIDAttendancesByStudentsAndDate')
             ->once()
-            ->with('stu-locked', $payloadDate)
-            ->andReturn($lockedRecord);
-        $attendanceRepo->shouldReceive('getRFIDAttendanceByStudentAndDate')
-            ->once()
-            ->with('stu-unlocked', $payloadDate)
-            ->andReturn($unlockedRecord);
+            ->with(['stu-locked', 'stu-unlocked'], $payloadDate)
+            ->andReturn(collect([
+                'stu-locked' => $lockedRecord,
+                'stu-unlocked' => $unlockedRecord,
+            ]));
 
         // Hanya record unlocked yang boleh di-update; locked record dilarang di-update!
         $attendanceRepo->shouldReceive('update')

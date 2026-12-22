@@ -46,6 +46,19 @@ class EmployeeImport implements SkipsOnFailure, ToCollection, WithHeadingRow, Wi
         return array_values($this->groupedErrors);
     }
 
+    private function addGroupedError(string $key, string $column, string $message, int $rowNumber): void
+    {
+        if (! isset($this->groupedErrors[$key])) {
+            $this->groupedErrors[$key] = [
+                'kolom' => $column,
+                'message' => $message,
+                'rows' => [],
+            ];
+        }
+
+        $this->groupedErrors[$key]['rows'][] = $rowNumber;
+    }
+
     public function rules(): array
     {
         return [
@@ -99,84 +112,103 @@ class EmployeeImport implements SkipsOnFailure, ToCollection, WithHeadingRow, Wi
 
     public function collection(Collection $rows): void
     {
+        $religions = Religion::all(['id', 'name']);
+
+        $nips = $rows
+            ->pluck('nip')
+            ->map(fn ($value) => trim((string) $value))
+            ->filter()
+            ->unique()
+            ->values()
+            ->all();
+
+        $existingNips = $nips === []
+            ? []
+            : Employee::whereIn('nip', $nips)->pluck('nip')->flip()->all();
+
+        $candidateEmails = collect($nips)
+            ->map(fn ($nip) => $nip.'@skaniga.com')
+            ->all();
+
+        $existingEmails = $candidateEmails === []
+            ? []
+            : User::whereIn('email', $candidateEmails)->pluck('email')->flip()->all();
+
         foreach ($rows as $index => $row) {
             $rowNumber = $index + 2;
+            $nip = trim((string) $row['nip']);
+            $genderRaw = trim((string) $row['jenis_kelamin']);
 
-            DB::transaction(function () use ($row, $rowNumber) {
-                if (Employee::where('nip', trim($row['nip']))->exists()) {
-                    $key = 'nip_duplikat|'.$row['nip'];
-                    if (! isset($this->groupedErrors[$key])) {
-                        $this->groupedErrors[$key] = [
-                            'kolom' => 'nip',
-                            'message' => "NIP {$row['nip']} sudah terdaftar di sistem.",
-                            'rows' => [],
-                        ];
-                    }
-                    $this->groupedErrors[$key]['rows'][] = $rowNumber;
+            if (isset($existingNips[$nip])) {
+                $this->addGroupedError(
+                    'nip_duplikat|'.$row['nip'],
+                    'nip',
+                    "NIP {$row['nip']} sudah terdaftar di sistem.",
+                    $rowNumber
+                );
 
-                    return;
+                continue;
+            }
+
+            $religionId = null;
+            if (! empty($row['agama'])) {
+                $agamaLower = mb_strtolower(trim((string) $row['agama']));
+                $religion = $religions->first(
+                    fn ($item) => $agamaLower !== '' && str_contains(mb_strtolower($item->name), $agamaLower)
+                );
+                if (! $religion) {
+                    $this->addGroupedError(
+                        'agama_tidak_ditemukan|'.$agamaLower,
+                        'agama',
+                        "Agama '{$row['agama']}' tidak ditemukan di database.",
+                        $rowNumber
+                    );
+
+                    continue;
                 }
+                $religionId = $religion->id;
+            }
 
-                $religionId = null;
-                if (! empty($row['agama'])) {
-                    $religion = Religion::whereRaw('LOWER(name) LIKE ?', ['%'.strtolower(trim($row['agama'])).'%'])->first();
-                    if (! $religion) {
-                        $key = 'agama_tidak_ditemukan|'.strtolower(trim($row['agama']));
-                        if (! isset($this->groupedErrors[$key])) {
-                            $this->groupedErrors[$key] = [
-                                'kolom' => 'agama',
-                                'message' => "Agama '{$row['agama']}' tidak ditemukan di database.",
-                                'rows' => [],
-                            ];
-                        }
-                        $this->groupedErrors[$key]['rows'][] = $rowNumber;
+            $genderInput = strtoupper($genderRaw);
+            $gender = match ($genderInput) {
+                'L' => GenderEnum::MALE->value,
+                'P' => GenderEnum::FEMALE->value,
+                default => null,
+            };
 
-                        return;
-                    }
-                    $religionId = $religion->id;
-                }
+            if (! $gender) {
+                $this->addGroupedError(
+                    'gender_invalid|'.mb_strtolower($genderRaw),
+                    'jenis_kelamin',
+                    "Jenis kelamin '{$row['jenis_kelamin']}' tidak valid (harus L atau P).",
+                    $rowNumber
+                );
 
-                $genderInput = strtoupper(trim($row['jenis_kelamin']));
-                $gender = match ($genderInput) {
-                    'L' => GenderEnum::MALE->value,
-                    'P' => GenderEnum::FEMALE->value,
-                    default => null,
-                };
+                continue;
+            }
 
-                if (! $gender) {
-                    $key = 'gender_invalid|'.strtolower(trim($row['jenis_kelamin']));
-                    if (! isset($this->groupedErrors[$key])) {
-                        $this->groupedErrors[$key] = [
-                            'kolom' => 'jenis_kelamin',
-                            'message' => "Jenis kelamin '{$row['jenis_kelamin']}' tidak valid (harus L atau P).",
-                            'rows' => [],
-                        ];
-                    }
-                    $this->groupedErrors[$key]['rows'][] = $rowNumber;
+            $email = $nip.'@skaniga.com';
+            if (isset($existingEmails[$email]) || User::where('email', $email)->exists()) {
+                $email = $nip.'.'.Str::random(4).'@skaniga.com';
+            }
 
-                    return;
-                }
+            $defaultImage = ($gender === GenderEnum::MALE->value)
+                ? 'default_image/teacher-boy.png'
+                : 'default_image/teacher-girl.png';
 
-                $email = trim($row['nip']).'@skaniga.com';
-                if (User::where('email', $email)->exists()) {
-                    $email = trim($row['nip']).'.'.Str::random(4).'@skaniga.com';
-                }
-
-                $defaultImage = ($gender === GenderEnum::MALE->value)
-                    ? 'default_image/teacher-boy.png'
-                    : 'default_image/teacher-girl.png';
+            DB::transaction(function () use ($row, $nip, $religionId, $gender, $email, $defaultImage) {
                 $user = User::create([
                     'name' => trim($row['nama']),
                     'slug' => Str::slug(trim($row['nama'])).'-'.Str::random(4),
                     'email' => $email,
-                    'password' => Hash::make(trim($row['nip'])),
+                    'password' => Hash::make($nip),
                 ]);
 
                 $user->assignRole(RoleEnum::TEACHER->value);
 
                 Employee::create([
                     'user_id' => $user->id,
-                    'nip' => trim($row['nip']),
+                    'nip' => $nip,
                     'nik' => ! empty($row['nik']) ? trim($row['nik']) : null,
                     'religion_id' => $religionId,
                     'gender' => $gender,
@@ -189,6 +221,9 @@ class EmployeeImport implements SkipsOnFailure, ToCollection, WithHeadingRow, Wi
 
                 $this->importedCount++;
             });
+
+            $existingNips[$nip] = true;
+            $existingEmails[$email] = true;
         }
     }
 }
