@@ -16,30 +16,34 @@ class AttendancePermissionSeeder extends Seeder
 
     public function run(): void
     {
+        if (AttendancePermission::exists()) {
+            return;
+        }
+
         $students = Student::all();
-        $counselors = Employee::whereHas('user.roles', function($q) {
+        $counselors = Employee::whereHas('user.roles', function ($q) {
             $q->where('name', 'counselor');
         })->get();
 
         if ($students->isEmpty() || $counselors->isEmpty()) {
-            $this->command->error('Students or Counselors not found');
+            $this->command?->warn('AttendancePermissionSeeder dilewati: Students atau Counselors tidak ditemukan.');
             return;
         }
 
-        $permissionsCreated = 0;
-
         foreach ($students as $student) {
             $permissionCount = rand(self::MIN_PERMISSIONS_PER_STUDENT, self::MAX_PERMISSIONS_PER_STUDENT);
-            
+
             for ($i = 0; $i < $permissionCount; $i++) {
                 $status = $this->randomStatus();
                 $counselor = $counselors->random();
-                
+                $startDate = Carbon::now()->subDays(rand(4, 30));
+                $endDate = $startDate->copy()->addDays(rand(0, 3));
+
                 AttendancePermission::create([
-                    'id' => Str::uuid(),
+                    'id' => (string) Str::uuid(),
                     'type' => $this->randomType(),
-                    'start_date' => Carbon::now()->subDays(rand(1, 30)),
-                    'end_date' => Carbon::now()->subDays(rand(0, 5)),
+                    'start_date' => $startDate->toDateString(),
+                    'end_date' => $endDate->toDateString(),
                     'reason' => $this->randomReason(),
                     'proof' => null,
                     'status' => $status,
@@ -47,8 +51,6 @@ class AttendancePermissionSeeder extends Seeder
                     'counselor_id' => $status !== 'pending' ? $counselor->id : null,
                     'verified_at' => $status !== 'pending' ? Carbon::now()->subDay() : null,
                 ]);
-                
-                $permissionsCreated++;
             }
         }
     }

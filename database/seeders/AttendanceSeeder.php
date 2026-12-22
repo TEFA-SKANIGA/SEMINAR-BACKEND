@@ -16,15 +16,16 @@ class AttendanceSeeder extends Seeder
 {
     public function run(): void
     {
-        // 1. Clear existing data
-        DB::table('attendances')->delete();
+        if (DB::table('attendances')->exists()) {
+            return;
+        }
 
         $students = Student::with(['classroomStudents' => function ($q) {
             $q->where('status', 'active')->with('classroom');
         }])->get();
 
         if ($students->isEmpty()) {
-            $this->command->error("Seeder Error: Tidak ada student di database!");
+            $this->command?->warn("AttendanceSeeder dilewati: Tidak ada student di database!");
             return;
         }
 
@@ -45,6 +46,8 @@ class AttendanceSeeder extends Seeder
 
             foreach ($students as $student) {
                 $rfidRecord = DB::table('rfids')->where('student_id', $student->id)->first();
+                $classroomStudent = $student->classroomStudents->first();
+                $classroom = $classroomStudent?->classroom;
 
                 // Determine student behavior
                 $rand = rand(1, 100);
@@ -77,7 +80,7 @@ class AttendanceSeeder extends Seeder
                     DB::table('attendances')->insert([
                         'id' => Str::uuid()->toString(),
                         'student_id' => $student->id,
-                        'classroom_student_id' => null,
+                        'classroom_student_id' => $classroomStudent?->id,
                         'rfid_id' => $rfidRecord?->id,
                         'date' => $currentDate,
                         'checkin_time' => $checkIn,
@@ -95,9 +98,6 @@ class AttendanceSeeder extends Seeder
                 } catch (\Exception $e) {
                     $this->command->error("RFID/Daily Status Insert Error for Student {$student->id}: " . $e->getMessage());
                 }
-
-                $classroomStudent = $student->classroomStudents->first();
-                $classroom = $classroomStudent?->classroom;
 
                 if (!$classroom) continue;
 

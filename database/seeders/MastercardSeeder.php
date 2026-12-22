@@ -24,7 +24,10 @@ class MastercardSeeder extends Seeder
         ];
 
         foreach ($mastercards as $card) {
-            \App\Models\Mastercard::create($card);
+            \App\Models\Mastercard::firstOrCreate(
+                ['rfid' => $card['rfid']],
+                ['id' => (string) \Illuminate\Support\Str::uuid()]
+            );
         }
     }
 }

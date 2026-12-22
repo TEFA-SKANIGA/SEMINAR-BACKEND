@@ -53,15 +53,19 @@ class LessonHourSeeder extends Seeder
                 $name = "Istirahat - {$breakCounter}";
             }
 
-            LessonHour::create([
-                'id' => Str::uuid(),
-                'day' => $day,
-                'name' => $name,
-                'start' => $hour['start'],
-                'end' => $hour['end'],
-                'is_lesson' => $isLesson,
-                'order' => $order,
-            ]);
+            LessonHour::firstOrCreate(
+                [
+                    'day' => $day,
+                    'is_lesson' => $isLesson,
+                    'order' => $order,
+                ],
+                [
+                    'id' => (string) Str::uuid(),
+                    'name' => $name,
+                    'start' => $hour['start'],
+                    'end' => $hour['end'],
+                ]
+            );
         }
     }
 

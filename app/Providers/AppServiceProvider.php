@@ -40,6 +40,7 @@ use App\Contracts\Repositories\Operator\RfidRepository;
 use App\Contracts\Repositories\AttendanceRepository;
 use App\Contracts\Repositories\AttendancePermissionRepository;
 use App\Contracts\Repositories\Operator\MastercardRepository;
+use App\Console\Commands\DbSeedCommand;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -71,6 +72,10 @@ class AppServiceProvider extends ServiceProvider
         foreach ($this->register as $interface => $repository) {
             $this->app->bind($interface, $repository);
         }
+
+        $this->app->extend('command.seed', function ($command, $app) {
+            return new DbSeedCommand($app['db']);
+        });
     }
 
     public function boot(): void
