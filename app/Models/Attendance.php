@@ -11,6 +11,7 @@ use App\Traits\Models\BelongsToRfid;
 use App\Traits\Models\BelongsToStudent;
 use App\Traits\Models\BelongsToSubject;
 use App\Traits\Models\BelongsToTeacher;
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -77,7 +78,7 @@ class Attendance extends Model
 
     public function scopeByDate($query, $date)
     {
-        $dateString = \Carbon\Carbon::parse($date)->toDateString();
+        $dateString = Carbon::parse($date)->toDateString();
 
         if ($this->getConnection()->getDriverName() === 'sqlite') {
             return $query->whereDate('date', $dateString);

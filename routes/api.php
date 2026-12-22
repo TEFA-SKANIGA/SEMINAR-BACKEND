@@ -170,7 +170,9 @@ Route::middleware(['auth:sanctum', 'role:student'])->prefix('student')->group(fu
     Route::prefix('attendance-permissions')->controller(StudentsController::class)->group(function () {
         Route::get('pending', 'pending');
     });
-    Route::apiResource('attendance-permissions', StudentsController::class)->except(['update']);
+    Route::apiResource('attendance-permissions', StudentsController::class)
+        ->except(['update'])
+        ->names('student.attendance-permissions');
 });
 
 /*
@@ -221,7 +223,9 @@ Route::middleware(['auth:sanctum', 'role:counselor'])->prefix('counselor')->grou
         Route::post('{id}/approve', 'approve'); // setujui izin
         Route::post('{id}/reject', 'reject'); // tolak izin
     });
-    Route::apiResource('attendance-permissions', CounselorsController::class)->except(['store', 'destroy', 'update']);
+    Route::apiResource('attendance-permissions', CounselorsController::class)
+        ->except(['store', 'destroy', 'update'])
+        ->names('counselor.attendance-permissions');
 });
 
 /*

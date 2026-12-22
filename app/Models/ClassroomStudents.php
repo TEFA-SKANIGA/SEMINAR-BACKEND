@@ -40,7 +40,7 @@ class ClassroomStudents extends Model
         static::deleting(function (self $membership): void {
             if (! $membership->isForceDeleting()) {
                 $membership->forceFill([
-                    'status' => \App\Enums\StudentStatusEnum::INACTIVE->value,
+                    'status' => StudentStatusEnum::INACTIVE->value,
                     'active_unique_guard' => null,
                 ])->saveQuietly();
             }
