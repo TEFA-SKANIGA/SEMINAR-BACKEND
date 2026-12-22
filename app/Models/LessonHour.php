@@ -28,5 +28,6 @@ class LessonHour extends Model
     protected $casts = [
         'day' => DayEnum::class,
         'is_lesson' => 'boolean',
+        'order' => 'integer',
     ];
 }

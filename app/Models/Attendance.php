@@ -58,7 +58,7 @@ class Attendance extends Model
 
     public function scopeToday($query)
     {
-        return $query->whereDate('date', today());
+        return $this->scopeByDate($query, today());
     }
 
     public function scopeFinal($query)
@@ -73,7 +73,13 @@ class Attendance extends Model
 
     public function scopeByDate($query, $date)
     {
-        return $query->whereDate('date', $date);
+        $dateString = \Carbon\Carbon::parse($date)->toDateString();
+
+        if ($this->getConnection()->getDriverName() === 'sqlite') {
+            return $query->whereDate('date', $dateString);
+        }
+
+        return $query->where('date', $dateString);
     }
 
     public function scopeByClassroom($query, $classroomId)

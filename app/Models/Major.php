@@ -18,5 +18,6 @@ class Major extends Model
     protected $table = 'majors';
     protected $fillable = [
         'name',
+        'code',
     ];
 }

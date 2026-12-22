@@ -3,17 +3,17 @@
 namespace App\Models;
 
 use App\Traits\Models\HasManyEmployees;
-use App\Traits\Models\HasManyStudents;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 
 class Religion extends Model
 {
 
-    use HasFactory, HasUuids, HasManyStudents,
+    use HasFactory, HasUuids,
     HasManyEmployees, SoftDeletes;
 
     public $incrementing = false;
@@ -23,4 +23,9 @@ class Religion extends Model
     protected $fillable = [
         'name',
     ];
+
+    public function students(): HasMany
+    {
+        return $this->hasMany(Student::class, 'religion_id');
+    }
 }

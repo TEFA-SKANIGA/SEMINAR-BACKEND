@@ -4,14 +4,14 @@ namespace App\Models;
 
 use App\Enums\AccreditationEnum;
 use App\Enums\SchoolTypeEnum;
-use Illuminate\Database\Eloquent\Concerns\HasUlids;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class School extends Model
 {
-    use HasFactory, HasUlids, SoftDeletes;
+    use HasFactory, HasUuids, SoftDeletes;
 
     public $incrementing = false;
     protected $keyType = 'string';
