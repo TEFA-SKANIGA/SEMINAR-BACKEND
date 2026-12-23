@@ -36,6 +36,7 @@ class LessonHourController extends Controller
      * @bodyParam is_lesson boolean required `true` untuk Jam Pelajaran, `false` untuk Istirahat. Example: true
      *
      * @response 201 {"status":true,"message":"Data jam pelajaran berhasil dibuat","data":{"id":"9d6f4b12-0000-4000-8000-000000000130","day":{"value":"monday","label":"Senin"},"name":"Jam ke - 1","start_time":"07:00","end_time":"07:45","time_range":"07:00 - 07:45","is_lesson":true,"order":1,"type_label":"Jam Pelajaran"},"errors":null}
+     * @response 422 {"status":false,"message":"Waktu jam pelajaran bertabrakan dengan jam pelajaran lainnya di hari yang sama","data":null,"errors":null}
      */
     public function store(StoreLessonHourRequest $request)
     {
@@ -65,6 +66,8 @@ class LessonHourController extends Controller
      * @bodyParam end string required Waktu selesai (`HH:MM`, setelah `start`). Example: 08:00
      *
      * @response 200 {"status":true,"message":"Data jam pelajaran berhasil diperbarui","data":{"id":"9d6f4b12-0000-4000-8000-000000000130","day":{"value":"monday","label":"Senin"},"name":"Jam ke - 1","start_time":"07:15","end_time":"08:00","time_range":"07:15 - 08:00","is_lesson":true,"order":1,"type_label":"Jam Pelajaran"},"errors":null}
+     * @response 404 {"status":false,"message":"Data tidak ditemukan","data":null,"errors":null}
+     * @response 422 {"status":false,"message":"Waktu jam pelajaran bertabrakan dengan jam pelajaran lainnya di hari yang sama","data":null,"errors":null}
      */
     public function update(UpdateLessonHourRequest $request, string $id)
     {
@@ -90,6 +93,8 @@ class LessonHourController extends Controller
      * @urlParam lesson_hour string required UUID jam pelajaran. Example: 9d6f4b12-0000-4000-8000-000000000130
      *
      * @response 200 {"status":true,"message":"Data jam pelajaran berhasil dihapus","data":null,"errors":null}
+     * @response 404 {"status":false,"message":"Data tidak ditemukan","data":null,"errors":null}
+     * @response 422 {"status":false,"message":"Tidak dapat menghapus jam pelajaran karena sedang digunakan dalam jadwal","data":null,"errors":null}
      */
     public function destroy(string $id)
     {

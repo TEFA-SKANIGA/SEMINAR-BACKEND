@@ -35,6 +35,7 @@ class HomeroomTeachersController extends Controller
      * @authenticated
      *
      * @response 200 {"status":true,"message":"Header kelas berhasil diambil","data":{"classroom":{"id":"9d6f4b12-0000-4000-8000-000000000120","name":"X RPL 1"},"tahun_ajaran":"2025/2026","total_students":32},"errors":null}
+     * @response 404 {"status":false,"message":"Anda tidak memiliki kelas sebagai wali kelas","data":null,"errors":null}
      */
     public function getHeaderClass()
     {
@@ -65,6 +66,7 @@ class HomeroomTeachersController extends Controller
      * @queryParam page integer optional Nomor halaman. Example: 1
      *
      * @response 200 {"status":true,"message":"Daftar kehadiran siswa berhasil diambil","data":{"students":[{"student_image":"http://localhost/storage/default_image/student-boy.png","student_name":"Ahmad Fauzi","nisn":"0081234567","status":"hadir","date":"2026-01-15"}],"pagination":{"current_page":1,"per_page":10,"total":32,"last_page":4}},"errors":null}
+     * @response 404 {"status":false,"message":"Anda tidak memiliki kelas sebagai wali kelas","data":null,"errors":null}
      */
     public function getStudentAttendanceList(StudentAttendanceListRequest $request)
     {
@@ -83,14 +85,16 @@ class HomeroomTeachersController extends Controller
     /**
      * Unduh rekap absensi kelas (Excel)
      *
-     * Menghasilkan dan mengunduh file Excel `.xlsx` (`rekap-absensi-{kelas}-{tanggal}.xlsx`) untuk kelas binaan pada tanggal tertentu. Hanya dapat diakses oleh role `homeroom_teacher`.
+     * Menghasilkan dan mengunduh file Excel `.xlsx` (`rekap-absensi-{slug_kelas}-{tanggal}.xlsx`, nama kelas disanitasi dengan `Str::slug`) untuk kelas binaan pada tanggal tertentu. Hanya dapat diakses oleh role `homeroom_teacher`.
      *
      * @authenticated
      *
-     * @queryParam date string optional Tanggal rekap (format `Y-m-d`, default: hari ini). Example: 2026-01-15
+     * @queryParam date string optional Tanggal rekap (format `Y-m-d`, <= hari ini, default: hari ini). Example: 2026-01-15
      * @queryParam status string optional Filter status kehadiran (`hadir`, `terlambat`, `alpha`, `izin`, `sakit`). Example: hadir
      *
      * @response 200 scenario="File Excel (.xlsx)" Binary Excel download (application/vnd.openxmlformats-officedocument.spreadsheetml.sheet)
+     * @response 404 {"status":false,"message":"Anda tidak memiliki kelas sebagai wali kelas","data":null,"errors":null}
+     * @response 422 {"status":false,"message":"Form validation errors","errors":{"date":["Tanggal tidak boleh melebihi hari ini"]}}
      */
     public function generateAttendanceRecap(AttendanceRecapRequest $request)
     {

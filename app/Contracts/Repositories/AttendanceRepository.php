@@ -46,6 +46,11 @@ class AttendanceRepository extends BaseRepository implements AttendanceInterface
         return $this->model->findOrFail($id)->update($data);
     }
 
+    public function updateOrCreate(array $attributes, array $values): Attendance
+    {
+        return $this->model->query()->updateOrCreate($attributes, $values);
+    }
+
     public function updateOrInsert(array $attributes, array $data): mixed
     {
         $query = $this->model->query();

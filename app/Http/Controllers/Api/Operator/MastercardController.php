@@ -12,9 +12,9 @@ use App\Http\Resources\Operator\MastercardResource;
 use App\Services\Operator\MastercardService;
 
 /**
- * @group Publik & Mesin RFID
+ * @group Operator - Aturan Absensi & RFID
  *
- * Pengelolaan mastercard RFID dan validasi kartu mastercard (saat ini terdaftar di grup route tanpa autentikasi).
+ * Pengelolaan mastercard RFID (`school_operator`) serta validasi kartu mastercard (`POST /api/attendance/mastercards-check`, publik).
  */
 class MastercardController extends Controller
 {
@@ -28,9 +28,9 @@ class MastercardController extends Controller
     /**
      * Daftar mastercard
      *
-     * Menampilkan daftar mastercard dengan paginasi dan pencarian nomor RFID.
+     * Menampilkan daftar mastercard dengan paginasi dan pencarian nomor RFID. Hanya dapat diakses oleh role `school_operator`.
      *
-     * @unauthenticated
+     * @authenticated
      *
      * @queryParam search string Filter berdasarkan nomor RFID mastercard. Example: 001234
      * @queryParam page integer Nomor halaman. Example: 1
@@ -55,9 +55,9 @@ class MastercardController extends Controller
     /**
      * Tambah mastercard baru
      *
-     * Mendaftarkan nomor RFID 10 digit sebagai mastercard (divalidasi terhadap API eksternal `ValidRfidNumber`).
+     * Mendaftarkan nomor RFID 10 digit sebagai mastercard (divalidasi terhadap API eksternal `ValidRfidNumber` jika diaktifkan). Hanya dapat diakses oleh role `school_operator`.
      *
-     * @unauthenticated
+     * @authenticated
      *
      * @bodyParam rfid string required Nomor RFID 10 digit angka unik. Example: 0012345678
      *
@@ -81,9 +81,9 @@ class MastercardController extends Controller
     /**
      * Detail mastercard
      *
-     * Menampilkan detail satu mastercard berdasarkan ID.
+     * Menampilkan detail satu mastercard berdasarkan ID. Hanya dapat diakses oleh role `school_operator`.
      *
-     * @unauthenticated
+     * @authenticated
      *
      * @urlParam mastercard string required UUID mastercard. Example: 9d6f4b12-0000-4000-8000-000000000020
      *
@@ -107,15 +107,17 @@ class MastercardController extends Controller
     /**
      * Perbarui mastercard
      *
-     * Memperbarui nomor RFID mastercard (10 digit angka unik).
+     * Memperbarui nomor RFID mastercard (10 digit angka unik). Hanya dapat diakses oleh role `school_operator`.
      *
-     * @unauthenticated
+     * @authenticated
      *
      * @urlParam mastercard string required UUID mastercard. Example: 9d6f4b12-0000-4000-8000-000000000020
      *
      * @bodyParam rfid string required Nomor RFID 10 digit angka unik. Example: 0098765432
      *
-     * @response 200 {"status":true,"message":"Mastercard berhasil diperbarui","data":true,"errors":null}
+     * @response 200 {"status":true,"message":"Mastercard berhasil diperbarui","data":{"id":"9d6f4b12-0000-4000-8000-000000000020","rfid":"0098765432","created_at":"2026-01-15 08:00:00","updated_at":"2026-01-15 08:05:00"},"errors":null}
+     * @response 404 {"status":false,"message":"Data tidak ditemukan","data":null,"errors":null}
+     * @response 422 {"status":false,"message":"Form validation errors","errors":{"rfid":["Nomor RFID sudah terdaftar"]}}
      */
     public function update(UpdateMastercardRequest $request, string $id)
     {
@@ -134,13 +136,14 @@ class MastercardController extends Controller
     /**
      * Hapus mastercard
      *
-     * Melakukan soft-delete data mastercard berdasarkan ID.
+     * Melakukan soft-delete data mastercard berdasarkan ID. Hanya dapat diakses oleh role `school_operator`.
      *
-     * @unauthenticated
+     * @authenticated
      *
      * @urlParam mastercard string required UUID mastercard. Example: 9d6f4b12-0000-4000-8000-000000000020
      *
      * @response 200 {"status":true,"message":"Mastercard berhasil dihapus","data":null,"errors":null}
+     * @response 404 {"status":false,"message":"Data tidak ditemukan","data":null,"errors":null}
      */
     public function destroy(string $id)
     {
@@ -156,7 +159,9 @@ class MastercardController extends Controller
     /**
      * Cek validitas mastercard
      *
-     * Memeriksa apakah nomor RFID terdaftar sebagai mastercard.
+     * Memeriksa apakah nomor RFID terdaftar sebagai mastercard. Dapat diakses tanpa autentikasi.
+     *
+     * @group Publik & Mesin RFID
      *
      * @unauthenticated
      *

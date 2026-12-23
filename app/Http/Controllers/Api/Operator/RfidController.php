@@ -68,6 +68,7 @@ class RfidController extends Controller
      * @bodyParam status string optional Status kartu (`active` atau `inactive`, default `active`). Example: active
      *
      * @response 201 {"status":true,"message":"Data RFID berhasil ditambahkan","data":{"id":"9d6f4b12-0000-4000-8000-000000000040","rfid":"0012345678","status":{"value":"active","label":"Aktif"},"student":{"id":"9d6f4b12-0000-4000-8000-000000000041","name":"Ahmad Fauzi"}},"errors":null}
+     * @response 422 {"status":false,"message":"Siswa sudah memiliki kartu RFID","data":null,"errors":null}
      */
     public function store(StoreRfidRequest $request)
     {
@@ -96,6 +97,7 @@ class RfidController extends Controller
      * @bodyParam student_id string required UUID siswa. Example: 9d6f4b12-0000-4000-8000-000000000041
      *
      * @response 200 {"status":true,"message":"Data Siswa berhasil ditetapkan ke RFID","data":{"id":"9d6f4b12-0000-4000-8000-000000000040","rfid":"0012345678","status":{"value":"active","label":"Aktif"},"student":{"id":"9d6f4b12-0000-4000-8000-000000000041","name":"Ahmad Fauzi"}},"errors":null}
+     * @response 422 {"status":false,"message":"RFID ini sudah memiliki pengguna","data":null,"errors":null}
      */
     public function update(UpdateRfidRequest $request, Rfid $rfid)
     {

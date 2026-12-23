@@ -33,9 +33,9 @@ Berdasarkan middleware `auth:sanctum` dan `role:...` (Spatie Permission) pada `r
 
 | Role (`RoleEnum`) | Label | Prefix / Endpoint yang Dapat Diakses |
 |---|---|---|
-| Publik (Tanpa Auth) | - | `GET /school-logo`, `POST /auth/login`, `GET /attendance/rfids`, `GET /attendance/hours`, `POST /attendance/add`, `/attendance/mastercards*`, `POST /attendance/mastercards-check` |
+| Publik (Tanpa Auth) | - | `GET /school-logo`, `POST /auth/login`, `GET /attendance/rfids`, `GET /attendance/hours`, `POST /attendance/add`, `POST /attendance/mastercards-check` |
 | Semua User Terautentikasi | - | `POST /auth/logout`, `GET /auth/profile`, `POST /auth/change-password`, `POST /auth/change-email`, `POST /auth/change-photo` |
-| `school_operator` | Operator Sekolah | `POST /auth/reset-password`, `/dashboard/*`, `/school-information*`, `/roles`, `/religions`, `/majors`, `/level-classes`, `/subjects*`, `/school-years*`, `/semesters/active`, `/employees*`, `/students*`, `/classrooms*`, `/lesson-hours*`, `/lesson-schedules*`, `/attendance-rules*`, `/rfids*`, `/rfid-tap-history` |
+| `school_operator` | Operator Sekolah | `POST /auth/reset-password`, `/dashboard/*`, `/school-information*`, `/roles`, `/religions`, `/majors`, `/level-classes`, `/subjects*`, `/school-years*`, `/semesters/active`, `/employees*`, `/students*`, `/classrooms*`, `/lesson-hours*`, `/lesson-schedules*`, `/attendance-rules*`, `/rfids*`, `/rfid-tap-history`, `/attendance/mastercards*` |
 | `student` | Siswa | `/student/dashboard/*`, `/student/classroom-info`, `/student/attendance-history`, `/student/lesson-schedule/{day}`, `/student/attendance-permissions*` |
 | `teacher` | Guru Pengajar | `/teacher/dashboard/*`, `/teacher/schedules/*`, `/teacher/attendances/form`, `/teacher/attendances/submit` |
 | `counselor` | Bimbingan Konseling | `/counselor/dashboard/*`, `/counselor/attendance/*`, `/counselor/attendance-permissions*` |
@@ -86,7 +86,7 @@ Berdasarkan middleware `auth:sanctum` dan `role:...` (Spatie Permission) pada `r
     }
   }
   ```
-- **Error Bisnis / Helper (`400`, `401`, `403`, `404`, `409`, `422`, `500` dari `ResponseHelper::error`):**
+- **Error Bisnis / Helper (`400`, `401`, `403`, `404`, `409`, `422`, `429`, `500` dari `ResponseHelper::error` / `ResponseHelper::fromException`):**
   ```json
   {
     "status": false,
@@ -95,6 +95,8 @@ Berdasarkan middleware `auth:sanctum` dan `role:...` (Spatie Permission) pada `r
     "errors": null
   }
   ```
+  - `ResponseHelper::fromException` memetakan `ValidationException` menjadi HTTP `422` (dengan field `errors`), `ModelNotFoundException` menjadi HTTP `404`, dan `HttpExceptionInterface` menjadi status HTTP aslinya (termasuk `429`).
+  - Saat `APP_DEBUG=false`, kode `500`, SQLSTATE, atau kode exception non-HTTP disamarkan menjadi HTTP `500` dengan pesan `"Terjadi kesalahan pada server."` dan dicatat ke log.
 - **Belum Terautentikasi (`401` default Laravel Sanctum):**
   ```json
   {
@@ -211,7 +213,7 @@ curl -X GET "{{BASE_URL}}/api/auth/profile" -H "Authorization: Bearer <token>" -
 {"current_password":"oldpassword123","new_password":"newpassword123","new_password_confirmation":"newpassword123"}
 ```
 - **Response `200`:** `{"status":true,"message":"Password berhasil diubah","data":null,"errors":null}`
-- **Error:** `400` password lama tidak cocok, `422` validasi, `401` Unauthenticated.
+- **Error:** `422` validasi atau password lama tidak sesuai, `401` Unauthenticated.
 
 #### 5. `POST /api/auth/change-email` — Ubah email user login
 - **Auth/Role:** `auth:sanctum` (semua role).
@@ -311,7 +313,7 @@ curl -X POST "{{BASE_URL}}/api/auth/change-photo" -H "Authorization: Bearer <tok
 - **Error:** `422` validasi, `500` kegagalan proses.
 
 #### 12. `GET /api/attendance/mastercards` — Daftar mastercard
-- **Auth/Role:** Publik (tanpa `auth:sanctum` di `routes/api.php`).
+- **Auth/Role:** `auth:sanctum` + `role:school_operator`.
 - **Query Parameter:**
 
 | Nama | Tipe | Wajib | Aturan Validasi |
@@ -319,15 +321,15 @@ curl -X POST "{{BASE_URL}}/api/auth/change-photo" -H "Authorization: Bearer <tok
 | `search` | string | Opsional | Filter substring kolom `rfid` |
 | `page` | integer | Opsional | Halaman pagination (10 item/halaman) |
 
-- **Contoh Request:** `curl -X GET "{{BASE_URL}}/api/attendance/mastercards?search=0012" -H "Accept: application/json"`
+- **Contoh Request:** `curl -X GET "{{BASE_URL}}/api/attendance/mastercards?search=0012" -H "Authorization: Bearer <token>" -H "Accept: application/json"`
 - **Response `200`:**
 ```json
 {"status":true,"message":"List mastercard berhasil diambil","data":[{"id":"9d6f4b12-0000-4000-8000-000000000020","rfid":"0012345678","created_at":"2026-01-15 08:00:00","updated_at":"2026-01-15 08:00:00"}],"errors":null,"meta":{"current_page":1,"per_page":10,"total":1,"last_page":1}}
 ```
-- **Error:** `404` jika gagal.
+- **Error:** `401`, `403`, `404` jika gagal.
 
 #### 13. `POST /api/attendance/mastercards` — Tambah mastercard
-- **Auth/Role:** Publik.
+- **Auth/Role:** `auth:sanctum` + `role:school_operator`.
 - **Body Parameter:**
 
 | Nama | Tipe | Wajib | Aturan Validasi |
@@ -336,29 +338,29 @@ curl -X POST "{{BASE_URL}}/api/auth/change-photo" -H "Authorization: Bearer <tok
 
 - **Contoh Request:** `{"rfid":"0012345678"}`
 - **Response `201`:** `{"status":true,"message":"Mastercard berhasil ditambahkan","data":{"id":"...","rfid":"0012345678","created_at":"2026-01-15 08:00:00","updated_at":"2026-01-15 08:00:00"},"errors":null}`
-- **Error:** `422` validasi / RFID tidak valid di API eksternal, `400` error lain.
+- **Error:** `401`, `403`, `422` validasi / RFID tidak valid di API eksternal, `400` error lain.
 
 #### 14. `GET /api/attendance/mastercards/{mastercard}` — Detail mastercard
-- **Auth/Role:** Publik.
+- **Auth/Role:** `auth:sanctum` + `role:school_operator`.
 - **Path Parameter:** `mastercard` (string/UUID, wajib).
-- **Contoh Request:** `curl -X GET "{{BASE_URL}}/api/attendance/mastercards/{id}" -H "Accept: application/json"`
+- **Contoh Request:** `curl -X GET "{{BASE_URL}}/api/attendance/mastercards/{id}" -H "Authorization: Bearer <token>" -H "Accept: application/json"`
 - **Response `200`:** `{"status":true,"message":"Detail mastercard berhasil diambil","data":{"id":"...","rfid":"0012345678","created_at":"...","updated_at":"..."},"errors":null}`
-- **Error:** `404` Mastercard tidak ditemukan.
+- **Error:** `401`, `403`, `404` Mastercard tidak ditemukan.
 
 #### 15. `PUT|PATCH /api/attendance/mastercards/{mastercard}` — Update mastercard
-- **Auth/Role:** Publik.
+- **Auth/Role:** `auth:sanctum` + `role:school_operator`.
 - **Path Parameter:** `mastercard` (string/UUID, wajib).
 - **Body Parameter:** `rfid` (string, wajib, `required|digits:10|unique:mastercards,rfid (ignore mastercard)|ValidRfidNumber`).
 - **Contoh Request:** `{"rfid":"0098765432"}`
-- **Response `200`:** `{"status":true,"message":"Mastercard berhasil diperbarui","data":true,"errors":null}`
-- **Error:** `422` validasi, `400` error update.
+- **Response `200`:** `{"status":true,"message":"Mastercard berhasil diperbarui","data":{"id":"9d6f4b12-0000-4000-8000-000000000020","rfid":"0098765432","created_at":"2026-01-15 08:00:00","updated_at":"2026-01-15 08:05:00"},"errors":null}`
+- **Error:** `401`, `403`, `404` jika mastercard tidak ditemukan, `422` validasi, `400` error update.
 
 #### 16. `DELETE /api/attendance/mastercards/{mastercard}` — Hapus mastercard
-- **Auth/Role:** Publik.
+- **Auth/Role:** `auth:sanctum` + `role:school_operator`.
 - **Path Parameter:** `mastercard` (string/UUID, wajib).
-- **Contoh Request:** `curl -X DELETE "{{BASE_URL}}/api/attendance/mastercards/{id}" -H "Accept: application/json"`
+- **Contoh Request:** `curl -X DELETE "{{BASE_URL}}/api/attendance/mastercards/{id}" -H "Authorization: Bearer <token>" -H "Accept: application/json"`
 - **Response `200`:** `{"status":true,"message":"Mastercard berhasil dihapus","data":null,"errors":null}`
-- **Error:** `400` jika gagal/tidak ditemukan.
+- **Error:** `401`, `403`, `404` jika mastercard tidak ditemukan, `400` jika gagal menghapus.
 
 #### 17. `POST /api/attendance/mastercards-check` — Cek validitas mastercard
 - **Auth/Role:** Publik.
@@ -457,11 +459,11 @@ Semua endpoint pada grup ini memerlukan `auth:sanctum` dan `role:school_operator
 - **Error:** `401`, `403`, `404`.
 
 #### 28. `GET /api/subjects` — Daftar mata pelajaran
-- **Query Parameter:** `search` (string, opsional), `page` (integer, opsional; 10 item/halaman).
+- **Query Parameter:** `search` (string, opsional), `page` (integer, opsional; default **12** item/halaman).
 - **Contoh Request:** `curl -X GET "{{BASE_URL}}/api/subjects?search=Matematika" -H "Authorization: Bearer <token>"`
 - **Response `200`:**
 ```json
-{"status":true,"message":"List data mata pelajaran berhasil diambil","data":[{"id":"9d6f4b12-0000-4000-8000-000000000090","name":"Matematika"}],"errors":null,"meta":{"current_page":1,"per_page":10,"total":1,"last_page":1}}
+{"status":true,"message":"List data mata pelajaran berhasil diambil","data":[{"id":"9d6f4b12-0000-4000-8000-000000000090","name":"Matematika"}],"errors":null,"meta":{"current_page":1,"per_page":12,"total":1,"last_page":1}}
 ```
 - **Error:** `401`, `403`, `404`.
 
@@ -469,7 +471,7 @@ Semua endpoint pada grup ini memerlukan `auth:sanctum` dan `role:school_operator
 - **Body Parameter:** `name` (string, wajib, `required|string|max:20|unique:subjects,name (whereNull deleted_at)`).
 - **Contoh Request:** `{"name":"Pemrograman Web"}`
 - **Response `201`:** `{"status":true,"message":"Data Mata pelajaran berhasil ditambahkan","data":{"id":"...","name":"Pemrograman Web"},"errors":null}`
-- **Error:** `422`, `401`, `403`. *(Catatan kode: blok `catch` di `SubjectController` memanggil `ResponseHelper::error(500, $th->getMessage())` dengan urutan argumen terbalik).*
+- **Error:** `401`, `403`, `422`, `500`.
 
 #### 30. `GET /api/subjects/{subject}` — Detail mata pelajaran
 - **Path Parameter:** `subject` (string/UUID, wajib).
@@ -479,16 +481,16 @@ Semua endpoint pada grup ini memerlukan `auth:sanctum` dan `role:school_operator
 
 #### 31. `PUT|PATCH /api/subjects/{subject}` — Perbarui mata pelajaran
 - **Path Parameter:** `subject` (string/UUID, wajib).
-- **Body Parameter:** `name` (string, wajib, `required|string|max:20|unique:subjects,name`). *(Catatan kode: `UpdateSubjectRequest` memanggil `$this->route('id')`, sedangkan parameter route bernama `{subject}`).*
+- **Body Parameter:** `name` (string, wajib, `required|string|max:20|unique:subjects,name` dengan ignore route param `{subject}` dan `whereNull('deleted_at')`).
 - **Contoh Request:** `{"name":"Basis Data"}`
 - **Response `200`:** `{"status":true,"message":"Data mata pelajaran berhasil diperbarui","data":{"id":"...","name":"Basis Data"},"errors":null}`
-- **Error:** `401`, `403`, `422`.
+- **Error:** `401`, `403`, `404`, `422`, `500`.
 
 #### 32. `DELETE /api/subjects/{subject}` — Hapus mata pelajaran
 - **Path Parameter:** `subject` (string/UUID, wajib).
 - **Contoh Request:** `curl -X DELETE "{{BASE_URL}}/api/subjects/{id}" -H "Authorization: Bearer <token>"`
 - **Response `200`:** `{"status":true,"message":"Data mata pelajaran berhasil dihapus","data":null,"errors":null}`
-- **Error:** `401`, `403`, `404`.
+- **Error:** `401`, `403`, `404`, `500`.
 
 ---
 
@@ -739,9 +741,9 @@ Semua endpoint pada grup ini memerlukan `auth:sanctum` dan `role:school_operator
 - **Contoh Request:** `{"homeroom_teacher_id":"9d6f4b12-0000-4000-8000-000000000110"}`
 - **Response `200`:**
 ```json
-{"status":true,"message":"Berhasil menaikkan 32 siswa dari X ke XI.","data":{"promotion":{"from_level":"X","to_level":"XI","from_school_year":"2025/2026","to_school_year":"2026/2027","students_promoted":32},"source_classroom":{"id":"...","name":"X RPL 1","level":"X"},"destination_classroom":{"id":"...","name":"XI RPL 1","level":"XI"}},"errors":null}
+{"status":true,"message":"Berhasil menaikkan 32 siswa dari X ke XI.","data":{"promotion":{"from_level":"X","to_level":"XI","from_school_year":"2025/2026","to_school_year":"2026/2027","students_promoted":32},"source_classroom":{"id":"...","name":"X RPL 1","level":"X","major":"Rekayasa Perangkat Lunak","school_year":"2025/2026","homeroom_teacher":"Budi Santoso"},"destination_classroom":{"id":"...","name":"XI RPL 1","level":"XI","major":"Rekayasa Perangkat Lunak","school_year":"2026/2027","homeroom_teacher":"Budi Santoso"}},"errors":null}
 ```
-- **Error:** `401`, `403`, `409` sudah pernah dinaikkan di tahun ajaran target, `422` tidak ada tahun ajaran/tingkat berikutnya atau kelas kosong.
+- **Error:** `401`, `403`, `409` sudah pernah dinaikkan di tahun ajaran target, `422` tidak ada tahun ajaran/tingkat berikutnya, kelas kosong, atau wali kelas bentrok di tahun ajaran tujuan, `500`.
 
 ---
 
@@ -759,7 +761,7 @@ Semua endpoint pada grup ini memerlukan `auth:sanctum` dan `role:school_operator
 
 - **Contoh Request:** `{"day":"monday","start":"07:00","end":"07:45","is_lesson":true}`
 - **Response `201`:** `{"status":true,"message":"Data jam pelajaran berhasil dibuat","data":{"id":"...","day":{"value":"monday","label":"Senin"},"name":"Jam ke - 1","start_time":"07:00","end_time":"07:45","time_range":"07:00 - 07:45","is_lesson":true,"order":1,"type_label":"Jam Pelajaran"},"errors":null}`
-- **Error:** `401`, `403`, `422`, `400`.
+- **Error:** `401`, `403`, `422` validasi / waktu bentrok dengan jam pelajaran lain di hari yang sama, `400`.
 
 #### 60. `GET /api/lesson-hours/{day}` — Daftar jam pelajaran per hari
 - **Path Parameter:** `day` (`monday`..`sunday`).
@@ -772,13 +774,13 @@ Semua endpoint pada grup ini memerlukan `auth:sanctum` dan `role:school_operator
 - **Body Parameter:** `start` (`required|date_format:H:i`), `end` (`required|date_format:H:i|after:start`).
 - **Contoh Request:** `{"start":"07:15","end":"08:00"}`
 - **Response `200`:** `{"status":true,"message":"Data jam pelajaran berhasil diperbarui","data":{"id":"...","start_time":"07:15","end_time":"08:00"},"errors":null}`
-- **Error:** `401`, `403`, `422`, `400`.
+- **Error:** `401`, `403`, `404`, `422` validasi / waktu bentrok dengan jam pelajaran lain di hari yang sama, `400`.
 
 #### 62. `DELETE /api/lesson-hours/{lesson_hour}` — Hapus jam pelajaran
 - **Path Parameter:** `lesson_hour` (string/UUID, wajib).
 - **Contoh Request:** `curl -X DELETE "{{BASE_URL}}/api/lesson-hours/{id}" -H "Authorization: Bearer <token>"`
 - **Response `200`:** `{"status":true,"message":"Data jam pelajaran berhasil dihapus","data":null,"errors":null}`
-- **Error:** `401`, `403`, `400` jika jam pelajaran sedang dipakai di `lesson_schedules`.
+- **Error:** `401`, `403`, `404`, `422` jika jam pelajaran sedang dipakai di `lesson_schedules`, `400`.
 
 #### 63. `POST /api/lesson-schedules` — Buat jadwal pelajaran
 - **Body Parameter:**
@@ -793,26 +795,26 @@ Semua endpoint pada grup ini memerlukan `auth:sanctum` dan `role:school_operator
 
 - **Contoh Request:** `{"classroom_id":"...","day":"monday","subject_id":"...","teacher_id":"...","lesson_hour_id":"..."}`
 - **Response `201`:** `{"status":true,"message":"Data Jadwal pelajaran berhasil disimpan","data":{"id":"...","day":{"value":"monday","label":"Senin"},"classroom":{"id":"...","name":"X RPL 1"},"lesson_hour":{"id":"...","name":"Jam ke - 1","time":"07:00 - 07:45"},"subject":{"id":"...","name":"Matematika"},"teacher":{"id":"...","name":"Budi Santoso"}},"errors":null}`
-- **Error:** `401`, `403`, `422`, `400` bentrok kelas/guru.
+- **Error:** `401`, `403`, `422` validasi / bentrok kelas atau guru di hari dan jam yang sama, `400`.
 
 #### 64. `GET /api/lesson-schedules/{classroomId}/schedules/{day}` — Jadwal kelas per hari
 - **Path Parameter:** `classroomId` (UUID), `day` (`monday`..`sunday`).
 - **Contoh Request:** `curl -X GET "{{BASE_URL}}/api/lesson-schedules/{classroomId}/schedules/monday" -H "Authorization: Bearer <token>"`
 - **Response `200`:** `{"status":true,"message":"Data jadwal pelajaran kelas per hari berhasil diambil","data":{"classroom":{"id":"...","name":"X RPL 1"},"day":{"value":"monday","label":"Senin"},"schedules":[{"id":"...","lesson_hour":{"id":"...","name":"Jam ke - 1","time":"07:00 - 07:45"},"subject":{"id":"...","name":"Matematika"},"teacher":{"id":"...","name":"Budi Santoso"}}]},"errors":null}`
-- **Error:** `401`, `403`, `400`.
+- **Error:** `401`, `403`, `404`, `400`.
 
 #### 65. `PUT|PATCH /api/lesson-schedules/{lesson_schedule}` — Perbarui jadwal pelajaran
 - **Path Parameter:** `lesson_schedule` (string/UUID, wajib).
 - **Body Parameter:** Sama seperti `POST /api/lesson-schedules` dengan rule `sometimes|required|...`.
 - **Contoh Request:** `{"day":"tuesday"}`
 - **Response `200`:** `{"status":true,"message":"Data Jadwal pelajaran berhasil diperbarui","data":{"id":"...","day":{"value":"tuesday","label":"Selasa"}},"errors":null}`
-- **Error:** `401`, `403`, `422`, `400`.
+- **Error:** `401`, `403`, `404`, `422` validasi / bentrok kelas atau guru, `400`.
 
 #### 66. `DELETE /api/lesson-schedules/{lesson_schedule}` — Hapus jadwal pelajaran
 - **Path Parameter:** `lesson_schedule` (string/UUID, wajib).
 - **Contoh Request:** `curl -X DELETE "{{BASE_URL}}/api/lesson-schedules/{id}" -H "Authorization: Bearer <token>"`
 - **Response `200`:** `{"status":true,"message":"Data Jadwal pelajaran berhasil dihapus","data":null,"errors":null}`
-- **Error:** `401`, `403`, `400`.
+- **Error:** `401`, `403`, `404`, `400`.
 
 ---
 
@@ -832,7 +834,7 @@ Semua endpoint pada grup ini memerlukan `auth:sanctum` dan `role:school_operator
 
 - **Contoh Request:** `{"day":"monday","is_holiday":false,"checkin_start":"06:00","checkin_end":"07:15","checkout_start":"15:00","checkout_end":"17:00"}`
 - **Response `201`:** `{"status":true,"message":"Data aturan kehadiran berhasil disimpan","data":{"id":"...","day":{"value":"monday","label":"Senin"},"checkin_start":"06:00:00","checkin_end":"07:15:00","checkout_start":"15:00:00","checkout_end":"17:00:00","is_holiday":false},"errors":null}`
-- **Error:** `401`, `403`, `422`, `400`.
+- **Error:** `401`, `403`, `409` aturan kehadiran untuk hari tersebut sudah ada, `422` validasi / rentang waktu tidak valid, `400`.
 
 #### 68. `GET /api/attendance-rules/{day}` — Detail aturan absensi per hari
 - **Path Parameter:** `day` (`monday`..`sunday`).
@@ -845,7 +847,7 @@ Semua endpoint pada grup ini memerlukan `auth:sanctum` dan `role:school_operator
 - **Body Parameter:** Sama seperti `POST /api/attendance-rules` tanpa `day`.
 - **Contoh Request:** `{"is_holiday":false,"checkin_start":"06:15","checkin_end":"07:30","checkout_start":"15:00","checkout_end":"17:00"}`
 - **Response `200`:** `{"status":true,"message":"Data aturan kehadiran berhasil diperbarui","data":{"id":"...","day":{"value":"monday","label":"Senin"},"checkin_start":"06:15:00","checkin_end":"07:30:00"},"errors":null}`
-- **Error:** `401`, `403`, `422`, `400`.
+- **Error:** `401`, `403`, `404` aturan kehadiran untuk hari tersebut tidak ditemukan, `422` validasi / field waktu wajib diisi atau rentang waktu tidak valid, `400`.
 
 #### 70. `GET /api/rfid-tap-history` — Riwayat tap RFID
 - **Query Parameter:** `per_page` (default `10`), `search` (nama siswa/kelas), `status` (`hadir`, `terlambat`, `alpha`, `izin`, `sakit`), `page`.
@@ -863,7 +865,7 @@ Semua endpoint pada grup ini memerlukan `auth:sanctum` dan `role:school_operator
 - **Body Parameter:** `rfid` (`required|min:7|max:15|unique:rfids,rfid|ValidRfidNumber`), `student_id` (`required|exists:students,id`), `status` (`sometimes|in:active,inactive`).
 - **Contoh Request:** `{"rfid":"0012345678","student_id":"9d6f4b12-0000-4000-8000-000000000041","status":"active"}`
 - **Response `201`:** `{"status":true,"message":"Data RFID berhasil ditambahkan","data":{"id":"...","rfid":"0012345678","status":{"value":"active","label":"Aktif"},"student":{"id":"...","name":"Ahmad Fauzi"}},"errors":null}`
-- **Error:** `401`, `403`, `422`, `400`.
+- **Error:** `401`, `403`, `422` validasi / nomor RFID sudah terdaftar / siswa sudah memiliki kartu RFID, `400`.
 
 #### 73. `GET /api/rfids/students-available` — Siswa tanpa kartu RFID
 - **Query Parameter:** `search` (nama siswa), `limit` (default `10`).
@@ -877,7 +879,7 @@ Semua endpoint pada grup ini memerlukan `auth:sanctum` dan `role:school_operator
 - **Body Parameter:** `student_id` (`required|exists:students,id`).
 - **Contoh Request:** `{"student_id":"9d6f4b12-0000-4000-8000-000000000041"}`
 - **Response `200`:** `{"status":true,"message":"Data Siswa berhasil ditetapkan ke RFID","data":{"id":"...","rfid":"0012345678","status":{"value":"active","label":"Aktif"},"student":{"id":"...","name":"Ahmad Fauzi"}},"errors":null}`
-- **Error:** `401`, `403`, `422`, `400`.
+- **Error:** `401`, `403`, `404`, `422` validasi / RFID sudah memiliki pengguna / siswa sudah memiliki kartu RFID, `400`.
 
 #### 75. `DELETE /api/rfids/{rfid}` — Lepas siswa dari kartu RFID
 - **Path Parameter:** `rfid` (string/UUID, wajib).
@@ -910,9 +912,7 @@ Semua endpoint pada grup ini memerlukan `auth:sanctum` dan `role:student`.
 ```json
 {"status":true,"message":"Informasi kelas berhasil diambil","data":{"classroom":{"id":"...","name":"X RPL 1","school_year":"2025/2026","homeroom_teacher":{"id":"...","name":"Budi Santoso","image":"..."},"total_students":32},"classmates":{"Students":[{"id":"...","name":"Siti Aminah","image":"..."}],"pagination":{"current_page":1,"per_page":12,"total":31,"last_page":3,"from":1,"to":12}}},"errors":null}
 ```
-- **Error:** `401`, `403`, `400`.
-
-#### 79. `GET /api/student/attendance-history` — Riwayat absensi RFID siswa
+- **Error:** `401`, `403`, `404` siswa tidak memiliki kelas aktif, `400`.
 - **Query Parameter:** `page` (integer, opsional; 10 item/halaman).
 - **Contoh Request:** `curl -X GET "{{BASE_URL}}/api/student/attendance-history?page=1" -H "Authorization: Bearer <token>"`
 - **Response `200`:** `{"status":true,"message":"Riwayat absensi berhasil diambil","data":[{"day":{"value":"monday","label":"Senin"},"date":"2026-01-15","status":{"value":"hadir","label":"Hadir"},"check_in":"06:55","check_out":"15:10"}],"errors":null,"meta":{"current_page":1,"per_page":10,"total":1,"last_page":1}}`
@@ -925,10 +925,11 @@ Semua endpoint pada grup ini memerlukan `auth:sanctum` dan `role:student`.
 - **Error:** `401`, `403`, `400`.
 
 #### 81. `GET /api/student/attendance-permissions` — Daftar izin siswa
-- **Query Parameter:** `status` (`pending`, `approved`, `rejected`), `start_date` (`YYYY-MM-DD`), `end_date` (`YYYY-MM-DD`), `page`.
+- **Query Parameter:** `status` (`pending`, `approved`, `rejected`; nilai tidak valid diabaikan), `start_date` (`YYYY-MM-DD`), `end_date` (`YYYY-MM-DD`), `page`.
+- **Pagination Kondisional:** Default **15** item/halaman tanpa filter `status` (termasuk jika `status` tidak valid), **3** item/halaman saat `status=pending`, dan **5** item/halaman saat `status=approved` atau `status=rejected`.
 - **Contoh Request:** `curl -X GET "{{BASE_URL}}/api/student/attendance-permissions?status=approved" -H "Authorization: Bearer <token>"`
-- **Response `200`:** `{"status":true,"message":"Data izin berhasil diambil","data":[{"id":"...","student":{"id":"...","name":"Ahmad Fauzi","image":"..."},"classroom":{"id":"...","name":"X RPL 1"},"type":{"value":"sick","label":"Sakit"},"date":{"start":"15-Jan-2026","end":"16-Jan-2026"},"counselor":{"id":"...","name":"Guru BK","verified_at":"15-Jan-2026"},"status":{"value":"approved","label":"Disetujui"},"reason":"Demam tinggi."}],"errors":null,"meta":{"current_page":1,"per_page":10,"total":1,"last_page":1}}`
-- **Error:** `401`, `403`, `500`.
+- **Response `200`:** `{"status":true,"message":"Data izin berhasil diambil","data":[{"id":"...","student":{"id":"...","name":"Ahmad Fauzi","image":"..."},"classroom":{"id":"...","name":"X RPL 1"},"type":{"value":"sick","label":"Sakit"},"date":{"start":"15-Jan-2026","end":"16-Jan-2026"},"counselor":{"id":"...","name":"Guru BK","verified_at":"15-Jan-2026"},"status":{"value":"approved","label":"Disetujui"},"reason":"Demam tinggi."}],"errors":null,"meta":{"current_page":1,"per_page":5,"total":1,"last_page":1}}`
+- **Error:** `401`, `403`, `422`, `500`.
 
 #### 82. `POST /api/student/attendance-permissions` — Ajukan izin siswa (`multipart/form-data`)
 - **Body Parameter:**
@@ -942,7 +943,7 @@ Semua endpoint pada grup ini memerlukan `auth:sanctum` dan `role:student`.
 | `proof` | file | Opsional | `nullable\|file\|mimes:jpg,jpeg,png,pdf\|max:2048` |
 
 - **Contoh Request:** `curl -X POST "{{BASE_URL}}/api/student/attendance-permissions" -H "Authorization: Bearer <token>" -F "type=sick" -F "start_date=2026-12-15" -F "end_date=2026-12-16" -F "reason=Sakit demam dan butuh istirahat."`
-- **Response `201`:** `{"status":true,"message":"Izin berhasil diajukan","data":{"id":"...","proof":null,"type":{"value":"sick","label":"Sakit"},"status":{"value":"pending","label":"Menunggu"},"reason":"Sakit demam dan butuh istirahat."},"errors":null}`
+- **Response `201`:** `{"status":true,"message":"Izin berhasil diajukan","data":{"id":"...","proof":null,"student":{"id":"...","name":"Ahmad Fauzi","image":"..."},"classroom":{"id":"...","name":"X RPL 1"},"type":{"value":"sick","label":"Sakit"},"date":{"start":"15-Dec-2026","end":"16-Dec-2026"},"counselor":{"message":"Menunggu verifikasi oleh konselor","status":"pending"},"status":{"value":"pending","label":"Menunggu"},"reason":"Sakit demam dan butuh istirahat."},"errors":null}`
 - **Error:** `401`, `403`, `422`, `400`.
 
 #### 83. `GET /api/student/attendance-permissions/pending` — Daftar izin pending siswa
@@ -954,14 +955,14 @@ Semua endpoint pada grup ini memerlukan `auth:sanctum` dan `role:student`.
 #### 84. `GET /api/student/attendance-permissions/{attendance_permission}` — Detail izin siswa
 - **Path Parameter:** `attendance_permission` (string/UUID, wajib).
 - **Contoh Request:** `curl -X GET "{{BASE_URL}}/api/student/attendance-permissions/{id}" -H "Authorization: Bearer <token>"`
-- **Response `200`:** `{"status":true,"message":"Detail izin berhasil diambil","data":{"id":"...","proof":"http://localhost/storage/proof/surat.jpg","type":{"value":"sick","label":"Sakit"},"status":{"value":"pending","label":"Menunggu"}},"errors":null}`
-- **Error:** `401`, `403`, `404`.
+- **Response `200`:** `{"status":true,"message":"Detail izin berhasil diambil","data":{"id":"...","proof":"http://localhost/storage/proof/surat.jpg","student":{"id":"...","name":"Ahmad Fauzi","image":"..."},"classroom":{"id":"...","name":"X RPL 1"},"type":{"value":"sick","label":"Sakit"},"date":{"start":"15-Dec-2026","end":"16-Dec-2026"},"counselor":{"message":"Menunggu verifikasi oleh konselor","status":"pending"},"status":{"value":"pending","label":"Menunggu"},"reason":"Sakit demam dan butuh istirahat."},"errors":null}`
+- **Error:** `401`, `403`, `404` tidak ditemukan atau milik siswa lain.
 
 #### 85. `DELETE /api/student/attendance-permissions/{attendance_permission}` — Hapus izin pending siswa
 - **Path Parameter:** `attendance_permission` (string/UUID, wajib).
 - **Contoh Request:** `curl -X DELETE "{{BASE_URL}}/api/student/attendance-permissions/{id}" -H "Authorization: Bearer <token>"`
 - **Response `200`:** `{"status":true,"message":"Izin berhasil dihapus","data":null,"errors":null}`
-- **Error:** `401`, `403`, `400` jika izin bukan berstatus `pending`.
+- **Error:** `401`, `403`, `404` tidak ditemukan atau milik siswa lain, `422` jika izin bukan berstatus `pending` (`ValidationException`), `400`.
 
 ---
 
@@ -972,26 +973,26 @@ Semua endpoint pada grup ini memerlukan `auth:sanctum` dan `role:teacher`.
 #### 86. `GET /api/teacher/dashboard/schedule-today` — Jadwal mengajar hari ini
 - **Parameter:** Tidak ada.
 - **Contoh Request:** `curl -X GET "{{BASE_URL}}/api/teacher/dashboard/schedule-today" -H "Authorization: Bearer <token>"`
-- **Response `200`:** `{"status":true,"message":"Jadwal mengajar hari ini berhasil diambil","data":[{"id":"...","day":{"value":"monday","label":"Senin"},"lesson_order":1,"time":"07:00 - 07:45","classroom":{"id":"...","name":"X RPL 1"},"subject":{"id":"...","name":"Matematika"},"has_cross_checked":false,"can_cross_check":true}],"errors":null}`
+- **Response `200`:** `{"status":true,"message":"Jadwal mengajar hari ini berhasil diambil","data":[{"id":"...","day":{"value":"monday","label":"Senin"},"lesson_order":1,"time":"07:00 - 07:45","lesson_hour":{"id":"...","name":"Jam ke - 1","is_lesson":true},"classroom":{"id":"...","name":"X RPL 1"},"subject":{"id":"...","name":"Matematika"},"has_cross_checked":false,"can_cross_check":true}],"errors":null}`
 - **Error:** `401`, `403`, `500`.
 
 #### 87. `GET /api/teacher/dashboard/classrooms-today` — Kelas mengajar hari ini
 - **Parameter:** Tidak ada.
 - **Contoh Request:** `curl -X GET "{{BASE_URL}}/api/teacher/dashboard/classrooms-today" -H "Authorization: Bearer <token>"`
-- **Response `200`:** `{"status":true,"message":"Daftar kelas mengajar hari ini berhasil diambil","data":[{"id":"...","name":"X RPL 1","school_year":"2025/2026","day":{"value":"monday","label":"Senin"},"lesson":{"order":2,"order_display":"1 - 2","date":"2026-01-15"},"has_cross_checked":false,"students":{"total":32}}],"errors":null}`
+- **Response `200`:** `{"status":true,"message":"Daftar kelas mengajar hari ini berhasil diambil","data":[{"id":"...","name":"X RPL 1","school_year":"2025/2026","day":{"value":"monday","label":"Senin"},"homeroom_teacher":{"id":"...","name":"Budi Santoso"},"lesson":{"order":2,"order_display":"1 - 2","date":"2026-01-15"},"has_cross_checked":false,"students":{"total":32}}],"errors":null}`
 - **Error:** `401`, `403`, `500`.
 
 #### 88. `GET /api/teacher/schedules/{day}` — Jadwal mengajar per hari
 - **Path Parameter:** `day` (`monday`, `tuesday`, `wednesday`, `thursday`, `friday`).
 - **Contoh Request:** `curl -X GET "{{BASE_URL}}/api/teacher/schedules/monday" -H "Authorization: Bearer <token>"`
-- **Response `200`:** `{"status":true,"message":"Jadwal mengajar berhasil diambil","data":[{"id":"...","day":{"value":"monday","label":"Senin"},"lesson_order":1,"time":"07:00 - 07:45","classroom":{"id":"...","name":"X RPL 1"},"subject":{"id":"...","name":"Matematika"},"has_cross_checked":false,"can_cross_check":true}],"errors":null}`
-- **Error:** `401`, `403`, `400` / `500` jika hari tidak valid.
+- **Response `200`:** `{"status":true,"message":"Jadwal mengajar berhasil diambil","data":[{"id":"...","day":{"value":"monday","label":"Senin"},"lesson_order":1,"time":"07:00 - 07:45","lesson_hour":{"id":"...","name":"Jam ke - 1","is_lesson":true},"classroom":{"id":"...","name":"X RPL 1"},"subject":{"id":"...","name":"Matematika"},"has_cross_checked":false,"can_cross_check":true}],"errors":null}`
+- **Error:** `401`, `403`, `400` jika hari tidak valid, `500`.
 
 #### 89. `GET /api/teacher/schedules/classrooms/{day}` — Kelas mengajar per hari
 - **Path Parameter:** `day` (`monday`, `tuesday`, `wednesday`, `thursday`, `friday`).
 - **Contoh Request:** `curl -X GET "{{BASE_URL}}/api/teacher/schedules/classrooms/monday" -H "Authorization: Bearer <token>"`
-- **Response `200`:** `{"status":true,"message":"Daftar kelas mengajar berhasil diambil","data":[{"id":"...","name":"X RPL 1","school_year":"2025/2026","day":{"value":"monday","label":"Senin"},"lesson":{"order":2,"order_display":"1 - 2","date":"2026-01-15"},"has_cross_checked":false,"students":{"total":32}}],"errors":null}`
-- **Error:** `401`, `403`, `400` / `500`.
+- **Response `200`:** `{"status":true,"message":"Daftar kelas mengajar berhasil diambil","data":[{"id":"...","name":"X RPL 1","school_year":"2025/2026","day":{"value":"monday","label":"Senin"},"homeroom_teacher":{"id":"...","name":"Budi Santoso"},"lesson":{"order":2,"order_display":"1 - 2","date":"2026-01-15"},"has_cross_checked":false,"students":{"total":32}}],"errors":null}`
+- **Error:** `401`, `403`, `400` jika hari tidak valid, `500`.
 
 #### 90. `GET /api/teacher/attendances/form` — Form cross-check absensi kelas
 - **Query Parameter:**
@@ -1007,7 +1008,7 @@ Semua endpoint pada grup ini memerlukan `auth:sanctum` dan `role:teacher`.
 - **Contoh Request:** `curl -X GET "{{BASE_URL}}/api/teacher/attendances/form?classroom_id={id}&date=2026-01-15&lesson_order=1" -H "Authorization: Bearer <token>"`
 - **Response `200`:**
 ```json
-{"status":true,"message":"Data absensi kelas berhasil diambil","data":{"date":"2026-01-15","lesson_order":1,"classroom":{"id":"...","name":"X RPL 1"},"lesson_schedule":{"id":"...","day":"monday"},"submission_status":{"has_submitted":false,"submitted_at":null,"can_resubmit":true},"students":[{"id":"...","name":"Ahmad Fauzi","nisn":"0081234567","is_locked":false,"attendance_status":{"code":null,"label":"Belum Absen","is_final":false,"proof":null},"arrival_info":{"status":"hadir","checkin_time":"06:55:00","checkout_time":null}}],"pagination":{"current_page":1,"last_page":1,"per_page":20,"total":1}},"errors":null}
+{"status":true,"message":"Data absensi kelas berhasil diambil","data":{"date":"2026-01-15","lesson_order":1,"classroom":{"id":"...","name":"X RPL 1","level":"X","major":"RPL","school_year":"2025/2026","homeroom_teacher":{"id":"...","name":"Budi Santoso"}},"lesson_schedule":{"id":"...","day":"monday","day_label":"Senin","subject":{"id":"...","name":"Matematika"},"teacher":{"id":"...","name":"Budi Santoso"},"lesson_hour":{"id":"...","start_time":"07:00:00","end_time":"07:45:00","name":"Jam ke - 1"}},"submission_status":{"has_submitted":false,"submitted_at":null,"can_resubmit":true},"students":[{"id":"...","name":"Ahmad Fauzi","nisn":"0081234567","is_locked":false,"attendance_status":{"code":null,"label":"Belum Absen","is_final":false,"proof":null},"arrival_info":{"status":"hadir","checkin_time":"06:55:00","checkout_time":null}}],"pagination":{"current_page":1,"last_page":1,"per_page":20,"total":1}},"errors":null}
 ```
 - **Error:** `401`, `403`, `422`, `404`.
 
@@ -1090,13 +1091,13 @@ Semua endpoint pada grup ini memerlukan `auth:sanctum` dan `role:counselor`.
 - **Path Parameter:** `id` (string/UUID, wajib).
 - **Contoh Request:** `curl -X POST "{{BASE_URL}}/api/counselor/attendance-permissions/{id}/approve" -H "Authorization: Bearer <token>"`
 - **Response `200`:** `{"status":true,"message":"Izin berhasil disetujui","data":{"id":"...","status":{"value":"approved","label":"Disetujui"}},"errors":null}` (mengunci absensi siswa pada tanggal izin).
-- **Error:** `401`, `403`, `400`.
+- **Error:** `401`, `403`, `404` izin tidak ditemukan, `422` izin sudah diproses sebelumnya atau siswa tidak memiliki kelas aktif (`ValidationException`), `400`.
 
 #### 101. `POST /api/counselor/attendance-permissions/{id}/reject` — Tolak izin
 - **Path Parameter:** `id` (string/UUID, wajib).
 - **Contoh Request:** `curl -X POST "{{BASE_URL}}/api/counselor/attendance-permissions/{id}/reject" -H "Authorization: Bearer <token>"`
 - **Response `200`:** `{"status":true,"message":"Izin berhasil ditolak","data":{"id":"...","status":{"value":"rejected","label":"Ditolak"}},"errors":null}`
-- **Error:** `401`, `403`, `400`.
+- **Error:** `401`, `403`, `404` izin tidak ditemukan, `422` izin sudah diproses sebelumnya (`ValidationException`), `400`.
 
 ---
 
@@ -1108,19 +1109,19 @@ Semua endpoint pada grup ini memerlukan `auth:sanctum` dan `role:homeroom_teache
 - **Parameter:** Tidak ada.
 - **Contoh Request:** `curl -X GET "{{BASE_URL}}/api/homeroom-teacher/dashboard/attendance-counts" -H "Authorization: Bearer <token>"`
 - **Response `200`:** `{"status":true,"message":"Statistic attendance today","data":{"date":"2026-01-15","day_name":"Kamis","classroom":"X RPL 1","total_students":32,"count":{"present":29,"late":1,"permission":1,"alpha":1},"attendance_percentage":96.88},"errors":null}`
-- **Error:** `401`, `403`, `400` / `404`.
+- **Error:** `401`, `403`, `404` wali kelas tidak memiliki kelas aktif, `400`.
 
 #### 103. `GET /api/homeroom-teacher/dashboard/rfid-logs` — Log tap RFID kelas hari ini
 - **Parameter:** Tidak ada.
 - **Contoh Request:** `curl -X GET "{{BASE_URL}}/api/homeroom-teacher/dashboard/rfid-logs" -H "Authorization: Bearer <token>"`
 - **Response `200`:** `{"status":true,"message":"RFID logs today","data":[{"student_name":"Ahmad Fauzi","nisn":"0081234567","checkin_time":"06:55:00","checkout_time":"15:05:00"}],"errors":null}`
-- **Error:** `401`, `403`, `400` / `404`.
+- **Error:** `401`, `403`, `404` wali kelas tidak memiliki kelas aktif, `400`.
 
 #### 104. `GET /api/homeroom-teacher/summary-class/header` — Header informasi kelas binaan
 - **Parameter:** Tidak ada.
 - **Contoh Request:** `curl -X GET "{{BASE_URL}}/api/homeroom-teacher/summary-class/header" -H "Authorization: Bearer <token>"`
 - **Response `200`:** `{"status":true,"message":"Header kelas berhasil diambil","data":{"classroom":{"id":"...","name":"X RPL 1"},"tahun_ajaran":"2025/2026","total_students":32},"errors":null}`
-- **Error:** `401`, `403`, `400` / `404`.
+- **Error:** `401`, `403`, `404` wali kelas tidak memiliki kelas aktif, `400`.
 
 #### 105. `GET /api/homeroom-teacher/summary-class/students` — Daftar kehadiran siswa harian
 - **Query Parameter:**
@@ -1135,13 +1136,15 @@ Semua endpoint pada grup ini memerlukan `auth:sanctum` dan `role:homeroom_teache
 
 - **Contoh Request:** `curl -X GET "{{BASE_URL}}/api/homeroom-teacher/summary-class/students?date=2026-01-15&per_page=10" -H "Authorization: Bearer <token>"`
 - **Response `200`:** `{"status":true,"message":"Daftar kehadiran siswa berhasil diambil","data":{"students":[{"student_image":"...","student_name":"Ahmad Fauzi","nisn":"0081234567","status":"hadir","date":"2026-01-15"}],"pagination":{"current_page":1,"per_page":10,"total":32,"last_page":4}},"errors":null}`
-- **Error:** `401`, `403`, `422`, `400`.
+- **Error:** `401`, `403`, `404` wali kelas tidak memiliki kelas aktif, `422`, `400`.
 
 #### 106. `GET /api/homeroom-teacher/summary-class/recap` — Unduh rekap absensi kelas (`.xlsx`)
-- **Query Parameter:** `date` (opsional, format `Y-m-d`, default hari ini), `status` (opsional, filter status).
+- **Query Parameter:**
+  - `date` (opsional, `nullable|date|date_format:Y-m-d|before_or_equal:today`, default hari ini)
+  - `status` (opsional, `nullable|string|in:hadir,terlambat,alpha,izin,sakit`)
 - **Contoh Request:** `curl -X GET "{{BASE_URL}}/api/homeroom-teacher/summary-class/recap?date=2026-01-15" -H "Authorization: Bearer <token>" -o rekap.xlsx`
-- **Response `200`:** Binary file Excel `rekap-absensi-{nama_kelas}-{tanggal}.xlsx` (`Maatwebsite\Excel`).
-- **Error:** `401`, `403`, `400`.
+- **Response `200`:** Binary file Excel `rekap-absensi-{slug_kelas}-{tanggal}.xlsx` (`Maatwebsite\Excel`). Nama kelas disanitasi dengan `Str::slug()` (fallback `kelas`).
+- **Error:** `401`, `403`, `404` wali kelas tidak memiliki kelas aktif, `422` validasi query parameter, `400`.
 
 ---
 
@@ -1153,12 +1156,12 @@ Semua endpoint pada grup ini memerlukan `auth:sanctum` dan `role:homeroom_teache
 | `201` | Resource baru berhasil dibuat atau data Excel berhasil diimpor |
 | `400` | Kegagalan logika bisnis atau error umum (`ResponseHelper::error`) |
 | `401` | Token tidak ada / tidak valid (`Unauthenticated`) |
-| `403` | Role pengguna tidak memiliki izin (`role:...` middleware) |
-| `404` | Data atau resource tidak ditemukan |
-| `409` | Konflik data unik (mis. kenaikan kelas ganda pada `promote`) |
-| `422` | Gagal validasi input atau aturan domain |
-| `429` | Melebihi rate limit (`60 req/menit`) atau throttle login (`5x/30 detik`) |
-| `500` | Kesalahan internal server |
+| `403` | Role pengguna tidak memiliki izin (`role:...` middleware) atau user tanpa role saat login |
+| `404` | Data atau resource tidak ditemukan (`ModelNotFoundException` atau `notFound`) |
+| `409` | Konflik data unik (mis. kenaikan kelas ganda pada `promote` atau aturan absensi hari yang sama sudah ada) |
+| `422` | Gagal validasi input (`ApiRequest` / `ValidationException`) atau pelanggaran aturan domain (bentrok jam/jadwal, RFID duplikat, izin sudah diproses, tahun ajaran aktif dihapus) |
+| `429` | Melebihi rate limit (`60 req/menit`) atau throttle login (`5x/30 detik`), didukung penuh oleh `ResponseHelper::error` & `fromException` |
+| `500` | Kesalahan internal server (disamarkan ke pesan generik saat `APP_DEBUG=false`) |
 
 ---
 

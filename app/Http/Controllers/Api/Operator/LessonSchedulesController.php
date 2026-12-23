@@ -38,6 +38,7 @@ class LessonSchedulesController extends Controller
      * @bodyParam lesson_hour_id string required UUID jam pelajaran. Example: 9d6f4b12-0000-4000-8000-000000000130
      *
      * @response 201 {"status":true,"message":"Data Jadwal pelajaran berhasil disimpan","data":{"id":"9d6f4b12-0000-4000-8000-000000000140","day":{"value":"monday","label":"Senin"},"classroom":{"id":"9d6f4b12-0000-4000-8000-000000000120","name":"X RPL 1"},"lesson_hour":{"id":"9d6f4b12-0000-4000-8000-000000000130","name":"Jam ke - 1","time":"07:00 - 07:45"},"subject":{"id":"9d6f4b12-0000-4000-8000-000000000090","name":"Matematika"},"teacher":{"id":"9d6f4b12-0000-4000-8000-000000000110","name":"Budi Santoso"}},"errors":null}
+     * @response 422 {"status":false,"message":"Kelas sudah memiliki jadwal di hari dan jam yang sama.","data":null,"errors":null}
      */
     public function store(StoreLessonSchedulesRequest $request)
     {
@@ -70,6 +71,8 @@ class LessonSchedulesController extends Controller
      * @bodyParam lesson_hour_id string sometimes UUID jam pelajaran. Example: 9d6f4b12-0000-4000-8000-000000000130
      *
      * @response 200 {"status":true,"message":"Data Jadwal pelajaran berhasil diperbarui","data":{"id":"9d6f4b12-0000-4000-8000-000000000140","day":{"value":"tuesday","label":"Selasa"},"classroom":{"id":"9d6f4b12-0000-4000-8000-000000000120","name":"X RPL 1"},"lesson_hour":{"id":"9d6f4b12-0000-4000-8000-000000000130","name":"Jam ke - 1","time":"07:00 - 07:45"},"subject":{"id":"9d6f4b12-0000-4000-8000-000000000090","name":"Matematika"},"teacher":{"id":"9d6f4b12-0000-4000-8000-000000000110","name":"Budi Santoso"}},"errors":null}
+     * @response 404 {"status":false,"message":"Data tidak ditemukan","data":null,"errors":null}
+     * @response 422 {"status":false,"message":"Guru sudah memiliki jadwal mengajar di hari dan jam yang sama.","data":null,"errors":null}
      */
     public function update(UpdateLessonSchedulesRequest $request, string $id)
     {

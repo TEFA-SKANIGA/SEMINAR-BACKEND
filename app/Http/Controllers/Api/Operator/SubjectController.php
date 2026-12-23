@@ -34,7 +34,7 @@ class SubjectController extends Controller
      * @queryParam search string Filter nama mata pelajaran. Example: Matematika
      * @queryParam page integer Nomor halaman. Example: 1
      *
-     * @response 200 {"status":true,"message":"List data mata pelajaran berhasil diambil","data":[{"id":"9d6f4b12-0000-4000-8000-000000000090","name":"Matematika"}],"errors":null,"meta":{"current_page":1,"per_page":10,"total":1,"last_page":1}}
+     * @response 200 {"status":true,"message":"List data mata pelajaran berhasil diambil","data":[{"id":"9d6f4b12-0000-4000-8000-000000000090","name":"Matematika"}],"errors":null,"meta":{"current_page":1,"per_page":12,"total":1,"last_page":1}}
      */
     public function index(SearchRequest $request)
     {
@@ -61,6 +61,7 @@ class SubjectController extends Controller
      * @bodyParam name string required Nama mata pelajaran (unik, maks. 20 karakter). Example: Pemrograman Web
      *
      * @response 201 {"status":true,"message":"Data Mata pelajaran berhasil ditambahkan","data":{"id":"9d6f4b12-0000-4000-8000-000000000090","name":"Pemrograman Web"},"errors":null}
+     * @response 422 {"status":false,"message":"Form validation errors","errors":{"name":["Nama mapel tidak boleh kosong."]}}
      */
     public function store(StoreSubjectRequest $request)
     {
@@ -115,6 +116,8 @@ class SubjectController extends Controller
      * @bodyParam name string required Nama mata pelajaran (maks. 20 karakter). Example: Basis Data
      *
      * @response 200 {"status":true,"message":"Data mata pelajaran berhasil diperbarui","data":{"id":"9d6f4b12-0000-4000-8000-000000000090","name":"Basis Data"},"errors":null}
+     * @response 404 {"status":false,"message":"Data tidak ditemukan","data":null,"errors":null}
+     * @response 422 {"status":false,"message":"Form validation errors","errors":{"name":["Nama mapel sudah digunakan."]}}
      */
     public function update(UpdateSubjectRequest $request, string $id)
     {
@@ -141,6 +144,7 @@ class SubjectController extends Controller
      * @urlParam subject string required UUID mata pelajaran. Example: 9d6f4b12-0000-4000-8000-000000000090
      *
      * @response 200 {"status":true,"message":"Data mata pelajaran berhasil dihapus","data":null,"errors":null}
+     * @response 404 {"status":false,"message":"Data tidak ditemukan","data":null,"errors":null}
      */
     public function destroy(string $id)
     {

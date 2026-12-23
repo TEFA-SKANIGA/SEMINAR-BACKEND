@@ -124,6 +124,8 @@ class CounselorsController extends Controller
      * @urlParam id string required UUID pengajuan izin. Example: 9d6f4b12-0000-4000-8000-000000000150
      *
      * @response 200 {"status":true,"message":"Izin berhasil disetujui","data":{"id":"9d6f4b12-0000-4000-8000-000000000150","student":{"id":"9d6f4b12-0000-4000-8000-000000000041","name":"Ahmad Fauzi","image":"http://localhost/storage/default_image/student-boy.png"},"classroom":{"id":"9d6f4b12-0000-4000-8000-000000000120","name":"X RPL 1"},"type":{"value":"sick","label":"Sakit"},"date":{"start":"15-Jan-2026","end":"16-Jan-2026"},"counselor":{"id":"9d6f4b12-0000-4000-8000-000000000112","name":"Guru BK","verified_at":"15-Jan-2026"},"status":{"value":"approved","label":"Disetujui"},"reason":"Demam tinggi."},"errors":null}
+     * @response 404 {"status":false,"message":"Data tidak ditemukan","data":null,"errors":null}
+     * @response 422 {"status":false,"message":"Izin ini sudah sdiproses sebelumnya","data":null,"errors":{"student":["Izin ini sudah sdiproses sebelumnya"]}}
      */
     public function approve(string $id, Request $request)
     {
@@ -149,6 +151,8 @@ class CounselorsController extends Controller
      * @urlParam id string required UUID pengajuan izin. Example: 9d6f4b12-0000-4000-8000-000000000150
      *
      * @response 200 {"status":true,"message":"Izin berhasil ditolak","data":{"id":"9d6f4b12-0000-4000-8000-000000000150","student":{"id":"9d6f4b12-0000-4000-8000-000000000041","name":"Ahmad Fauzi","image":"http://localhost/storage/default_image/student-boy.png"},"classroom":{"id":"9d6f4b12-0000-4000-8000-000000000120","name":"X RPL 1"},"type":{"value":"sick","label":"Sakit"},"date":{"start":"15-Jan-2026","end":"16-Jan-2026"},"counselor":{"id":"9d6f4b12-0000-4000-8000-000000000112","name":"Guru BK","verified_at":"15-Jan-2026"},"status":{"value":"rejected","label":"Ditolak"},"reason":"Demam tinggi."},"errors":null}
+     * @response 404 {"status":false,"message":"Data tidak ditemukan","data":null,"errors":null}
+     * @response 422 {"status":false,"message":"Izin ini sudah sdiproses sebelumnya","data":null,"errors":{"student":["Izin ini sudah sdiproses sebelumnya"]}}
      */
     public function reject(string $id, Request $request)
     {
