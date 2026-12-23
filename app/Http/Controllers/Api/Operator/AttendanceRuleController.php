@@ -64,6 +64,8 @@ class AttendanceRuleController extends Controller
      * @bodyParam checkout_end string nullable Jam akhir check-out (`HH:MM`, setelah `checkout_start`). Example: 17:00
      *
      * @response 201 {"status":true,"message":"Data aturan kehadiran berhasil disimpan","data":{"id":"9d6f4b12-0000-4000-8000-000000000030","day":{"value":"monday","label":"Senin"},"checkin_start":"06:00:00","checkin_end":"07:15:00","checkout_start":"15:00:00","checkout_end":"17:00:00","is_holiday":false},"errors":null}
+     * @response 409 {"status":false,"message":"Aturan kehadiran untuk hari tersebut sudah ada","data":null,"errors":null}
+     * @response 422 {"status":false,"message":"Waktu mulai check-out harus setelah waktu akhir check-in","data":null,"errors":null}
      */
     public function store(StoreAttendanceRuleRequest $request)
     {
@@ -96,6 +98,8 @@ class AttendanceRuleController extends Controller
      * @bodyParam checkout_end string nullable Jam akhir check-out (`HH:MM`, setelah `checkout_start`). Example: 17:00
      *
      * @response 200 {"status":true,"message":"Data aturan kehadiran berhasil diperbarui","data":{"id":"9d6f4b12-0000-4000-8000-000000000030","day":{"value":"monday","label":"Senin"},"checkin_start":"06:15:00","checkin_end":"07:30:00","checkout_start":"15:00:00","checkout_end":"17:00:00","is_holiday":false},"errors":null}
+     * @response 404 {"status":false,"message":"Aturan kehadiran untuk hari tersebut tidak ditemukan","data":null,"errors":null}
+     * @response 422 {"status":false,"message":"Semua field waktu harus diisi ketika bukan hari libur","data":null,"errors":null}
      */
     public function updateByDay(UpdateAttendanceRuleByDayRequest $request, string $day)
     {

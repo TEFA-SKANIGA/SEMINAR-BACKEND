@@ -37,16 +37,16 @@ class StudentsController extends Controller
     /**
      * Daftar pengajuan izin siswa
      *
-     * Menampilkan daftar pengajuan izin siswa yang login dengan filter status dan rentang tanggal. Hanya dapat diakses oleh role `student`.
+     * Menampilkan daftar pengajuan izin siswa yang login dengan filter status dan rentang tanggal. Paginasi kondisional: default **15** item/halaman tanpa filter `status` (atau jika `status` tidak valid), **3** item/halaman untuk `status=pending`, dan **5** item/halaman untuk `status=approved`/`rejected`. Hanya dapat diakses oleh role `student`.
      *
      * @authenticated
      *
-     * @queryParam status string Filter status izin (`pending`, `approved`, `rejected`). Example: approved
+     * @queryParam status string Filter status izin (`pending`, `approved`, `rejected`; nilai tidak valid diabaikan). Example: approved
      * @queryParam start_date string Filter tanggal mulai minimal (YYYY-MM-DD). Example: 2026-01-01
      * @queryParam end_date string Filter tanggal selesai maksimal (YYYY-MM-DD). Example: 2026-01-31
      * @queryParam page integer Nomor halaman. Example: 1
      *
-     * @response 200 {"status":true,"message":"Data izin berhasil diambil","data":[{"id":"9d6f4b12-0000-4000-8000-000000000150","student":{"id":"9d6f4b12-0000-4000-8000-000000000041","name":"Ahmad Fauzi","image":"http://localhost/storage/default_image/student-boy.png"},"classroom":{"id":"9d6f4b12-0000-4000-8000-000000000120","name":"X RPL 1"},"type":{"value":"sick","label":"Sakit"},"date":{"start":"15-Jan-2026","end":"16-Jan-2026"},"counselor":{"id":"9d6f4b12-0000-4000-8000-000000000112","name":"Guru BK","verified_at":"15-Jan-2026"},"status":{"value":"approved","label":"Disetujui"},"reason":"Demam tinggi dan perlu istirahat di rumah."}],"errors":null,"meta":{"current_page":1,"per_page":10,"total":1,"last_page":1}}
+     * @response 200 {"status":true,"message":"Data izin berhasil diambil","data":[{"id":"9d6f4b12-0000-4000-8000-000000000150","student":{"id":"9d6f4b12-0000-4000-8000-000000000041","name":"Ahmad Fauzi","image":"http://localhost/storage/default_image/student-boy.png"},"classroom":{"id":"9d6f4b12-0000-4000-8000-000000000120","name":"X RPL 1"},"type":{"value":"sick","label":"Sakit"},"date":{"start":"15-Jan-2026","end":"16-Jan-2026"},"counselor":{"id":"9d6f4b12-0000-4000-8000-000000000112","name":"Guru BK","verified_at":"15-Jan-2026"},"status":{"value":"approved","label":"Disetujui"},"reason":"Demam tinggi dan perlu istirahat di rumah."}],"errors":null,"meta":{"current_page":1,"per_page":5,"total":1,"last_page":1}}
      */
     public function index(StudentPermissionFilterRequest $request)
     {
@@ -103,6 +103,7 @@ class StudentsController extends Controller
      * @urlParam attendance_permission string required UUID pengajuan izin. Example: 9d6f4b12-0000-4000-8000-000000000150
      *
      * @response 200 {"status":true,"message":"Detail izin berhasil diambil","data":{"id":"9d6f4b12-0000-4000-8000-000000000150","proof":"http://localhost/storage/proof/surat.jpg","student":{"id":"9d6f4b12-0000-4000-8000-000000000041","name":"Ahmad Fauzi","image":"http://localhost/storage/default_image/student-boy.png"},"classroom":{"id":"9d6f4b12-0000-4000-8000-000000000120","name":"X RPL 1"},"type":{"value":"sick","label":"Sakit"},"date":{"start":"15-Dec-2026","end":"16-Dec-2026"},"counselor":{"message":"Menunggu verifikasi oleh konselor","status":"pending"},"status":{"value":"pending","label":"Menunggu"},"reason":"Sakit demam dan harus beristirahat sesuai saran dokter."},"errors":null}
+     * @response 404 {"status":false,"message":"Data tidak ditemukan","data":null,"errors":null}
      */
     public function show(Request $request, string $id)
     {
@@ -128,6 +129,8 @@ class StudentsController extends Controller
      * @urlParam attendance_permission string required UUID pengajuan izin. Example: 9d6f4b12-0000-4000-8000-000000000150
      *
      * @response 200 {"status":true,"message":"Izin berhasil dihapus","data":null,"errors":null}
+     * @response 404 {"status":false,"message":"Data izin tidak ditemukan","data":null,"errors":null}
+     * @response 422 {"status":false,"message":"Izin yang sudah diproses tidak dapat dihapus","data":null,"errors":{"student":["Izin yang sudah diproses tidak dapat dihapus"]}}
      */
     public function destroy(string $id, Request $request)
     {
@@ -157,8 +160,8 @@ class StudentsController extends Controller
     public function pending(StudentPermissionFilterRequest $request)
     {
         try {
-            // Modify request temporarily for specific filter
-            $request->merge(['status' => PermissionStatusEnum::PENDING->value]);
+            // Ensure query bag carries pending status so studentIndex filters correctly
+            $request->query->set('status', PermissionStatusEnum::PENDING->value);
             $data = $this->attendancePermissionService->studentIndex($request->user(), $request);
 
             return ResponseHelper::pagination(
@@ -181,6 +184,7 @@ class StudentsController extends Controller
      * @queryParam page integer Nomor halaman daftar teman sekelas. Example: 1
      *
      * @response 200 {"status":true,"message":"Informasi kelas berhasil diambil","data":{"classroom":{"id":"9d6f4b12-0000-4000-8000-000000000120","name":"X RPL 1","school_year":"2025/2026","homeroom_teacher":{"id":"9d6f4b12-0000-4000-8000-000000000110","name":"Budi Santoso","image":"http://localhost/storage/default_image/teacher-boy.png"},"total_students":32},"classmates":{"Students":[{"id":"9d6f4b12-0000-4000-8000-000000000042","name":"Siti Aminah","image":"http://localhost/storage/default_image/student-girl.png"}],"pagination":{"current_page":1,"per_page":12,"total":31,"last_page":3,"from":1,"to":12}}},"errors":null}
+     * @response 404 {"status":false,"message":"Student is not assigned to any active classroom","data":null,"errors":null}
      */
     public function getStudentClassroom(Request $request)
     {

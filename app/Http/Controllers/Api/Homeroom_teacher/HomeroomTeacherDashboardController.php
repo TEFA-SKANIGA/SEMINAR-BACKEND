@@ -31,6 +31,7 @@ class HomeroomTeacherDashboardController extends Controller
      * @authenticated
      *
      * @response 200 {"status":true,"message":"Statistic attendance today","data":{"date":"2026-01-15","day_name":"Kamis","classroom":"X RPL 1","total_students":32,"count":{"present":29,"late":1,"permission":1,"alpha":1},"attendance_percentage":96.88},"errors":null}
+     * @response 404 {"status":false,"message":"Anda tidak memiliki kelas sebagai wali kelas","data":null,"errors":null}
      */
     public function indexStats(Request $request)
     {
@@ -54,6 +55,7 @@ class HomeroomTeacherDashboardController extends Controller
      * @authenticated
      *
      * @response 200 {"status":true,"message":"RFID logs today","data":[{"student_name":"Ahmad Fauzi","nisn":"0081234567","checkin_time":"06:55:00","checkout_time":"15:05:00"}],"errors":null}
+     * @response 404 {"status":false,"message":"Anda tidak memiliki kelas sebagai wali kelas","data":null,"errors":null}
      */
     public function rfidLogs(Request $request)
     {

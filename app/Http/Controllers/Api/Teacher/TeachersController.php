@@ -60,6 +60,7 @@ class TeachersController extends Controller
      * @urlParam day string required Nama hari kerja (`monday`, `tuesday`, `wednesday`, `thursday`, `friday`). Example: monday
      *
      * @response 200 {"status":true,"message":"Jadwal mengajar berhasil diambil","data":[{"id":"9d6f4b12-0000-4000-8000-000000000140","day":{"value":"monday","label":"Senin"},"lesson_order":1,"time":"07:00 - 07:45","lesson_hour":{"id":"9d6f4b12-0000-4000-8000-000000000130","name":"Jam ke - 1","is_lesson":true},"classroom":{"id":"9d6f4b12-0000-4000-8000-000000000120","name":"X RPL 1"},"subject":{"id":"9d6f4b12-0000-4000-8000-000000000090","name":"Matematika"},"has_cross_checked":false,"can_cross_check":true}],"errors":null}
+     * @response 400 {"status":false,"message":"Invalid day. Use: monday, tuesday, wednesday, thursday, or friday","data":null,"errors":null}
      */
     public function getScheduleByDay(Request $request, string $day): JsonResponse
     {
@@ -108,6 +109,7 @@ class TeachersController extends Controller
      * @urlParam day string required Nama hari kerja (`monday`, `tuesday`, `wednesday`, `thursday`, `friday`). Example: monday
      *
      * @response 200 {"status":true,"message":"Daftar kelas mengajar berhasil diambil","data":[{"id":"9d6f4b12-0000-4000-8000-000000000120","name":"X RPL 1","school_year":"2025/2026","day":{"value":"monday","label":"Senin"},"homeroom_teacher":{"id":"9d6f4b12-0000-4000-8000-000000000110","name":"Budi Santoso"},"lesson":{"order":2,"order_display":"1 - 2","date":"2026-01-15"},"has_cross_checked":false,"students":{"total":32}}],"errors":null}
+     * @response 400 {"status":false,"message":"Invalid day. Use: monday, tuesday, wednesday, thursday, or friday","data":null,"errors":null}
      */
     public function getClassroomsByDay(Request $request, string $day): JsonResponse
     {
@@ -137,6 +139,7 @@ class TeachersController extends Controller
      * @queryParam limit integer optional Jumlah siswa per halaman (1–50, default: 20). Example: 20
      *
      * @response 200 {"status":true,"message":"Data absensi kelas berhasil diambil","data":{"date":"2026-01-15","lesson_order":1,"classroom":{"id":"9d6f4b12-0000-4000-8000-000000000120","name":"X RPL 1","level":"X","major":"RPL","school_year":"2025/2026","homeroom_teacher":{"id":"9d6f4b12-0000-4000-8000-000000000110","name":"Budi Santoso"}},"lesson_schedule":{"id":"9d6f4b12-0000-4000-8000-000000000140","day":"monday","day_label":"Senin","subject":{"id":"9d6f4b12-0000-4000-8000-000000000090","name":"Matematika"},"teacher":{"id":"9d6f4b12-0000-4000-8000-000000000110","name":"Budi Santoso"},"lesson_hour":{"id":"9d6f4b12-0000-4000-8000-000000000130","start_time":"07:00:00","end_time":"07:45:00","name":"Jam ke - 1"}},"submission_status":{"has_submitted":false,"submitted_at":null,"can_resubmit":true},"students":[{"id":"9d6f4b12-0000-4000-8000-000000000041","name":"Ahmad Fauzi","nisn":"0081234567","is_locked":false,"attendance_status":{"code":null,"label":"Belum Absen","is_final":false,"proof":null},"arrival_info":{"status":"hadir","checkin_time":"06:55:00","checkout_time":null}}],"pagination":{"current_page":1,"last_page":1,"per_page":20,"total":1}},"errors":null}
+     * @response 404 {"status":false,"message":"Jadwal mengajar tidak ditemukan","data":null,"errors":null}
      */
     public function getAttendanceForm(GetCrossCheckDataRequest $request): JsonResponse
     {

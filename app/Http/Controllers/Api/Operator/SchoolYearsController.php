@@ -84,6 +84,7 @@ class SchoolYearsController extends Controller
      * @urlParam school_year string required UUID tahun ajaran. Example: 9d6f4b12-0000-4000-8000-000000000100
      *
      * @response 200 {"status":true,"message":"Data Tahun ajaran berhasil dihapus","data":null,"errors":null}
+     * @response 404 {"status":false,"message":"Data tidak ditemukan","data":null,"errors":null}
      * @response 422 {"status":false,"message":"Tidak dapat menghapus tahun ajaran aktif","data":null,"errors":null}
      */
     public function destroy($id)
@@ -110,6 +111,7 @@ class SchoolYearsController extends Controller
      * @urlParam id string required UUID tahun ajaran. Example: 9d6f4b12-0000-4000-8000-000000000101
      *
      * @response 200 {"status":true,"message":"Data Tahun ajaran berhasil diaktifkan","data":null,"errors":null}
+     * @response 404 {"status":false,"message":"Data tidak ditemukan","data":null,"errors":null}
      */
     public function activate($id)
     {

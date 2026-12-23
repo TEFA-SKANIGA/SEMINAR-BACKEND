@@ -152,6 +152,7 @@ class ClassroomStudentsController extends Controller
      *
      * @response 200 {"status":true,"message":"Berhasil menaikkan 32 siswa dari X ke XI.","data":{"promotion":{"from_level":"X","to_level":"XI","from_school_year":"2025/2026","to_school_year":"2026/2027","students_promoted":32},"source_classroom":{"id":"9d6f4b12-0000-4000-8000-000000000120","name":"X RPL 1","level":"X","major":"Rekayasa Perangkat Lunak","school_year":"2025/2026","homeroom_teacher":"Budi Santoso"},"destination_classroom":{"id":"9d6f4b12-0000-4000-8000-000000000121","name":"XI RPL 1","level":"XI","major":"Rekayasa Perangkat Lunak","school_year":"2026/2027","homeroom_teacher":"Budi Santoso"}},"errors":null}
      * @response 409 {"status":false,"message":"Siswa sudah pernah dinaikkan ke tahun ajaran ini. Tidak ada perubahan dilakukan.","data":null,"errors":null}
+     * @response 422 {"status":false,"message":"Tahun ajaran berikutnya belum tersedia untuk promosi.","data":null,"errors":null}
      */
     public function promote(PromoteClassRequest $request, string $classroomId)
     {
