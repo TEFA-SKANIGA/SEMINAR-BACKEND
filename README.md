@@ -7,12 +7,12 @@ Backend REST API berbasis Laravel untuk Sistem Informasi Akademik dan Absensi RF
 ## Tech Stack
 
 - **PHP:** `^8.2`
-- **Framework:** Laravel `^11.0`
+- **Framework:** Laravel `^12.0`
 - **Autentikasi:** Laravel Sanctum `^4.2` (Personal Access Token / Bearer)
 - **Role & Permission:** Spatie Laravel Permission `^6.21`
 - **Import / Export Excel:** Maatwebsite Excel `^3.1`
 - **Dokumentasi API (dev):** Knuckles Scribe `^5.11` (`require-dev`)
-- **Testing & Linting (dev):** PHPUnit `^10.5`, Laravel Pint `^1.13`
+- **Testing & Linting (dev):** PHPUnit `^11.0`, Laravel Pint `^1.13`
 
 ---
 
@@ -43,7 +43,7 @@ Backend REST API berbasis Laravel untuk Sistem Informasi Akademik dan Absensi RF
    php artisan migrate
    php artisan db:seed
    ```
-   > Catatan: `DatabaseSeeder` menjalankan seeder sistem dan data master (`RoleSeeder`, `PermissionSeeder`, `UserSeeder`, `SchoolSeeder`, `ReligionSeeder`, `MajorSeeder`, `LevelClassSeeder`, `SubjectSeeder`). Seeder dummy berada di `database/seeders/` dalam kondisi dikomentari.
+   > Catatan: `DatabaseSeeder` menjalankan seeder sistem, data master, setup default tahun ajaran/aturan absensi, serta akun uji tiap role (`RoleAccountSeeder`). Untuk mengisi seluruh tabel dengan data dummy pengujian sekaligus, jalankan `php artisan db:seed --dummy` (atau `--dumy`).
 
 5. **Buat symbolic link storage** (untuk akses foto profil, logo sekolah, dan bukti izin):
    ```bash
@@ -116,13 +116,13 @@ php artisan scribe:generate
 
 ```text
 app/
-├── Console/          # Kernel scheduler (00:00 Asia/Jakarta) & Artisan commands
+├── Console/          # Artisan commands (penjadwalan harian ada di routes/console.php)
 ├── Contracts/
 │   ├── Interfaces/   # Kontrak interface repository (Eloquent base & per domain)
 │   └── Repositories/ # Implementasi query Eloquent (di-bind di AppServiceProvider)
-├── Enums/            # 16 PHP Backed Enum (RoleEnum, DayEnum, AttendanceStatusEnum, dll.)
+├── Enums/            # 14 PHP Backed Enum (RoleEnum, DayEnum, AttendanceStatusEnum, dll.)
 ├── Exports/          # Ekspor Excel rekap absensi kelas (AttendanceRecapExport)
-├── Helpers/          # Helper autoload (ResponseHelper, ImageCompressing, SemesterHelper, TapHelper)
+├── Helpers/          # Helper aplikasi (ResponseHelper, ImageCompressing, SemesterHelper, TapHelper)
 ├── Http/
 │   ├── Controllers/Api/
 │   │   ├── Auth/             # Login, logout, profil, ubah email/password/foto, reset password
@@ -144,14 +144,15 @@ bootstrap/
 config/
 └── scribe.php        # Konfigurasi generator dokumentasi API (static HTML, OpenAPI, Postman)
 database/
-├── migrations/       # Skema 23 file migrasi tabel aplikasi & sistem
-└── seeders/          # Seeder role, permission, user awal, dan data master
+├── migrations/       # Skema 24 file migrasi tabel aplikasi, index performa, & sistem
+└── seeders/          # Seeder role, permission, user awal, data master, & mode --dummy
 docs/
 └── API.md            # Dokumentasi API manual ringkas (Bahasa Indonesia)
 public/
 └── docs/             # Hasil generate Scribe (index.html, openapi.yaml, collection.json)
 routes/
-└── api.php           # Definisi seluruh 106 endpoint REST API (/api/*)
+├── api.php           # Definisi seluruh 106 endpoint REST API (/api/*)
+└── console.php       # Penjadwalan otomatis harian (00:00 Asia/Jakarta)
 ```
 
 ### Arsitektur Singkat

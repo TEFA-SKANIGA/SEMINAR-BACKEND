@@ -4,7 +4,7 @@
 
 - **Tujuan API:** Backend REST API untuk Sistem Informasi Sekolah dan Absensi RFID SMKN 3 Pamekasan (manajemen master data sekolah, siswa, guru/karyawan, kelas, jadwal pelajaran, aturan & tap RFID, perizinan siswa, cross-check absensi guru, monitoring BK, serta rekap wali kelas).
 - **Base URL:** `{{BASE_URL}}/api`
-- **Versi API:** Tidak menggunakan prefix versi URL (`TODO: perlu konfirmasi` penentuan versi semantik API resmi; `composer.json` masih skeleton Laravel `^11.0`).
+- **Versi API:** Tidak menggunakan prefix versi URL (`TODO: perlu konfirmasi` penentuan versi semantik API resmi; `composer.json` menggunakan Laravel `^12.0`).
 - **Format Data:** `application/json` (kecuali endpoint upload file menggunakan `multipart/form-data` dan endpoint ekspor rekap mengembalikan `.xlsx`).
 - **Rate Limit:** Maksimal `60` request/menit per `user_id` (jika login) atau IP address (grup middleware `api`).
 
@@ -1170,4 +1170,4 @@ Semua endpoint pada grup ini memerlukan `auth:sanctum` dan `role:homeroom_teache
 - **Storage Publik:** Foto profil, logo sekolah, dan bukti izin disimpan di disk `public` (`storage/app/public`) dan diakses melalui `APP_URL/storage/...` (pastikan `php artisan storage:link` sudah dijalankan).
 - **Validasi RFID Eksternal (`ValidRfidNumber`):** `POST /api/attendance/mastercards`, `PUT /api/attendance/mastercards/{mastercard}`, dan `POST /api/rfids` melewati validasi eksternal secara default (`RFID_EXTERNAL_VALIDATION=false`) sehingga pendaftaran kartu dapat berjalan mandiri tanpa koneksi ke MiSchool. Jika `RFID_EXTERNAL_VALIDATION=true`, rule akan melakukan request HTTP sinkron ke `RFID_EXTERNAL_VALIDATION_URL` (default: `https://mischool.mijurnal.com/api/rfid-check`).
 - **Import Excel Sementara:** `POST /api/employees-import` dan `POST /api/classrooms/{classroomId}/students-import` menyimpan file sementara di `storage/app/imports/tmp` lalu menghapusnya di blok `finally`.
-- **Scheduler Otomatis:** `App\Console\Kernel` menjadwalkan `auto:create-schoolyear` dan `SemesterHelper::commitSemester()` setiap pukul `00:00` (`Asia/Jakarta`).
+- **Scheduler Otomatis:** `routes/console.php` menjadwalkan `auto:create-schoolyear` dan `SemesterHelper::commitSemester()` setiap pukul `00:00` (`Asia/Jakarta`).

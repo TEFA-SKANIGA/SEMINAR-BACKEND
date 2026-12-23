@@ -1,5 +1,8 @@
 # Audit Kompatibilitas & Persiapan Upgrade Menuju Laravel 12
 
+> **Status Eksekusi (23 Desember 2026):** **SELESAI & STABIL** pada `dev2` — Upgrade ke **Laravel `12.77.0`** dan **PHPUnit `11.5.58`** telah di-merge, validasi SVG (`image:allow_svg`) & disambiguasi nama route `attendance-permissions` telah diterapkan, serta verifikasi penuh (`111 tests, 705 assertions`, `--display-deprecations --display-warnings --display-notices`, `config:cache`, `route:cache`, dan `event:cache`) lolos tanpa error.  
+> *(Tabel di bawah merupakan catatan baseline pra-upgrade saat proyek masih berada di Laravel `11.51.0`.)*
+
 **Tanggal Audit:** 22 Desember 2026  
 **Baseline Saat Ini:** Laravel `11.51.0` | PHP `8.4.20` (`config.platform.php`: `8.2`) | Composer `2.11.2`
 
