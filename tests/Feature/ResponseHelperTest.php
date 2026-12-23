@@ -149,7 +149,7 @@ class ResponseHelperTest extends TestCase
             ->assertJsonPath('status', false)
             ->assertJsonPath('errors.field.0', 'Input tidak valid');
 
-        $notFoundException = (new ModelNotFoundException())->setModel('App\\Models\\Subject', ['uuid-1']);
+        $notFoundException = (new ModelNotFoundException)->setModel('App\\Models\\Subject', ['uuid-1']);
         $notFoundResponse = TestResponse::fromBaseResponse(
             ResponseHelper::fromException($notFoundException, 500)
         );

@@ -44,11 +44,11 @@ class PromotionLogSeeder extends Seeder
 
         $sourceClassroom = Classroom::firstOrCreate(
             [
-                'slug' => 'X-' . strtoupper($targetClassroom->major->code ?? 'PPLG') . '-HIST-' . substr($previousYear->name, 0, 4),
+                'slug' => 'X-'.strtoupper($targetClassroom->major->code ?? 'PPLG').'-HIST-'.substr($previousYear->name, 0, 4),
             ],
             [
                 'id' => (string) Str::uuid(),
-                'name' => 'X ' . ($targetClassroom->major->code ?? 'PPLG') . ' 1',
+                'name' => 'X '.($targetClassroom->major->code ?? 'PPLG').' 1',
                 'major_id' => $targetClassroom->major_id,
                 'level_class_id' => $levelX->id,
                 'school_year_id' => $previousYear->id,
